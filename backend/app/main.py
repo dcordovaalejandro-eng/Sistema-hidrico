@@ -1,0 +1,119 @@
+import logging
+import time
+from contextlib import asynccontextmanager
+from uuid import uuid4
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException
+
+from app.api.health import router
+from app.api.auth import router as auth_router
+from app.api.admin import router as admin_router
+from app.api.invitations import router as invitations_router
+from app.services.mail import SmtpMailer
+from app.repositories.auth import AuthRepository
+from app.services.auth import AuthService
+from app.core.config import Settings
+from app.core.errors import ServiceError
+from app.repositories.database import DatabaseRepository, create_database_engine
+from app.services.health import ReadinessService
+
+logger = logging.getLogger('hidrico')
+
+
+def error(request: Request, status: int, code: str, message: str, details=None):
+    request_id = getattr(request.state, 'request_id', str(uuid4()))
+    headers = {'X-Request-ID': request_id, 'Cache-Control': 'no-store'}
+    if status == 503:
+        headers['Retry-After'] = '5'
+    return JSONResponse(status_code=status, headers=headers, content={
+        'codigo': code, 'mensaje': message, 'request_id': request_id,
+        'detalles': details or [],
+    })
+
+
+def create_app(settings: Settings | None = None, repository=None) -> FastAPI:
+    settings = settings or Settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        engine = None
+        repo = repository
+        if repo is None:
+            engine = create_database_engine(settings)
+            repo = DatabaseRepository(engine)
+        app.state.readiness = ReadinessService(repo, settings.expected_schema_version)
+        app.state.auth = AuthService(AuthRepository(engine), settings) if engine is not None else None
+        try:
+            yield
+        finally:
+            if engine is not None:
+                engine.dispose()
+
+    app = FastAPI(title='Sistema Hídrico — backend implementado', version='0.1.0',
+                  description='Hito 8: identidad, sesiones y consultas autorizadas. Ver README para pendientes.',
+                  lifespan=lifespan,
+                  docs_url='/docs' if settings.app_env != 'pilot' else None,
+                  redoc_url=None,
+                  openapi_url='/openapi.json' if settings.app_env != 'pilot' else None)
+    app.state.settings = settings
+    app.state.mailer = SmtpMailer(settings)
+    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins,
+                       allow_credentials=True, allow_methods=['GET', 'POST', 'PATCH', 'DELETE'],
+                       allow_headers=['X-Diagnostics-Token', 'Authorization', 'Content-Type', 'X-CSRF-Token'],
+                       expose_headers=['X-Request-ID'])
+
+    @app.middleware('http')
+    async def request_context(request: Request, call_next):
+        request.state.request_id = str(uuid4())
+        start = time.monotonic()
+        try:
+            response = await call_next(request)
+        except Exception:
+            # No imprimir la excepción ni URL/query/cuerpo potencialmente sensibles.
+            response = error(request, 500, 'ERROR_INTERNO', 'Error interno del servidor.')
+        response.headers['X-Request-ID'] = request.state.request_id
+        response.headers['Cache-Control'] = 'no-store'
+        logger.info('request_id=%s status=%s duration_ms=%.1f', request.state.request_id,
+                    response.status_code, (time.monotonic() - start) * 1000)
+        return response
+
+    @app.exception_handler(ServiceError)
+    async def service_error(request, exc):
+        response = error(request, exc.status, exc.code, exc.message)
+        if exc.status == 429:
+            response.headers['Retry-After'] = str(settings.auth_window_seconds)
+        if exc.status == 401:
+            response.headers['WWW-Authenticate'] = 'Bearer'
+        return response
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request, exc):
+        # Omitir input/ctx/msg para no reflejar secretos ni objetos no serializables.
+        details = [{'campo': '.'.join(str(v) for v in item['loc'])[:120],
+                    'codigo': item['type'][:60]} for item in exc.errors()[:32]]
+        malformed = any(item['type'] == 'json_invalid' for item in exc.errors())
+        return error(request, 400 if malformed else 422,
+                     'JSON_INVALIDO' if malformed else 'VALIDACION',
+                     'Solicitud inválida.', details)
+
+    @app.exception_handler(HTTPException)
+    async def http_error(request, exc):
+        codes = {404: 'RECURSO_NO_DISPONIBLE', 405: 'METODO_NO_PERMITIDO'}
+        response = error(request, exc.status_code, codes.get(exc.status_code, 'SOLICITUD_RECHAZADA'),
+                         'La operación solicitada no está disponible.')
+        if exc.headers and 'Allow' in exc.headers:
+            response.headers['Allow'] = exc.headers['Allow']
+        return response
+
+    app.include_router(router)
+    app.include_router(auth_router)
+    app.include_router(admin_router)
+    app.include_router(invitations_router)
+    return app
+
+
+app = create_app()

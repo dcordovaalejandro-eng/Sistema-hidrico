@@ -1,0 +1,14 @@
+# Dependencias directas; requirements.txt fija todas las versiones ensayadas.
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+pydantic-settings>=2.6,<3
+SQLAlchemy>=2.0,<2.1
+PyMySQL[rsa]>=1.1,<2
+argon2-cffi>=25,<26
+PyJWT>=2.10,<3
+email-validator>=2.2,<3
+# Solo desarrollo/pruebas; separar despliegue cuando exista.
+pytest>=8,<10
+httpx>=0.27,<1
+jsonschema>=4.23,<5
+openapi-spec-validator>=0.7,<1
