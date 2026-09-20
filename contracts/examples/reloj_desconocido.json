@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "uid": "SIM-CASA-01",
+  "boot_id": "00000000-0000-4000-8000-000000000001",
+  "secuencia": "2",
+  "tipo": "telemetria",
+  "capturado_en": null,
+  "reloj_valido": false,
+  "origen": "simulado",
+  "lecturas": [
+    {
+      "canal": "nivel",
+      "magnitud": "nivel_cm",
+      "valor": null,
+      "calidad": "sin_dato",
+      "error_codigo": "SENSOR_TIMEOUT",
+      "contador_epoch": null
+    }
+  ]
+}

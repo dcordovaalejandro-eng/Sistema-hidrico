@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Confirmación o rechazo IoT correlacionable",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "boot_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "secuencia": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        },
+        "estado": {
+          "type": "string",
+          "enum": [
+            "persistido",
+            "duplicado"
+          ]
+        },
+        "mensaje_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "description": "BIGINT como texto; validar <= 18446744073709551615."
+        },
+        "recibido_en": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "description": "UTC RFC3339, precisión máxima milisegundos."
+        }
+      },
+      "required": [
+        "schema_version",
+        "uid",
+        "boot_id",
+        "secuencia",
+        "estado",
+        "mensaje_id",
+        "recibido_en"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "uid",
+        "boot_id",
+        "secuencia",
+        "estado",
+        "codigo",
+        "reintentable"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "uid": {
+          "type": "string",
+          "pattern": "^[A-Z0-9][A-Z0-9._:-]{0,79}$"
+        },
+        "boot_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "secuencia": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,19})$"
+        },
+        "estado": {
+          "const": "rechazado"
+        },
+        "codigo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "reintentable": {
+          "type": "boolean"
+        }
+      }
+    }
+  ]
+}

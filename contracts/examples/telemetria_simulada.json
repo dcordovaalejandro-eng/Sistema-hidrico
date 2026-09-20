@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "uid": "SIM-CASA-01",
+  "boot_id": "00000000-0000-4000-8000-000000000001",
+  "secuencia": "1",
+  "tipo": "telemetria",
+  "capturado_en": "2026-09-19T20:00:00.000Z",
+  "reloj_valido": true,
+  "origen": "simulado",
+  "lecturas": [
+    {
+      "canal": "flujo",
+      "magnitud": "caudal_lmin",
+      "valor": 2.5,
+      "calidad": "valida",
+      "error_codigo": null,
+      "contador_epoch": null
+    },
+    {
+      "canal": "flujo",
+      "magnitud": "contador_l",
+      "valor": 125.5,
+      "calidad": "valida",
+      "error_codigo": null,
+      "contador_epoch": 0
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "uid": "SIM-CASA-01",
+  "boot_id": "00000000-0000-4000-8000-000000000001",
+  "secuencia": "1",
+  "estado": "rechazado",
+  "codigo": "CLAVE_IOT_CONFLICTIVA",
+  "reintentable": false
+}

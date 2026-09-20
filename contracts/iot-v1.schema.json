@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mensaje IoT v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "uid": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._:-]{0,79}$"
+    },
+    "boot_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "secuencia": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,19})$"
+    },
+    "tipo": {
+      "type": "string",
+      "enum": [
+        "telemetria",
+        "estado"
+      ]
+    },
+    "capturado_en": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "description": "UTC RFC3339, precisión máxima milisegundos."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reloj_valido": {
+      "type": "boolean"
+    },
+    "origen": {
+      "type": "string",
+      "enum": [
+        "real",
+        "simulado"
+      ]
+    },
+    "lecturas": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "canal": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "magnitud": {
+            "type": "string",
+            "enum": [
+              "caudal_lmin",
+              "contador_l",
+              "nivel_cm",
+              "presion_kpa"
+            ]
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "calidad": {
+            "type": "string",
+            "enum": [
+              "valida",
+              "sospechosa",
+              "invalida",
+              "sin_dato"
+            ]
+          },
+          "error_codigo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 50
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contador_epoch": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4294967295
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "canal",
+          "magnitud",
+          "valor",
+          "calidad",
+          "error_codigo",
+          "contador_epoch"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "calidad": {
+                  "enum": [
+                    "valida",
+                    "sospechosa"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "valor": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "calidad": {
+                  "const": "sin_dato"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "valor": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "calidad": {
+                  "enum": [
+                    "invalida",
+                    "sin_dato"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "error_codigo": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "magnitud": {
+                  "const": "contador_l"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "contador_epoch": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4294967295
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "contador_epoch": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "uid",
+    "boot_id",
+    "secuencia",
+    "tipo",
+    "capturado_en",
+    "reloj_valido",
+    "origen",
+    "lecturas"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "reloj_valido": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "capturado_en": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "description": "UTC RFC3339, precisión máxima milisegundos."
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tipo": {
+            "const": "telemetria"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "lecturas": {
+            "minItems": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "lecturas": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}
