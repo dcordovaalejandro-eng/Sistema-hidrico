@@ -67,7 +67,9 @@
               "caudal_lmin",
               "contador_l",
               "nivel_cm",
-              "presion_kpa"
+              "presion_kpa",
+              "ph",
+              "turbidez_ntu"
             ]
           },
           "valor": {

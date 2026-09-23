@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from pydantic import BeforeValidator, Field, SecretStr, field_validator, model_validator
 
 from app.api.auth_models import Input
+from app.models.analytics import Thresholds
 
 
 def identifier(value):
@@ -90,7 +91,7 @@ class SensorInput(Input):
     dispositivo_id: Identifier
     punto_id: Identifier
     canal: str=Field(min_length=1,max_length=40)
-    tipo: Literal['caudal','nivel','presion']
+    tipo: Literal['caudal','nivel','presion','ph','turbidez']
     modelo: str | None=Field(max_length=100)
 
 
@@ -101,7 +102,7 @@ class LinkInput(Input):
 
 class CalibrationParameters(Input):
     schema_version: Literal[1]
-    magnitud: Literal['caudal_lmin','contador_l','nivel_cm','presion_kpa']
+    magnitud: Literal['caudal_lmin','contador_l','nivel_cm','presion_kpa','ph','turbidez_ntu']
     factor: float=Field(gt=0,allow_inf_nan=False)
     offset: float=Field(allow_inf_nan=False)
     minimo: float=Field(allow_inf_nan=False)
@@ -149,6 +150,7 @@ class ConfigurationParameters(Input):
     cadencia_s: int=Field(ge=1,le=3600)
     desconexion_s: int=Field(ge=10,le=86400)
     reglas: list[Rule]=Field(max_length=100)
+    analytics: Thresholds = Field(default_factory=Thresholds)
 
     @model_validator(mode='after')
     def coherent(self):

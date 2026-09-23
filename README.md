@@ -1,5 +1,15 @@
 # Sistema Hídrico
 
+La interfaz web utiliza la identidad **Yaku Insight — Water Intelligence System**. Paleta, tipografía, símbolo derivado de las imágenes aportadas y guía de reemplazo por el archivo maestro: [web/README.md](web/README.md).
+
+## Módulo de analítica implementado
+
+Patrones por punto, pronósticos de 6/12/24 horas, bandas de incertidumbre, evaluación MAE y alertas predictivas básicas están implementados en FastAPI, con panel conectado en `web/`. Requiere migración **005** y datos históricos suficientes; no genera predicciones ficticias. El panel distingue datos reales/simulados y señala probabilidades heurísticas no calibradas.
+
+Ver [estructura, objetivos, ejemplos de API y alertas, configuración y pruebas](docs/ANALITICA_IMPLEMENTACION.md). Ejemplo: `GET /api/v1/analytics/predictions?instalacion_id=1&horizonte=24` con token Bearer. `POST /api/v1/analytics/runs` persiste resultados y alertas. Una alerta en tiempo real describe una condición presente; una predictiva estima riesgo futuro; un patrón describe demanda histórica.
+
+La sección siguiente conserva el estado histórico del hito 9. Para la analítica y la versión actual del esquema, prevalece la documentación enlazada arriba.
+
 ## Estado actual del desarrollo
 
 Existe un [backend FastAPI](backend/README.md) con conexión MySQL, autenticación web/Android y gestión administrativa multiusuario. El [hito 9](docs/09_GESTION_ADMINISTRATIVA.md) incorpora infraestructura, vinculación por serial, membresías, invitaciones y recuperación de cuenta: 44 pruebas aprobadas con MySQL aislado y correo simulado. SMTP real sigue sin configurar ni validar. El [contrato API/IoT](docs/06_CONTRATOS_COMUNICACION.md) y las [migraciones hasta 004](docs/05_BASE_DATOS_REPRODUCIBLE.md) están disponibles. Interfaces web/Android, actuadores, telemetría y ML siguen pendientes. El resto de este README describe la arquitectura y funcionalidades objetivo, no capacidades ya verificadas.

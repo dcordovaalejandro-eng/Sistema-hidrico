@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema Hídrico - Mockup</title>
+  <style>
+    :root {
+      --bg: #eef5fb;
+      --panel: #ffffff;
+      --panel-soft: #f5faff;
+      --primary: #0f5ea8;
+      --primary-dark: #0a3d6d;
+      --accent: #4fc3f7;
+      --success: #2ecc71;
+      --warning: #f5b700;
+      --danger: #e74c3c;
+      --text: #1d2a39;
+      --muted: #6a7d8b;
+      --line: #dfeaf3;
+      --shadow: 0 10px 26px rgba(15, 94, 168, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #edf6ff 0%, #dfeffc 100%);
+      color: var(--text);
+    }
+
+    .page {
+      width: 1600px;
+      min-height: 1000px;
+      margin: 28px auto;
+      padding: 28px;
+      background: rgba(255,255,255,0.25);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 24px;
+      min-height: 900px;
+    }
+
+    .sidebar {
+      background: linear-gradient(180deg, var(--primary-dark), var(--primary));
+      color: white;
+      border-radius: 22px;
+      padding: 20px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 8px 22px;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      margin-bottom: 18px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #7fd9ff, #2c9fe8);
+      display: grid;
+      place-items: center;
+      font-weight: bold;
+      color: #08345d;
+    }
+
+    .brand h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      color: rgba(255,255,255,0.9);
+      background: rgba(255,255,255,0.04);
+      font-weight: 600;
+    }
+
+    .nav-item.active {
+      background: rgba(255,255,255,0.18);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+    }
+
+    .nav-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(79, 195, 247, 0.8);
+    }
+
+    .main {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 22px;
+    }
+
+    .topbar {
+      background: rgba(255,255,255,0.8);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .search {
+      flex: 1;
+      max-width: 400px;
+      background: #f2f7fb;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .pill {
+      background: #eaf4ff;
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid #dbeafc;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8fd8ff, #2e88d8);
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 700;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 22px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.88);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h3 {
+      margin: 0 0 16px;
+      font-size: 18px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stat {
+      background: linear-gradient(180deg, #f8fbff, #edf5ff);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 14px;
+    }
+
+    .stat .label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .stat .value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .chart-box {
+      height: 240px;
+      background: linear-gradient(180deg, #f9fcff, #edf5ff);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chart-lines {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(136, 160, 180, 0.18) 1px, transparent 1px),
+        linear-gradient(to top, rgba(136, 160, 180, 0.18) 1px, transparent 1px);
+      background-size: 36px 32px;
+    }
+
+    .line {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 32px;
+      height: 120px;
+      background: linear-gradient(180deg, rgba(63, 173, 248, 0.0), rgba(63,173,248,0.0));
+      border-bottom: 0;
+    }
+
+    .line svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .alert-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .alert-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid var(--line);
+      background: #f9fcff;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .alert-text {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .alert-title {
+      font-weight: 700;
+    }
+
+    .alert-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .badge.high { background: rgba(231,76,60,0.12); color: var(--danger); }
+    .badge.medium { background: rgba(245,183,0,0.15); color: #b37800; }
+    .badge.ok { background: rgba(46,204,113,0.12); color: var(--success); }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .mini-card {
+      border: 1px solid var(--line);
+      background: #f9fbff;
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .mini-card h4 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .sensor-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .sensor-state {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 8px;
+    }
+
+    .ok { background: var(--success); }
+    .warn { background: var(--warning); }
+    .err { background: var(--danger); }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .button {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-weight: 700;
+      color: white;
+      background: linear-gradient(135deg, var(--primary), #2c88d8);
+      box-shadow: 0 8px 18px rgba(15,94,168,0.24);
+    }
+
+    .button.secondary {
+      background: linear-gradient(135deg, #4a6074, #6b8196);
+      box-shadow: none;
+    }
+
+    .table-wrap {
+      margin-top: 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    th, td {
+      padding: 14px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    th {
+      background: #f3f8ff;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 6px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .tag.active { background: rgba(46,204,113,0.12); color: var(--success); }
+    .tag.pending { background: rgba(245,183,0,0.14); color: #a96d00; }
+    .tag.error { background: rgba(231,76,60,0.11); color: var(--danger); }
+
+    .bottom-panel {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 22px;
+      margin-top: 22px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 18px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-badge">💧</div>
+          <h2>Sistema Hídrico</h2>
+        </div>
+
+        <nav class="nav">
+          <div class="nav-item active"><span class="nav-dot"></span> Inicio</div>
+          <div class="nav-item"><span class="nav-dot"></span> Monitoreo</div>
+          <div class="nav-item"><span class="nav-dot"></span> Sensores</div>
+          <div class="nav-item"><span class="nav-dot"></span> Alarmas</div>
+          <div class="nav-item"><span class="nav-dot"></span> Usuarios</div>
+          <div class="nav-item"><span class="nav-dot"></span> Reportes</div>
+          <div class="nav-item"><span class="nav-dot"></span> Configuración</div>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="search">Buscar elemento, zona, sensor...</div>
+          <div class="top-actions">
+            <div class="pill">3 alertas</div>
+            <div class="pill">Online</div>
+            <div class="avatar">AD</div>
+          </div>
+        </header>
+
+        <section class="dashboard-grid">
+          <div class="card">
+            <h3>Resumen general</h3>
+            <div class="stats">
+              <div class="stat">
+                <div class="label">Caudal total</div>
+                <div class="value">325 L/s</div>
+              </div>
+              <div class="stat">
+                <div class="label">Nivel tanque</div>
+                <div class="value">72%</div>
+              </div>
+              <div class="stat">
+                <div class="label">Estado red</div>
+                <div class="value">OK</div>
+              </div>
+            </div>
+
+            <div class="chart-box">
+              <div class="chart-lines"></div>
+              <div class="line">
+                <svg viewBox="0 0 500 120" preserveAspectRatio="none">
+                  <path d="M0,110 C70,95, 95,80, 130,72 S195,52, 240,72 S300,94, 350,66 S420,18, 500,60" fill="none" stroke="#2a8fe8" stroke-width="5" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="legend">
+              <span><span class="dot" style="background:#2a8fe8"></span> Caudal</span>
+              <span><span class="dot" style="background:#6dcfff"></span> Nivel</span>
+              <span><span class="dot" style="background:#8fd8ff"></span> Presión</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Alertas recientes</h3>
+            <div class="alert-list">
+              <div class="alert-item">
+                <div class="alert-text">
+                  <span class="alert-title">Fuga en Zona 2</span>
+                  <span class="alert-meta">Hace 12 min</span>
+                </div>
+                <span class="badge high">ALTA</span>
+              </div>
+
+              <div class="alert-item">
+                <div class="alert-text">
+                  <span class="alert-title">Bajo nivel Tanque A</span>
+                  <span class="alert-meta">Hace 38 min</span>
+                </div>
+                <span class="badge medium">MEDIA</span>
+              </div>
+
+              <div class="alert-item">
+                <div class="alert-text">
+                  <span class="alert-title">Bomba detenida</span>
+                  <span class="alert-meta">Hace 1 h</span>
+                </div>
+                <span class="badge high">ALTA</span>
+              </div>
+            </div>
+
+            <div class="mini-grid">
+              <div class="mini-card">
+                <h4>Sensores</h4>
+                <div class="sensor-row"><span><span class="sensor-state ok"></span>Sensor A</span><strong>OK</strong></div>
+                <div class="sensor-row"><span><span class="sensor-state warn"></span>Sensor B</span><strong>WARN</strong></div>
+                <div class="sensor-row"><span><span class="sensor-state err"></span>Sensor D</span><strong>ERR</strong></div>
+              </div>
+
+              <div class="mini-card">
+                <h4>Acciones</h4>
+                <div class="sensor-row"><span>Ver alarmas</span></div>
+                <div class="sensor-row"><span>Generar reporte</span></div>
+                <div class="sensor-row"><span>Exportar CSV</span></div>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button class="button">Ver alarmas</button>
+              <button class="button secondary">Exportar</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="bottom-panel">
+          <div class="card">
+            <h3>Monitoreo por zona</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Zona</th>
+                    <th>Nivel</th>
+                    <th>Caudal</th>
+                    <th>Presión</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Zona Norte</td>
+                    <td>70%</td>
+                    <td>180 L/s</td>
+                    <td>3.2 bar</td>
+                    <td><span class="tag active">Normal</span></td>
+                  </tr>
+                  <tr>
+                    <td>Zona Centro</td>
+                    <td>82%</td>
+                    <td>200 L/s</td>
+                    <td>3.5 bar</td>
+                    <td><span class="tag active">Normal</span></td>
+                  </tr>
+                  <tr>
+                    <td>Zona Sur</td>
+                    <td>55%</td>
+                    <td>140 L/s</td>
+                    <td>3.0 bar</td>
+                    <td><span class="tag pending">Advertencia</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Usuarios activos</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Juan Pérez</td>
+                    <td>Admin</td>
+                    <td><span class="tag active">Activo</span></td>
+                  </tr>
+                  <tr>
+                    <td>Ana Gómez</td>
+                    <td>Operario</td>
+                    <td><span class="tag active">Activo</span></td>
+                  </tr>
+                  <tr>
+                    <td>Luis Rojas</td>
+                    <td>Técnico</td>
+                    <td><span class="tag error">Inactivo</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

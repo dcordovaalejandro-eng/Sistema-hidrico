@@ -200,7 +200,7 @@ class AdminService(AccessService):
     def calibration(self,user,org,installation,sensor,body):
         with self.scope(user,org,installation,write=True) as c:
             row=self.resource(c,'sensores',sensor,installation)
-            allowed={'caudal':['caudal_lmin','contador_l'],'nivel':['nivel_cm'],'presion':['presion_kpa']}
+            allowed={'caudal':['caudal_lmin','contador_l'],'nivel':['nivel_cm'],'presion':['presion_kpa'],'ph':['ph'],'turbidez':['turbidez_ntu']}
             if body.parametros.magnitud not in allowed[row['tipo']]:
                 raise ServiceError(422,'VALIDACION','Magnitud incompatible.')
             if one(c,'''SELECT id FROM calibraciones_sensor WHERE sensor_id=:id

@@ -1,0 +1,199 @@
+"""Baseline v1: ventanas horarias completas, sin interpolar huecos ni mezclar sensores."""
+from collections import defaultdict
+from datetime import timedelta, timezone
+from math import isfinite, sqrt
+from statistics import mean, pstdev
+from zoneinfo import ZoneInfo
+
+from app.models.analytics import PredictiveAlert, Thresholds
+
+MODEL = 'baseline-horario-v1'
+
+
+def utc(value):
+    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+
+
+def hourly(rows):
+    groups = defaultdict(list)
+    for r in rows:
+        value = r['valor']
+        if r['calidad'] != 'valida' or value is None or not isfinite(float(value)):
+            continue
+        t = utc(r['timestamp']).replace(minute=0, second=0, microsecond=0)
+        groups[t].append(float(value))
+    return sorted((t, mean(v)) for t, v in groups.items())
+
+
+def features(series):
+    if not series:
+        return {}
+    recent = series[-24:]
+    x = [(t - recent[0][0]).total_seconds() / 3600 for t, _ in recent]
+    y = [v for _, v in recent]
+    denominator = sum((v - mean(x)) ** 2 for v in x)
+    slope = sum((a - mean(x)) * (b - mean(y)) for a, b in zip(x, y)) / denominator if denominator else 0
+    return {'promedio_movil': mean(y), 'desviacion_estandar': pstdev(y),
+            'tendencia_por_hora': slope, 'ultimo': y[-1], 'muestras_horarias': len(series)}
+
+
+def sufficient(series, end):
+    # Tres días continuos, con al menos tres observaciones de cada hora local.
+    if len(series) < 73 or not timedelta(0) <= end - series[-1][0] <= timedelta(hours=2):
+        return False
+    return all(b[0] - a[0] == timedelta(hours=1) for a, b in zip(series[-73:], series[-72:]))
+
+
+def classify(actual, expected, sigma):
+    delta = abs(actual - expected)
+    if delta > max(abs(expected) * .5, sigma * 4, 1):
+        return 'critico'
+    if delta > max(abs(expected) * .25, sigma * 3, 1):
+        return 'atipico'
+    return 'normal'
+
+
+def pattern(series, zone):
+    t, actual = series[-1]
+    local_hour = t.astimezone(zone).hour
+    history = [v for d, v in series[:-1] if d.astimezone(zone).hour == local_hour]
+    if len(history) < 3:
+        return None
+    expected = mean(history)
+    by_hour, by_day, by_weekday = defaultdict(list), defaultdict(list), defaultdict(list)
+    for d, v in series[:-1]:
+        local = d.astimezone(zone)
+        by_hour[local.hour].append(v)
+        by_day[local.date()].append((local.hour, v))
+        by_weekday[local.weekday()].append(v)
+    daily = [sum(v for _, v in values) for values in by_day.values()
+             if len(values) == 24 and len({h for h, _ in values}) == 24]
+    night = [v for d, v in series[:-1] if d.astimezone(zone).hour < 6]
+    return {'inicio': t.isoformat(), 'fin': (t + timedelta(hours=1)).isoformat(),
+            'consumo_real': actual, 'consumo_esperado': expected,
+            'desviacion': actual - expected,
+            'desviacion_relativa': (actual - expected) / expected if expected else None,
+            'categoria': classify(actual, expected, pstdev(history)),
+            'promedio_por_hora': {str(h): mean(v) for h, v in by_hour.items()},
+            'promedio_diario_l': mean(daily) if daily else None,
+            'promedio_horario_por_dia_semana': {str(k): mean(v) for k, v in by_weekday.items()},
+            'pico_consumo_l': max(v for _, v in series),
+            'consumo_nocturno_promedio_hora_l': mean(night) if night else None,
+            'comparacion': [{'fecha': d.isoformat(), 'real': v,
+                             'esperado': mean([n for dt, n in series if dt < d and dt.astimezone(zone).hour == d.astimezone(zone).hour])
+                             if sum(dt < d and dt.astimezone(zone).hour == d.astimezone(zone).hour for dt, _ in series) >= 3 else None}
+                            for d, v in series[-24:]]}
+
+
+def estimate(train, target, variable, zone):
+    history = [v for t, v in train if t.astimezone(zone).hour == target.astimezone(zone).hour]
+    baseline = mean(history) if history else mean(v for _, v in train[-24:])
+    f = features(train)
+    h = (target - train[-1][0]).total_seconds() / 3600
+    value = baseline if variable == 'consumo_l' else f['ultimo'] + f['tendencia_por_hora'] * h
+    return max(0, min(14, value) if variable == 'ph' else value), baseline
+
+
+def forecast(series, variable, horizon, zone):
+    # Backtest temporal al mismo horizonte; nunca utiliza observaciones futuras.
+    errors, base_errors, relatives, base_relatives = [], [], [], []
+    for index in range(max(48, len(series) - 48), len(series) - horizon):
+        target, real = series[index + horizon]
+        train = series[:index + 1]
+        predicted, baseline = estimate(train, target, variable, zone)
+        errors.append(abs(predicted - real))
+        base_errors.append(abs(baseline - real))
+        if abs(real) > 1e-9:
+            relatives.append(abs(predicted - real) / abs(real))
+            base_relatives.append(abs(baseline - real) / abs(real))
+    if len(errors) < 6:
+        return None
+    mae, baseline_mae = mean(errors), mean(base_errors)
+    use_baseline = baseline_mae < mae
+    error = baseline_mae if use_baseline else mae
+    f = features(series)
+    points = []
+    for h in range(1, horizon + 1):
+        target = series[-1][0] + timedelta(hours=h)
+        estimated, baseline = estimate(series, target, variable, zone)
+        estimated = baseline if use_baseline else estimated
+        width = max(error * 2, f['desviacion_estandar'], abs(estimated) * .02, .01) * sqrt(1 + h / 24)
+        lower, upper = max(0, estimated - width), estimated + width
+        if variable == 'ph':
+            lower, upper = min(14, lower), min(14, upper)
+        points.append({'fecha_estimada': target.isoformat(), 'estimado': estimated,
+                       'limite_inferior': lower, 'limite_superior': upper})
+    return {**points[-1], 'horizonte': horizon, 'serie': points,
+            'modelo': 'promedio_horario' if use_baseline else MODEL,
+            'intervalo_metodo': 'banda_heuristica_no_calibrada',
+            'metricas': {'mae': error, 'mae_tendencia': mae, 'mae_baseline': baseline_mae,
+                         'error_relativo': mean(base_relatives if use_baseline else relatives) if relatives else None,
+                         'error_relativo_tendencia': mean(relatives) if relatives else None,
+                         'muestras_evaluacion': len(errors), 'horizonte_evaluado': horizon},
+            'historial': [{'fecha': t.isoformat(), 'valor': v} for t, v in series[-48:]]}
+
+
+def analyze(rows, end, horizon=24, timezone_name='America/Lima', thresholds=None):
+    zone = ZoneInfo(timezone_name)
+    thresholds = thresholds or Thresholds()
+    groups = defaultdict(list)
+    for row in rows:
+        groups[(str(row['punto_id']), str(row['sensor_id']) if row['sensor_id'] is not None else None, row['variable'])].append(row)
+    result = {'estado': 'historial insuficiente', 'patrones': [], 'predicciones': [], 'alertas': [],
+              'features': [], 'series_insuficientes': [], 'modelo': MODEL,
+              'umbrales': thresholds.model_dump(), 'zona_horaria': timezone_name}
+    for (point, sensor, variable), raw in groups.items():
+        series = [(t, v) for t, v in hourly(raw) if t + timedelta(hours=1) <= end]
+        # Conservar únicamente el tramo continuo final para entrenamiento/evaluación.
+        for index in range(len(series) - 1, 0, -1):
+            if series[index][0] - series[index - 1][0] != timedelta(hours=1):
+                series = series[index:]
+                break
+        identity = {'punto_id': point, 'sensor_id': sensor, 'variable': variable}
+        result['features'].append({**identity, **features(series),
+                                   'observaciones': len(raw),
+                                   'observaciones_validas': sum(r['calidad'] == 'valida' and r['valor'] is not None for r in raw),
+                                   'origen': raw[0]['origen']})
+        if not sufficient(series, end):
+            result['series_insuficientes'].append(identity)
+            continue
+        pat = pattern(series, zone) if variable == 'consumo_l' else None
+        if pat:
+            result['patrones'].append({**identity, **pat})
+        prediction = forecast(series, variable, horizon, zone)
+        if not prediction:
+            result['series_insuficientes'].append(identity)
+            continue
+        result['predicciones'].append({**identity, **prediction})
+        lower, upper = prediction['limite_inferior'], prediction['limite_superior']
+        risks = []
+        if variable == 'nivel_cm' and thresholds.nivel_min_cm is not None and lower < thresholds.nivel_min_cm:
+            risks.append(('nivel_bajo', 'Revisar abastecimiento: nivel bajo proyectado.', upper < thresholds.nivel_min_cm))
+        if variable == 'presion_kpa' and thresholds.presion_min_kpa is not None and lower < thresholds.presion_min_kpa:
+            risks.append(('presion_baja', 'Revisar bombas y red: presión baja proyectada.', upper < thresholds.presion_min_kpa))
+        if variable == 'ph' and ((thresholds.ph_min is not None and lower < thresholds.ph_min) or (thresholds.ph_max is not None and upper > thresholds.ph_max)):
+            risks.append(('calidad_agua', 'Verificar pH y calibración: proyección fuera del rango operativo.', False))
+        if variable == 'turbidez_ntu' and thresholds.turbidez_max_ntu is not None and upper > thresholds.turbidez_max_ntu:
+            risks.append(('calidad_agua', 'Verificar turbidez y tratamiento: proyección fuera del rango operativo.', lower > thresholds.turbidez_max_ntu))
+        if pat and pat['categoria'] != 'normal' and pat['consumo_real'] > pat['consumo_esperado']:
+            # Exigir persistencia: tres horas comparadas con su propio histórico.
+            persist = all((p := pattern(series[:len(series)-i] if i else series, zone)) and p['categoria'] != 'normal'
+                          and p['consumo_real'] > p['consumo_esperado'] for i in range(3))
+            if persist:
+                risks.append(('consumo_alto', 'Consumo elevado persistente; revisar demanda y programación.', pat['categoria'] == 'critico'))
+                if series[-1][0].astimezone(zone).hour < 6:
+                    risks.append(('fuga_posible', 'Consumo nocturno elevado persistente; inspeccionar posibles fugas. No es un diagnóstico.', False))
+        # Errores de calidad sostenidos; no equiparar señal constante con avería.
+        tail = sorted(raw, key=lambda r: r['timestamp'])[-5:]
+        if len(tail) == 5 and sum(r['calidad'] != 'valida' for r in tail) >= 3:
+            risks.append(('sensor_anomalo', 'Lecturas de calidad degradada; revisar sensor y conexión.', False))
+        for kind, message, strong in risks:
+            result['alertas'].append(PredictiveAlert(
+                **identity, tipo_alerta=kind, mensaje=message,
+                severidad=('critical' if horizon == 6 else 'high') if strong else 'medium',
+                probabilidad=.85 if strong else .6, ventana_horas=horizon,
+                fecha_estimada=prediction['fecha_estimada'], limite_inferior=lower,
+                limite_superior=upper).model_dump(mode='json'))
+    if result['predicciones'] or result['patrones']:
+        result['estado'] = 'parcial' if result['series_insuficientes'] else 'disponible'
+    return result

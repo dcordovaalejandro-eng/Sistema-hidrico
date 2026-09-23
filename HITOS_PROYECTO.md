@@ -1,5 +1,7 @@
 # Hitos para completar el Sistema Hídrico Inteligente
 
+Avance 2026-09-23: implementado el baseline de analítica, patrones y alertas predictivas, con API y panel web conectado. Ver [alcance, pruebas y activación](docs/ANALITICA_IMPLEMENTACION.md). Esto adelanta parte de los hitos 15/16; no cierra la ingesta IoT ni la validación con datos reales.
+
 ## Propósito
 
 Este documento organiza el desarrollo del Sistema Hídrico Inteligente en hitos verificables. El proyecto está orientado a múltiples tipos de usuarios y organizaciones, y debe ofrecer tanto una página web responsiva como un aplicativo móvil, ambos conectados a un backend común.

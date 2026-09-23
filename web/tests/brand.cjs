@@ -1,0 +1,11 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.join(__dirname,'..');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const css=fs.readFileSync(path.join(root,'analytics.css'),'utf8');
+const app=fs.readFileSync(path.join(root,'dashboard.js'),'utf8');
+for(const color of ['#0B3D91','#00B4E6','#F4A7B9','#4F8A58','#F7F7F7'])assert.ok(css.includes(color),color);
+assert.ok(html.includes('YAKU')&&html.includes('INSIGHT'));
+assert.ok(!html.includes('AquaMonitor'));
+assert.ok(app.includes('Yaku Insight'));
+assert.ok(fs.statSync(path.join(root,'assets/yaku-mark-derived.png')).size>10000);
+console.log('OK: identidad Yaku Insight, paleta y recurso gráfico.');

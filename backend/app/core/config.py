@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     db_user: str = 'hidrico_api'
     db_password: SecretStr = SecretStr('')
     db_connect_timeout: int = Field(default=3, ge=1, le=30)
-    expected_schema_version: Literal['004'] = '004'
+    expected_schema_version: Literal['005'] = '005'
     diagnostics_token: SecretStr = SecretStr('')
     cors_origins: list[str] = []
     jwt_secret: SecretStr = SecretStr('')
