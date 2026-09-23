@@ -210,6 +210,8 @@ El aplicativo ejecuta los flujos móviles prioritarios consumiendo la misma API 
 
 ## 15. Implementar la detección inicial de anomalías
 
+Estado actual: implementado en el baseline analítico con reglas heurísticas de consumo elevado, consumo nocturno, presión y calidad. Ver [backend/app/services/analytics/engine.py](backend/app/services/analytics/engine.py) y la validación en [backend/tests/test_analytics.py](backend/tests/test_analytics.py).
+
 ### Actividades
 
 - Crear reglas estadísticas comprensibles.

@@ -11,6 +11,7 @@ from app.main import create_app
 from app.models.analytics import AnalyticsQuery, Thresholds
 from app.services.analytics.engine import analyze, classify, forecast, hourly, pattern
 from app.services.analytics.features import consumption_from_counters
+from app.services.analytics.pipeline import build_analytic_dataset
 from test_base import Repository, settings
 
 START = datetime(2026, 1, 1, tzinfo=timezone.utc)
@@ -39,6 +40,25 @@ def test_sustained_anomaly_and_nocturnal_leak():
     types = {a['tipo_alerta'] for a in result['alertas']}
     assert {'consumo_alto', 'fuga_posible'} <= types
     assert all(0 <= a['probabilidad'] <= 1 for a in result['alertas'])
+
+
+def test_build_analytic_dataset_normalizes_and_aggregates_series():
+    rows = [
+        dict(timestamp=START + timedelta(hours=1), punto_id='1', sensor_id='s1', variable='nivel_cm', valor=100,
+             calidad='valida', origen='real', instalacion_id='1', contador_epoch=1),
+        dict(timestamp=START + timedelta(hours=1) + timedelta(minutes=30), punto_id='1', sensor_id='s1',
+             variable='nivel_cm', valor=110, calidad='valida', origen='real', instalacion_id='1', contador_epoch=1),
+        dict(timestamp=START + timedelta(hours=2), punto_id='1', sensor_id='s1', variable='nivel_cm', valor=None,
+             calidad='invalida', origen='real', instalacion_id='1', contador_epoch=1),
+        dict(timestamp=START + timedelta(hours=3), punto_id='1', sensor_id='s1', variable='nivel_cm', valor=120,
+             calidad='valida', origen='real', instalacion_id='1', contador_epoch=1),
+    ]
+    dataset_out = build_analytic_dataset(rows)
+    assert dataset_out['summary']['valid_rows'] == 3
+    assert dataset_out['summary']['invalid_rows'] == 1
+    assert dataset_out['series'][('1', 's1', 'nivel_cm')]['hourly'][0][1] == pytest.approx(105)
+    assert dataset_out['series'][('1', 's1', 'nivel_cm')]['daily'][0][1] == pytest.approx(110)
+    assert dataset_out['summary']['coverage'] >= 0.75
 
 
 @pytest.mark.parametrize('horizon', [6, 12, 24])

@@ -6,7 +6,7 @@ La interfaz aplica la guía visual de Yaku Insight: azul profundo `#0B3D91`, tur
 
 ## Abrir
 
-Abrir `index.html` directamente en el navegador, o ejecutar desde la raíz del proyecto:
+Servir la carpeta por HTTP desde la raíz del proyecto (la demo carga un JSON local mediante `fetch`; abrir `index.html` como `file://` no basta):
 
 ```powershell
 python -m http.server 8080 --directory web --bind 127.0.0.1
@@ -17,7 +17,7 @@ Visitar `http://127.0.0.1:8080`. No requiere instalación de dependencias ni com
 ## Funcionalidad
 
 - Nueve vistas: resumen, patrones, predicción, riesgo futuro, alertas predictivas, historial/métricas, reservorios demo, sensores demo y configuración.
-- Panel principal operativo con estados sin conexión, carga, error e historial insuficiente; no presenta indicadores ficticios.
+- El panel abre con un escenario sintético fijo y rotulado; funciona sin backend ni credenciales. El escenario no refleja sensores reales. La conexión autenticada reemplaza la demo.
 - Conexión por API, instalación y token en memoria; desconexión borra resultados y credenciales locales de sesión.
 - Filtros de origen, historia, horizonte 6/12/24 h, variable y rango de fechas.
 - Alertas persistidas con filtros de severidad/tipo/estado, paginación, detalle, resolución, ignorado y reactivación.
@@ -31,8 +31,16 @@ Visitar `http://127.0.0.1:8080`. No requiere instalación de dependencias ni com
 
 ## Alcance
 
-Los indicadores originales, estados de conexión, alertas y series de demostración son simulados. La sección de analítica sí consulta FastAPI con token de acceso y distingue datos reales de simulados. El índice de calidad es ilustrativo, no una evaluación de potabilidad. El mapa es un esquema vectorial, sin geolocalización. La electroválvula muestra un estado de ejemplo y no envía órdenes. La analítica requiere un access token emitido por el login existente. La pantalla completa de login y la conexión MQTT siguen pendientes.
+Los indicadores originales, estados de conexión, alertas y series de demostración son simulados. La demo analítica se genera con el motor real a partir de 1440 mediciones sintéticas de una instalación ficticia y muestra el corte del historial; no se actualiza sola ni debe confundirse con telemetría en vivo. Sus probabilidades e intervalos son heurísticos, no calibrados. La sección de analítica también puede consultar FastAPI con token de acceso y distingue datos reales de simulados. El índice de calidad es ilustrativo, no una evaluación de potabilidad. El mapa es un esquema vectorial, sin geolocalización. La electroválvula muestra un estado de ejemplo y no envía órdenes. La analítica real requiere un access token emitido por el login existente. La pantalla completa de login y la conexión MQTT siguen pendientes.
+
+Para reproducir el escenario (mismo seed, mismo corte y mismo JSON):
+
+```powershell
+.\backend\.venv\Scripts\python.exe backend\scripts\generate_demo.py
+```
+
+Se puede indicar `--as-of` con una fecha UTC ISO 8601 y `--seed` para otro escenario. Los archivos resultantes son `web/data/demo.json` (respuestas para la web) y `backend/fixtures/demo_measurements.json` (mediciones crudas para pruebas de ingestión y transformaciones). No mezclar estos datos con mediciones reales ni usarlos para entrenar o evaluar la precisión del modelo de producción; los resultados sobre una simulación solo validan la interfaz y las reglas frente a esa simulación. Al llegar datos reales, mantener `origen` separado, revisar calidad y continuidad, y evaluar cronológicamente con periodos no vistos antes de comunicar precisión.
 
 Los recursos gráficos son SVG propios incluidos en el código. La implementación se divide en `index.html`, `styles.css` y `app.js`. El panel `analytics.js`/`analytics.css` consulta patrones, predicciones y alertas, permite guardar ejecuciones y resolver/ignorar alertas. Ver [configuración, ejemplos y límites](../docs/ANALITICA_IMPLEMENTACION.md). Servir por HTTP local y habilitar su origen en CORS para usar la API.
 
-`dashboard.js` organiza las vistas y componentes conectados. `app.js` conserva los recursos visuales de demostración y las preferencias. Para validar: `node web/tests/smoke.cjs` y `node web/tests/analytics.cjs` desde la raíz. Las pruebas cubren renderizado, consultas autenticadas, filtros, errores y respuestas fuera de orden; no sustituyen una inspección visual de escritorio/móvil.
+`dashboard.js` organiza las vistas y componentes conectados. `app.js` conserva los recursos visuales de demostración y las preferencias. Para validar: `node web/tests/smoke.cjs`, `node web/tests/analytics.cjs` y `node web/tests/demo.cjs` desde la raíz. Las pruebas cubren renderizado, consultas autenticadas, filtros, errores y respuestas fuera de orden; no sustituyen una inspección visual de escritorio/móvil.

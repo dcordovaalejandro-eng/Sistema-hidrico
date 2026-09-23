@@ -2,6 +2,31 @@
 let analyticsSession = null;
 let analyticsResult = null;
 let analyticsAlerts = [];
+let demoData = null;
+let demoMode = false;
+let demoHorizon = '24';
+let demoVariable = '';
+function selectDemo() {
+  if (!demoData || analyticsSession) return;
+  demoMode = true;
+  const run = demoData.runs[demoHorizon];
+  analyticsResult = {...run, predicciones: run.predicciones.filter(p => !demoVariable || p.variable === demoVariable)};
+  analyticsAlerts = run.alertas;
+  analyticsUpdated = new Date(demoData.as_of);
+  route();
+}
+async function loadDemoData() {
+  try {
+    const response = await fetch('data/demo.json', {cache:'no-store'});
+    if (!response.ok) throw new Error('No se pudo abrir el escenario de prueba.');
+    const data = await response.json();
+    if (data.schema_version !== 1 || !data.runs?.['24']) throw new Error('Formato del escenario de prueba no compatible.');
+    demoData = data;
+    selectDemo();
+  } catch (error) {
+    if (!analyticsSession) {analyticsError = 'Demo no disponible: ' + error.message; route();}
+  }
+}
 function analyticsCard() { return analyticsShell(); }
 function analyticsPlot(series, fields, label) {
   const values = series.flatMap(r => fields.map(([key]) => r[key])).filter(Number.isFinite);
@@ -81,10 +106,12 @@ document.addEventListener('submit',async event=>{
     }
     const api=values.api.replace(/\/$/,'');
     if(!values.token&&(!previous||previous.api!==api)){analyticsError='Introduce un token para esta API.';analyticsFeedback();return;}
-    analyticsSession={days:'14',horizon:'24',variable:'',...(previous||{}),...values,api,token:values.token||previous.token};
+    analyticsSession={days:'14',horizon:'24',variable:'',...(previous||{}),...values,api,token:values.token||previous?.token};
+    demoMode=false;
     analyticsResult=null;analyticsAlerts=[];alertPage=0;
     event.target.elements.token.value='';
   }else if(id==='analytics-filters'){
+    if(demoMode && !analyticsSession){demoHorizon=values.horizon;demoVariable=values.variable;selectDemo();return;}
     if(!analyticsSession)return;
     const end=values.to?new Date(values.to):new Date(),start=values.from?new Date(values.from):new Date(end.getTime()-values.days*86400000);
     if(start>=end||end-start>90*86400000||end>new Date()){analyticsError='Elige un rango pasado de hasta 90 días.';analyticsFeedback();return;}
@@ -94,8 +121,11 @@ document.addEventListener('submit',async event=>{
 });
 document.addEventListener('click',async event=>{
   const button=event.target.closest('button');if(!button)return;
+  if(button.id==='analytics-demo-toggle'){
+    analyticsGeneration++;analyticsSession=null;analyticsResult=null;analyticsAlerts=[];analyticsBusy=false;analyticsError='';analyticsUpdated=null;alertPage=0;demoMode=true;selectDemo();return;
+  }
   if(button.id==='analytics-disconnect'){
-    analyticsGeneration++;analyticsSession=null;analyticsResult=null;analyticsAlerts=[];analyticsBusy=false;analyticsError='';analyticsUpdated=null;alertPage=0;route();return;
+    analyticsGeneration++;analyticsSession=null;analyticsResult=null;analyticsAlerts=[];analyticsBusy=false;analyticsError='';analyticsUpdated=null;alertPage=0;selectDemo();return;
   }
   if(analyticsBusy||!analyticsSession)return;
   if(button.id==='analytics-run'){await loadAnalytics(true);return;}

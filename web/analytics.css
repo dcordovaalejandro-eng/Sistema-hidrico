@@ -76,11 +76,9 @@
 body { color:var(--navy); font-family:Inter,Arial,sans-serif; }
 h1,h2,h3,h4,.brand { font-family:Montserrat,Inter,Arial,sans-serif; }
 .sidebar { background:linear-gradient(168deg,#fff 0%,#f4f9fd 62%,#eaf7fb 100%); border-right-color:#d9e6ee; }
-.brand { gap:8px; white-space:normal; line-height:1; }
-.brand-symbol { width:60px; height:60px; object-fit:contain; flex:none; border-radius:13px; background:white; }
-.brand strong { display:block; font:800 24px Montserrat,Arial,sans-serif; letter-spacing:-1.3px; color:#0B3D91; }
-.brand em { display:block; font:600 13px Montserrat,Arial,sans-serif; font-style:normal; letter-spacing:4px; color:#102c49; margin-top:2px; }
-.brand small { display:block; font:500 8px Inter,Arial,sans-serif; letter-spacing:.5px; color:#60748d; margin-top:5px; white-space:normal; }
+.brand { width:100%; justify-content:center; padding:2px 0 6px; }
+.brand-symbol { display:block; width:184px; height:123px; max-width:100%; object-fit:contain; flex:none; border-radius:13px; background:white; }
+.brand + nav { margin-top:18px; }
 .sidebar footer { border-top:1px solid #cadce8; padding-top:16px; line-height:1.9; }
 .demo-note i,.status-dot { background:#4F8A58; }
 .nav-link { color:#48637b; font-weight:600; border-radius:10px; }
