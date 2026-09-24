@@ -4,11 +4,37 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from test_admin_mysql import ctx, setup
+from test_admin_mysql import ctx, setup, equipment
 from test_auth_mysql import account, login, headers, sql
+from app.services.analytics.scheduled import run_once
 
 pytestmark = [pytest.mark.integration, pytest.mark.skipif(
     os.environ.get('HIDRICO_TEST_ANALYTICS') != '1', reason='MySQL analytics aislado no habilitado')]
+
+
+def test_scheduled_real_disconnection_and_dedup(ctx):
+    client, engine, _ = ctx
+    _, _, session, _, installation, base = setup(client)
+    h = headers(session)
+    serial, activation = equipment(engine, origin='real')
+    linked = client.post(base+'/vinculaciones', headers=h,
+                         json={'uid': serial, 'codigo_activacion': activation})
+    assert linked.status_code == 201, linked.text
+    device_id = linked.json()['id']
+    config = client.post(base+'/configuraciones', headers=h, json={
+        'vigente_desde': '2026-01-01T00:00:00.000Z',
+        'parametros': {'schema_version': 1, 'cadencia_s': 60,
+                       'desconexion_s': 180, 'reglas': []}})
+    assert config.status_code == 201, config.text
+    sql(engine, "UPDATE dispositivos_iot SET estado='activo', ultima_comunicacion=UTC_TIMESTAMP(3)-INTERVAL 10 MINUTE WHERE id=:id", id=device_id)
+    first = run_once(engine)
+    assert first['estado'] == 'completado', first
+    assert first['procesadas'] >= 1
+    second = run_once(engine)
+    assert second['estado'] == 'completado', second
+    count = sql(engine, '''SELECT COUNT(*) FROM alertas WHERE instalacion_id=:site
+        AND tipo='comunicacion_perdida' AND origen='real' ''', site=installation).scalar_one()
+    assert count == 1
 
 
 def test_persistence_origin_scope_and_alert_lifecycle(ctx):

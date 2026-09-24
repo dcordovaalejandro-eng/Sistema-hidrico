@@ -1,12 +1,12 @@
 # Backend — identidad, administración y analítica
 
-Analítica baseline implementada en `/api/v1/analytics`: patrones, predicciones 6/12/24 h, ejecución persistida y alertas con ciclo de estados. Ver [guía de analítica](../docs/ANALITICA_IMPLEMENTACION.md). La cuenta de aplicación requiere además SELECT/INSERT/UPDATE en `analytics_ejecuciones` y `alertas_predictivas`; sin permisos DDL.
+Analítica baseline implementada en `/api/v1/analytics`: patrones, predicciones 6/12/24 h, ejecución persistida y alertas con ciclo de estados. Ver [guía de analítica](../docs/ANALITICA_IMPLEMENTACION.md). La cuenta de aplicación requiere además SELECT/INSERT/UPDATE en `analytics_ejecuciones`, `alertas_predictivas`, `alertas` y `notificaciones`; sin permisos DDL.
 
-Pruebas analíticas: `python -m pytest tests/test_analytics.py`. Integración: habilitar `HIDRICO_TEST_ANALYTICS=1`, `HIDRICO_TEST_ADMIN_DATABASE=hidrico_h9_analytics_test` y `HIDRICO_TEST_PORT` en una instancia aislada migrada a 005; ejecutar `tests/test_analytics_mysql.py`. Nunca usar la base del piloto.
+Pruebas analíticas: `python -m pytest tests/test_analytics.py`. Integración: habilitar `HIDRICO_TEST_ANALYTICS=1`, `HIDRICO_TEST_ADMIN_DATABASE=hidrico_h9_analytics_test` y `HIDRICO_TEST_PORT` en una instancia aislada migrada a 006; ejecutar `tests/test_analytics_mysql.py`. Nunca usar la base del piloto.
 
 FastAPI con configuración validada, SQLAlchemy/PyMySQL, conexión UTC, registro, login web/Android, renovación, logout, perfil, cambio de contraseña y consultas con autorización por organización. Ver [hito 8](../docs/08_AUTENTICACION_AUTORIZACION.md).
 
-Gestión administrativa, vinculación de dispositivos, invitaciones, verificación de correo y recuperación de contraseña implementadas en el [hito 9](../docs/09_GESTION_ADMINISTRATIVA.md). Las interfaces web y Android todavía no están construidas.
+Gestión administrativa, vinculación de dispositivos, invitaciones, verificación de correo y recuperación de contraseña implementadas en el [hito 9](../docs/09_GESTION_ADMINISTRATIVA.md). El portal web conectado está en `web/`; Android queda fuera de este alcance.
 
 Configurar JWT_SECRET con al menos 32 bytes aleatorios. Si está vacío, autenticación devuelve 503 y los diagnósticos siguen disponibles. Generarlo localmente con Python `secrets.token_urlsafe(48)` y conservarlo en `.env`, nunca en Git. No cambiarlo entre reinicios salvo rotación planificada: cambiarlo invalida firmas JWT, CSRF y cursores.
 
@@ -23,7 +23,7 @@ python -m venv backend/.venv
 
 Si `python` o `py` no funcionan, la instalación encontrada en este equipo está en `C:\Users\deca_\AppData\Local\Programs\Python\Python312\python.exe`. Puede invocarse con `&` y ruta entre comillas.
 
-Crear `backend/.env` a partir de `.env.example` y completar los valores locales. No subirlo a Git. La base debe tener migraciones 001–005; no se crean cuentas MySQL ni contraseñas automáticamente. Sin MySQL configurado, liveness funciona, pero readiness no informa listo.
+Crear `backend/.env` a partir de `.env.example` y completar los valores locales. No subirlo a Git. La base debe tener migraciones 001–006; no se crean cuentas MySQL ni contraseñas automáticamente. Sin MySQL configurado, liveness funciona, pero readiness no informa listo.
 
 ```powershell
 cd backend
@@ -32,12 +32,23 @@ cd backend
 
 - `http://127.0.0.1:8000/docs`: documentación de rutas realmente implementadas, en desarrollo.
 - `GET /health/live`: proceso vivo, sin acceder a MySQL.
-- `GET /health/ready`: requiere `X-Diagnostics-Token` con el valor configurado; verifica conexión y secuencia exacta de versiones 001–005.
+- `GET /health/ready`: requiere `X-Diagnostics-Token` con el valor configurado; verifica conexión y secuencia exacta de versiones 001–006.
 - `/api/v1/auth/*`: registro, login web/Android, refresh, logout, verificación y recuperación. Las operaciones de envío requieren SMTP configurado.
 - `/api/v1/perfil`: consulta y edición del nombre; `/api/v1/perfil/password` cambia contraseña e invalida sesiones.
 - Consultas de organizaciones propias, miembros (administrador) e instalación perteneciente a organización autorizada.
 
 `contracts/openapi.json` contiene el contrato completo objetivo. `/openapi.json` generado por FastAPI refleja únicamente la implementación actual. Los endpoints operativos están fuera del prefijo de negocio. Usar login Android para probar Bearer en Swagger. Login web exige Origin permitido y cookies Secure; configurar CORS_ORIGINS con el origen exacto. En piloto web/API deben compartir origen mediante proxy HTTPS. No desactivar Secure para resolver una configuración incorrecta.
+
+## Analítica automática
+
+Ejecutar un proceso separado de los trabajadores HTTP con la misma configuración de base:
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe scripts\run_analytics.py --interval-seconds 300
+```
+
+Sin `--interval-seconds`, hace una sola pasada para que pueda invocarse desde un programador externo. Sólo procesa instalaciones activas con dispositivos `real` no revocados; no analiza el origen simulado. `GET_LOCK` impide pasadas concurrentes, cada instalación se confirma por separado y el resultado imprime cantidades y los IDs de instalaciones fallidas sin exponer SQL ni datos personales. La deduplicación diaria de incidentes evita avisos repetidos. No se arranca dentro de FastAPI. Un supervisor o programador debe mantener el proceso ejecutándose y vigilar su salida; este repositorio no lo instala como servicio del sistema. Requiere esquema 006 y permisos de lectura/escritura sobre tablas analíticas y de notificaciones.
 
 ## Pruebas
 
@@ -48,7 +59,7 @@ cd backend
 
 Sin servidor aislado se ejecutan las pruebas unitarias/de contrato y se omiten integraciones. La integración de lectura se habilita con `HIDRICO_TEST_MYSQL=1`, `HIDRICO_TEST_PORT` distinto de 3306 y `HIDRICO_TEST_DATABASE` con prefijo `hidrico_`.
 
-Las pruebas de autenticación requieren además `HIDRICO_TEST_AUTH=1` y `HIDRICO_TEST_AUTH_DATABASE` con prefijo `hidrico_h8_`, base de prueba previamente migrada a 005. Insertan cuentas, organizaciones y sesiones de prueba y las conservan para inspección. Usan root sin contraseña únicamente en la instancia temporal local; nunca contra el servicio del usuario o el piloto. No inician MySQL automáticamente. Resultado conjunto del hito 8: 36 pruebas aprobadas en MySQL 8.0.43.
+Las pruebas de autenticación requieren además `HIDRICO_TEST_AUTH=1` y `HIDRICO_TEST_AUTH_DATABASE` con prefijo `hidrico_h8_`, base de prueba previamente migrada a 006. Insertan cuentas, organizaciones y sesiones de prueba y las conservan para inspección. Usan root sin contraseña únicamente en la instancia temporal local; nunca contra el servicio del usuario o el piloto. No inician MySQL automáticamente. Resultado histórico del hito 8: 36 pruebas aprobadas en MySQL 8.0.43.
 
 ## Dependencias y estado
 
@@ -60,4 +71,4 @@ La aplicación no crea ni modifica tablas al arrancar. Engine se crea y libera d
 
 La ingesta HTTP inicial está disponible en `POST /api/v1/iot/mensajes` y valida/deduplica telemetría antes de confirmar. No desplegar todavía como producto: faltan validar correo real, interfaces, MQTT, TLS de despliegue/DB según topología y otros endpoints. El token de diagnóstico es una credencial operativa separada de las sesiones de usuario. En modo pilot se ocultan documentación y OpenAPI; el proxy debe restringir diagnósticos a operadores autorizados. Las cabeceras de proxy deben confiarse únicamente en un proxy propio al desplegar; no aceptar X-Forwarded-For arbitrario para los límites de intentos.
 
-Para sumar las pruebas administrativas, habilitar `HIDRICO_TEST_ADMIN=1` y `HIDRICO_TEST_ADMIN_DATABASE=hidrico_h9_admin` sobre una base aislada migrada a 005, usando el mismo puerto de pruebas. Resultado conjunto actualizado: **44 pruebas aprobadas**, con dos advertencias de deprecación ya descritas. El adaptador de correo de pruebas no envía mensajes reales.
+Para sumar las pruebas administrativas, habilitar `HIDRICO_TEST_ADMIN=1` y `HIDRICO_TEST_ADMIN_DATABASE=hidrico_h9_admin` sobre una base aislada migrada a 006, usando el mismo puerto de pruebas. Resultado histórico: **44 pruebas aprobadas** antes de la migración 006, con dos advertencias de deprecación ya descritas. El adaptador de correo de pruebas no envía mensajes reales.

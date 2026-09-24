@@ -70,10 +70,7 @@ if __name__ == '__main__':
     anchor = datetime.fromisoformat(args.as_of)
     if anchor.tzinfo is None:
         parser.error('--as-of requiere zona horaria')
-    target = ROOT / 'web' / 'data' / 'demo.json'
-    target.parent.mkdir(parents=True, exist_ok=True)
     data, rows = build(anchor.astimezone(timezone.utc), args.seed)
-    target.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     measurements = ROOT / 'backend' / 'fixtures' / 'demo_measurements.json'
     measurements.parent.mkdir(parents=True, exist_ok=True)
     measurements.write_text(json.dumps({
@@ -81,6 +78,6 @@ if __name__ == '__main__':
         'origen': 'simulado', 'calidad_descripcion': 'Lecturas sintéticas válidas para pruebas funcionales.',
         'measurements': [{**row, 'timestamp': row['timestamp'].isoformat()} for row in rows],
     }, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
-    print(f'{target}: {data["measurement_count"]} mediciones sintéticas; '
+    print(f'{measurements}: {data["measurement_count"]} mediciones sintéticas; '
           + ', '.join(f'{h}h={len(r["predicciones"])} pronósticos/{len(r["alertas"])} alertas'
                       for h, r in data['runs'].items()))

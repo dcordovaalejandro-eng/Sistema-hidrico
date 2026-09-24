@@ -34,10 +34,10 @@ if ($Mode -eq 'install') {
     Invoke-Sql $baseline | Write-Output
 }
 $current = Invoke-Sql "USE $Database; SELECT MAX(version) FROM esquema_versiones;"
-if ($current -notin @('001','002','003','004','005')) { throw 'Version de esquema no reconocida.' }
-$pendingRoutine = Invoke-Sql "SELECT COUNT(*) FROM information_schema.routines WHERE routine_schema='$Database' AND routine_name IN ('migrar_002','migrar_003','migrar_004','migrar_005');"
+if ($current -notin @('001','002','003','004','005','006')) { throw 'Version de esquema no reconocida.' }
+$pendingRoutine = Invoke-Sql "SELECT COUNT(*) FROM information_schema.routines WHERE routine_schema='$Database' AND routine_name IN ('migrar_002','migrar_003','migrar_004','migrar_005','migrar_006');"
 if ($pendingRoutine -ne '0') { throw 'Hay rutina de migracion pendiente: inspeccionar fallo anterior antes de continuar.' }
-foreach ($entry in @(@('002','002_identidad.sql'),@('003','003_provisionamiento.sql'),@('004','004_trazabilidad.sql'),@('005','005_analytics.sql'))) {
+foreach ($entry in @(@('002','002_identidad.sql'),@('003','003_provisionamiento.sql'),@('004','004_trazabilidad.sql'),@('005','005_analytics.sql'),@('006','006_modelos_equipo.sql'))) {
     if ([int]$entry[0] -gt [int]$current) {
         $sql = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $PSScriptRoot "migrations/$($entry[1])")
         Invoke-Sql "USE $Database;`n$sql" | Write-Output
@@ -47,5 +47,5 @@ foreach ($entry in @(@('002','002_identidad.sql'),@('003','003_provisionamiento.
     }
 }
 $count = Invoke-Sql "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$Database' AND table_type='BASE TABLE';"
-if ($count -ne '41') { throw "Numero de tablas inesperado: $count" }
+if ($count -ne '42') { throw "Numero de tablas inesperado: $count" }
 Write-Output "OK: $Database, version $current, $count tablas."

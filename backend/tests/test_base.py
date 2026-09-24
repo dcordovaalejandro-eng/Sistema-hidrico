@@ -13,7 +13,7 @@ TOKEN = 'diagnostico-solo-pruebas-1234567890'
 
 class Repository:
     def __init__(self, versions=None, fail=False):
-        self.versions = versions if versions is not None else ['001', '002', '003', '004', '005']
+        self.versions = versions if versions is not None else ['001', '002', '003', '004', '005', '006']
         self.fail = fail
         self.calls = 0
 
@@ -47,12 +47,12 @@ def test_ready_protected(token):
     assert repo.calls == 0
 
 
-def test_ready_version_005():
+def test_ready_version_006():
     with TestClient(create_app(settings(), Repository())) as client:
         assert client.get('/health/ready', headers={'X-Diagnostics-Token': TOKEN}).json() == {'estado': 'listo'}
 
 
-@pytest.mark.parametrize('versions', [['001', '005'], ['001', '002', '003', '004'], ['001', '002', '003', '004', '005', '006']])
+@pytest.mark.parametrize('versions', [['001', '005'], ['001', '002', '003', '004'], ['001', '002', '003', '004', '005']])
 def test_schema_mismatch(versions):
     with TestClient(create_app(settings(), Repository(versions))) as client:
         response = client.get('/health/ready', headers={'X-Diagnostics-Token': TOKEN})

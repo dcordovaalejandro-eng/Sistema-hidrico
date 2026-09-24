@@ -1383,6 +1383,1169 @@
           }
         }
       }
+    },
+    "/api/v1/analytics/incidents": {
+      "get": {
+        "tags": [
+          "analítica"
+        ],
+        "summary": "Incidents",
+        "operationId": "incidents_api_v1_analytics_incidents_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "instalacion_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9223372036854775807,
+              "exclusiveMinimum": 0,
+              "title": "Instalacion Id"
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          },
+          {
+            "name": "origen",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "real",
+                "simulado"
+              ],
+              "type": "string",
+              "default": "real",
+              "title": "Origen"
+            }
+          },
+          {
+            "name": "variable",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "consumo_l",
+                    "nivel_cm",
+                    "presion_kpa",
+                    "caudal_lmin",
+                    "ph",
+                    "turbidez_ntu"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Variable"
+            }
+          },
+          {
+            "name": "horizonte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                6,
+                12,
+                24
+              ],
+              "type": "integer",
+              "default": 24,
+              "title": "Horizonte"
+            }
+          },
+          {
+            "name": "severidad",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high",
+                    "critical"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severidad"
+            }
+          },
+          {
+            "name": "tipo_alerta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "nivel_bajo",
+                    "consumo_alto",
+                    "presion_baja",
+                    "fuga_posible",
+                    "calidad_agua",
+                    "sensor_anomalo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tipo Alerta"
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "activa",
+                    "resuelta",
+                    "ignorada"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Estado"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limite"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/incidents/{alert_id}": {
+      "get": {
+        "tags": [
+          "analítica"
+        ],
+        "summary": "Incident",
+        "operationId": "incident_api_v1_analytics_incidents__alert_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Alert Id"
+            }
+          },
+          {
+            "name": "instalacion_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9223372036854775807,
+              "exclusiveMinimum": 0,
+              "title": "Instalacion Id"
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          },
+          {
+            "name": "origen",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "real",
+                "simulado"
+              ],
+              "type": "string",
+              "default": "real",
+              "title": "Origen"
+            }
+          },
+          {
+            "name": "variable",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "consumo_l",
+                    "nivel_cm",
+                    "presion_kpa",
+                    "caudal_lmin",
+                    "ph",
+                    "turbidez_ntu"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Variable"
+            }
+          },
+          {
+            "name": "horizonte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                6,
+                12,
+                24
+              ],
+              "type": "integer",
+              "default": 24,
+              "title": "Horizonte"
+            }
+          },
+          {
+            "name": "severidad",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high",
+                    "critical"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severidad"
+            }
+          },
+          {
+            "name": "tipo_alerta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "nivel_bajo",
+                    "consumo_alto",
+                    "presion_baja",
+                    "fuga_posible",
+                    "calidad_agua",
+                    "sensor_anomalo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tipo Alerta"
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "activa",
+                    "resuelta",
+                    "ignorada"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Estado"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limite"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "analítica"
+        ],
+        "summary": "Patch Incident",
+        "operationId": "patch_incident_api_v1_analytics_incidents__alert_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Alert Id"
+            }
+          },
+          {
+            "name": "instalacion_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9223372036854775807,
+              "exclusiveMinimum": 0,
+              "title": "Instalacion Id"
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          },
+          {
+            "name": "origen",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "real",
+                "simulado"
+              ],
+              "type": "string",
+              "default": "real",
+              "title": "Origen"
+            }
+          },
+          {
+            "name": "variable",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "consumo_l",
+                    "nivel_cm",
+                    "presion_kpa",
+                    "caudal_lmin",
+                    "ph",
+                    "turbidez_ntu"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Variable"
+            }
+          },
+          {
+            "name": "horizonte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                6,
+                12,
+                24
+              ],
+              "type": "integer",
+              "default": 24,
+              "title": "Horizonte"
+            }
+          },
+          {
+            "name": "severidad",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high",
+                    "critical"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severidad"
+            }
+          },
+          {
+            "name": "tipo_alerta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "nivel_bajo",
+                    "consumo_alto",
+                    "presion_baja",
+                    "fuga_posible",
+                    "calidad_agua",
+                    "sensor_anomalo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tipo Alerta"
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "activa",
+                    "resuelta",
+                    "ignorada"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Estado"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limite"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/incidents/{alert_id}/history": {
+      "get": {
+        "tags": [
+          "analítica"
+        ],
+        "summary": "Incident History",
+        "operationId": "incident_history_api_v1_analytics_incidents__alert_id__history_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Alert Id"
+            }
+          },
+          {
+            "name": "instalacion_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9223372036854775807,
+              "exclusiveMinimum": 0,
+              "title": "Instalacion Id"
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          },
+          {
+            "name": "origen",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "real",
+                "simulado"
+              ],
+              "type": "string",
+              "default": "real",
+              "title": "Origen"
+            }
+          },
+          {
+            "name": "variable",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "consumo_l",
+                    "nivel_cm",
+                    "presion_kpa",
+                    "caudal_lmin",
+                    "ph",
+                    "turbidez_ntu"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Variable"
+            }
+          },
+          {
+            "name": "horizonte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                6,
+                12,
+                24
+              ],
+              "type": "integer",
+              "default": 24,
+              "title": "Horizonte"
+            }
+          },
+          {
+            "name": "severidad",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high",
+                    "critical"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severidad"
+            }
+          },
+          {
+            "name": "tipo_alerta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "nivel_bajo",
+                    "consumo_alto",
+                    "presion_baja",
+                    "fuga_posible",
+                    "calidad_agua",
+                    "sensor_anomalo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tipo Alerta"
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "activa",
+                    "resuelta",
+                    "ignorada"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Estado"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limite"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/notifications": {
+      "get": {
+        "tags": [
+          "analítica"
+        ],
+        "summary": "Notifications",
+        "operationId": "notifications_api_v1_analytics_notifications_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "instalacion_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9223372036854775807,
+              "exclusiveMinimum": 0,
+              "title": "Instalacion Id"
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          },
+          {
+            "name": "origen",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "real",
+                "simulado"
+              ],
+              "type": "string",
+              "default": "real",
+              "title": "Origen"
+            }
+          },
+          {
+            "name": "variable",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "consumo_l",
+                    "nivel_cm",
+                    "presion_kpa",
+                    "caudal_lmin",
+                    "ph",
+                    "turbidez_ntu"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Variable"
+            }
+          },
+          {
+            "name": "horizonte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                6,
+                12,
+                24
+              ],
+              "type": "integer",
+              "default": 24,
+              "title": "Horizonte"
+            }
+          },
+          {
+            "name": "severidad",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high",
+                    "critical"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severidad"
+            }
+          },
+          {
+            "name": "tipo_alerta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "nivel_bajo",
+                    "consumo_alto",
+                    "presion_baja",
+                    "fuga_posible",
+                    "calidad_agua",
+                    "sensor_anomalo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tipo Alerta"
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "activa",
+                    "resuelta",
+                    "ignorada"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Estado"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limite"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1406,6 +2569,333 @@
         ],
         "title": "AlertPatch"
       },
+      "CalibrationInput": {
+        "properties": {
+          "vigente_desde": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Vigente Desde"
+          },
+          "vigente_hasta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigente Hasta"
+          },
+          "parametros": {
+            "$ref": "#/components/schemas/CalibrationParameters"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "vigente_desde",
+          "vigente_hasta",
+          "parametros"
+        ],
+        "title": "CalibrationInput"
+      },
+      "CalibrationParameters": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version"
+          },
+          "magnitud": {
+            "type": "string",
+            "enum": [
+              "caudal_lmin",
+              "contador_l",
+              "nivel_cm",
+              "presion_kpa",
+              "ph",
+              "turbidez_ntu"
+            ],
+            "title": "Magnitud"
+          },
+          "factor": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Factor"
+          },
+          "offset": {
+            "type": "number",
+            "title": "Offset"
+          },
+          "minimo": {
+            "type": "number",
+            "title": "Minimo"
+          },
+          "maximo": {
+            "type": "number",
+            "title": "Maximo"
+          },
+          "incertidumbre": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Incertidumbre"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "magnitud",
+          "factor",
+          "offset",
+          "minimo",
+          "maximo",
+          "incertidumbre"
+        ],
+        "title": "CalibrationParameters"
+      },
+      "ConfigurationInput": {
+        "properties": {
+          "vigente_desde": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Vigente Desde"
+          },
+          "parametros": {
+            "$ref": "#/components/schemas/ConfigurationParameters"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "vigente_desde",
+          "parametros"
+        ],
+        "title": "ConfigurationInput"
+      },
+      "ConfigurationParameters": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version"
+          },
+          "cadencia_s": {
+            "type": "integer",
+            "maximum": 3600.0,
+            "minimum": 1.0,
+            "title": "Cadencia S"
+          },
+          "desconexion_s": {
+            "type": "integer",
+            "maximum": 86400.0,
+            "minimum": 10.0,
+            "title": "Desconexion S"
+          },
+          "reglas": {
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Reglas"
+          },
+          "analytics": {
+            "$ref": "#/components/schemas/Thresholds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "cadencia_s",
+          "desconexion_s",
+          "reglas"
+        ],
+        "title": "ConfigurationParameters"
+      },
+      "ContractQuoteRequest": {
+        "properties": {
+          "contrato_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Contrato Id"
+          },
+          "origen": {
+            "type": "string",
+            "enum": [
+              "real",
+              "simulado"
+            ],
+            "title": "Origen"
+          },
+          "volumen_medido_l": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Volumen Medido L"
+          },
+          "volumen_pronosticado_l": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Volumen Pronosticado L",
+            "default": "0"
+          },
+          "fuente_pronostico": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 3,
+            "title": "Fuente Pronostico",
+            "default": "sin_pronostico"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "contrato_id",
+          "origen",
+          "volumen_medido_l"
+        ],
+        "title": "ContractQuoteRequest"
+      },
+      "EmailInput": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "title": "Email"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "EmailInput"
+      },
+      "ErrorDetail": {
+        "properties": {
+          "campo": {
+            "type": "string",
+            "title": "Campo"
+          },
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "campo",
+          "codigo"
+        ],
+        "title": "ErrorDetail"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "mensaje": {
+            "type": "string",
+            "title": "Mensaje"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "detalles": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            },
+            "type": "array",
+            "title": "Detalles"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "codigo",
+          "mensaje",
+          "request_id",
+          "detalles"
+        ],
+        "title": "ErrorResponse"
+      },
+      "FixedConcept": {
+        "properties": {
+          "concepto": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Concepto"
+          },
+          "importe": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Importe"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "concepto",
+          "importe"
+        ],
+        "title": "FixedConcept"
+      },
+      "Geometry": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version"
+          },
+          "tipo": {
+            "type": "string",
+            "const": "seccion_constante",
+            "title": "Tipo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "tipo"
+        ],
+        "title": "Geometry"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1418,6 +2908,1089 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "vivo",
+              "listo"
+            ],
+            "title": "Estado"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "estado"
+        ],
+        "title": "HealthResponse"
+      },
+      "IncidentPatch": {
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "reconocida",
+              "resuelta",
+              "descartada"
+            ],
+            "title": "Estado"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "estado"
+        ],
+        "title": "IncidentPatch"
+      },
+      "InstallationInput": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "sector_id": {
+            "type": "string",
+            "title": "Sector Id"
+          },
+          "zona_horaria": {
+            "type": "string",
+            "const": "America/Lima",
+            "title": "Zona Horaria",
+            "default": "America/Lima"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nombre",
+          "sector_id"
+        ],
+        "title": "InstallationInput"
+      },
+      "InviteInput": {
+        "properties": {
+          "email_destino": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "title": "Email Destino"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "administrador",
+              "operador",
+              "analista",
+              "lector"
+            ],
+            "title": "Rol"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email_destino",
+          "rol"
+        ],
+        "title": "InviteInput"
+      },
+      "IoTMessage": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version"
+          },
+          "uid": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._:-]{0,79}$",
+            "title": "Uid"
+          },
+          "boot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "title": "Boot Id"
+          },
+          "secuencia": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,19})$",
+            "title": "Secuencia"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "telemetria",
+              "estado"
+            ],
+            "title": "Tipo"
+          },
+          "capturado_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capturado En"
+          },
+          "reloj_valido": {
+            "type": "boolean",
+            "title": "Reloj Valido"
+          },
+          "origen": {
+            "type": "string",
+            "enum": [
+              "real",
+              "simulado"
+            ],
+            "title": "Origen"
+          },
+          "lecturas": {
+            "items": {
+              "$ref": "#/components/schemas/Reading"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Lecturas"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_version",
+          "uid",
+          "boot_id",
+          "secuencia",
+          "tipo",
+          "capturado_en",
+          "reloj_valido",
+          "origen",
+          "lecturas"
+        ],
+        "title": "IoTMessage"
+      },
+      "LinkInput": {
+        "properties": {
+          "uid": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._:-]{0,79}$",
+            "title": "Uid"
+          },
+          "codigo_activacion": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 32,
+            "format": "password",
+            "title": "Codigo Activacion",
+            "writeOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "uid",
+          "codigo_activacion"
+        ],
+        "title": "LinkInput"
+      },
+      "LoginInput": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "format": "password",
+            "title": "Password",
+            "writeOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginInput"
+      },
+      "MemberPatch": {
+        "properties": {
+          "rol": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "administrador",
+                  "operador",
+                  "analista",
+                  "lector"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rol"
+          },
+          "activo": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MemberPatch"
+      },
+      "OrganizationInput": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "hogar",
+              "empresa",
+              "institucion"
+            ],
+            "title": "Tipo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nombre",
+          "tipo"
+        ],
+        "title": "OrganizationInput"
+      },
+      "PasswordInput": {
+        "properties": {
+          "password_actual": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "format": "password",
+            "title": "Password Actual",
+            "writeOnly": true
+          },
+          "password_nueva": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 12,
+            "format": "password",
+            "title": "Password Nueva",
+            "writeOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "password_actual",
+          "password_nueva"
+        ],
+        "title": "PasswordInput"
+      },
+      "PerfilInput": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Nombre"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nombre"
+        ],
+        "title": "PerfilInput"
+      },
+      "PointInput": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "reservorio_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reservorio Id"
+          },
+          "funcion": {
+            "type": "string",
+            "enum": [
+              "suministro",
+              "entrada_reservorio",
+              "salida_reservorio",
+              "consumo_directo",
+              "nivel"
+            ],
+            "title": "Funcion"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nombre",
+          "reservorio_id",
+          "funcion"
+        ],
+        "title": "PointInput"
+      },
+      "Reading": {
+        "properties": {
+          "canal": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Canal"
+          },
+          "magnitud": {
+            "type": "string",
+            "enum": [
+              "caudal_lmin",
+              "contador_l",
+              "nivel_cm",
+              "presion_kpa",
+              "ph",
+              "turbidez_ntu"
+            ],
+            "title": "Magnitud"
+          },
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valor"
+          },
+          "calidad": {
+            "type": "string",
+            "enum": [
+              "valida",
+              "sospechosa",
+              "invalida",
+              "sin_dato"
+            ],
+            "title": "Calidad"
+          },
+          "error_codigo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Codigo"
+          },
+          "contador_epoch": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 4294967295.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contador Epoch"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "canal",
+          "magnitud",
+          "valor",
+          "calidad"
+        ],
+        "title": "Reading"
+      },
+      "RecoveryInput": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 32,
+            "format": "password",
+            "title": "Token",
+            "writeOnly": true
+          },
+          "password_nueva": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 12,
+            "format": "password",
+            "title": "Password Nueva",
+            "writeOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token",
+          "password_nueva"
+        ],
+        "title": "RecoveryInput"
+      },
+      "RefreshInput": {
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 32,
+            "format": "password",
+            "title": "Refresh Token",
+            "writeOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "refresh_token"
+        ],
+        "title": "RefreshInput"
+      },
+      "RegistroInput": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 12,
+            "format": "password",
+            "title": "Password",
+            "writeOnly": true
+          },
+          "nombre": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Nombre"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "password",
+          "nombre"
+        ],
+        "title": "RegistroInput"
+      },
+      "ReservoirInput": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "capacidad_l": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,11}|(?=[\\d.]{1,15}0*$)\\d{0,11}\\.\\d{0,3}0*$)"
+              }
+            ],
+            "title": "Capacidad L"
+          },
+          "altura_util_cm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,7}|(?=[\\d.]{1,11}0*$)\\d{0,7}\\.\\d{0,3}0*$)"
+              }
+            ],
+            "title": "Altura Util Cm"
+          },
+          "geometria": {
+            "$ref": "#/components/schemas/Geometry"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nombre",
+          "capacidad_l",
+          "altura_util_cm",
+          "geometria"
+        ],
+        "title": "ReservoirInput"
+      },
+      "Rule": {
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "flujo_continuo",
+              "consumo_inusual",
+              "nivel_bajo"
+            ],
+            "title": "Tipo"
+          },
+          "punto_id": {
+            "type": "string",
+            "title": "Punto Id"
+          },
+          "habilitada": {
+            "type": "boolean",
+            "title": "Habilitada"
+          },
+          "umbral": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Umbral"
+          },
+          "unidad": {
+            "type": "string",
+            "enum": [
+              "litros_minuto",
+              "litros_hora",
+              "porcentaje"
+            ],
+            "title": "Unidad"
+          },
+          "duracion_s": {
+            "type": "integer",
+            "maximum": 86400.0,
+            "minimum": 1.0,
+            "title": "Duracion S"
+          },
+          "min_observaciones": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": 1.0,
+            "title": "Min Observaciones"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tipo",
+          "punto_id",
+          "habilitada",
+          "umbral",
+          "unidad",
+          "duracion_s",
+          "min_observaciones"
+        ],
+        "title": "Rule"
+      },
+      "SensorInput": {
+        "properties": {
+          "dispositivo_id": {
+            "type": "string",
+            "title": "Dispositivo Id"
+          },
+          "punto_id": {
+            "type": "string",
+            "title": "Punto Id"
+          },
+          "canal": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Canal"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "caudal",
+              "nivel",
+              "presion",
+              "ph",
+              "turbidez"
+            ],
+            "title": "Tipo"
+          },
+          "modelo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dispositivo_id",
+          "punto_id",
+          "canal",
+          "tipo",
+          "modelo"
+        ],
+        "title": "SensorInput"
+      },
+      "SesionAndroidOutput": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "Bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/UsuarioOutput"
+          },
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "expires_in",
+          "usuario",
+          "refresh_token"
+        ],
+        "title": "SesionAndroidOutput"
+      },
+      "SesionOutput": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "Bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/UsuarioOutput"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "expires_in",
+          "usuario"
+        ],
+        "title": "SesionOutput"
+      },
+      "TariffEstimateRequest": {
+        "properties": {
+          "volumen_l": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Volumen L"
+          },
+          "tarifa": {
+            "$ref": "#/components/schemas/TariffPlan"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "volumen_l",
+          "tarifa"
+        ],
+        "title": "TariffEstimateRequest"
+      },
+      "TariffPlan": {
+        "properties": {
+          "tarifa_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tarifa Id"
+          },
+          "empresa_id": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Empresa Id"
+          },
+          "categoria": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Categoria"
+          },
+          "vigente_desde": {
+            "type": "string",
+            "format": "date",
+            "title": "Vigente Desde"
+          },
+          "vigente_hasta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vigente Hasta"
+          },
+          "cargo_fijo": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Cargo Fijo",
+            "default": "0"
+          },
+          "moneda": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Moneda",
+            "default": "PEN"
+          },
+          "fuente_url": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Fuente Url"
+          },
+          "reglas": {
+            "$ref": "#/components/schemas/TariffRules"
+          },
+          "tramos": {
+            "items": {
+              "$ref": "#/components/schemas/TariffTramo"
+            },
+            "type": "array",
+            "title": "Tramos"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "empresa_id",
+          "categoria",
+          "vigente_desde",
+          "fuente_url",
+          "tramos"
+        ],
+        "title": "TariffPlan"
+      },
+      "TariffRules": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schema Version",
+            "default": 1
+          },
+          "conceptos_fijos": {
+            "items": {
+              "$ref": "#/components/schemas/FixedConcept"
+            },
+            "type": "array",
+            "title": "Conceptos Fijos"
+          },
+          "impuesto_porcentaje": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Impuesto Porcentaje",
+            "default": "0"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "TariffRules"
+      },
+      "TariffTramo": {
+        "properties": {
+          "desde_m3": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Desde M3",
+            "default": "0"
+          },
+          "hasta_m3": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hasta M3"
+          },
+          "precio_m3": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Precio M3"
+          },
+          "concepto": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Concepto"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "precio_m3",
+          "concepto"
+        ],
+        "title": "TariffTramo"
+      },
+      "Thresholds": {
+        "properties": {
+          "nivel_min_cm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nivel Min Cm"
+          },
+          "presion_min_kpa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presion Min Kpa"
+          },
+          "ph_min": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 14.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ph Min"
+          },
+          "ph_max": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 14.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ph Max"
+          },
+          "turbidez_max_ntu": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turbidez Max Ntu"
+          },
+          "flujo_min_lmin": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flujo Min Lmin"
+          },
+          "flujo_duracion_min": {
+            "type": "integer",
+            "maximum": 1440.0,
+            "minimum": 5.0,
+            "title": "Flujo Duracion Min",
+            "default": 30
+          },
+          "flujo_max_intervalo_s": {
+            "type": "integer",
+            "maximum": 3600.0,
+            "minimum": 1.0,
+            "title": "Flujo Max Intervalo S",
+            "default": 120
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Thresholds",
+        "description": "Umbrales operativos opcionales, específicos de cada instalación."
+      },
+      "TokenInput": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 32,
+            "format": "password",
+            "title": "Token",
+            "writeOnly": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "TokenInput"
+      },
+      "UsuarioOutput": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "email_verificado": {
+            "type": "boolean",
+            "title": "Email Verificado"
+          },
+          "activo": {
+            "type": "boolean",
+            "title": "Activo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nombre",
+          "email",
+          "email_verificado",
+          "activo"
+        ],
+        "title": "UsuarioOutput"
       },
       "ValidationError": {
         "properties": {

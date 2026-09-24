@@ -26,14 +26,15 @@ Con mediciones existentes se bloquean reasignaciones de sensores/puntos y cambio
 1. Seguir [backend/README.md](../backend/README.md), configurar la base migrada y JWT_SECRET e iniciar FastAPI.
 2. Abrir `/docs` en desarrollo, registrar una cuenta y usar login Android para obtener un Bearer de prueba.
 3. Crear organización, consultar sectores y crear una instalación; conservar los identificadores devueltos.
-4. Un operador técnico provisiona el equipo mediante la CLI siguiente. El usuario final no obtiene permisos de inventario.
-5. Invocar `POST /api/v1/organizaciones/{org}/instalaciones/{inst}/vinculaciones` con `uid` y `codigo_activacion`.
+4. El equipo técnico registra el modelo físico revisado y luego provisiona cada serial mediante las CLI siguientes. El usuario final no obtiene permisos de inventario.
+5. Invocar `POST /api/v1/organizaciones/{org}/instalaciones/{inst}/vinculaciones` con `uid` y `codigo_activacion`. El servidor devuelve el modelo registrado después de validar el código; la cuenta puede vincularlo más tarde.
 6. Crear reservorios/puntos/sensores según la instalación y registrar calibraciones/configuraciones.
 
 Desde `backend`, con una cuenta de base de datos técnica autorizada configurada en el entorno:
 
 ```powershell
-.\.venv\Scripts\python.exe -m app.provision --serial SIM-CASA-001 --origen simulado --credencial-ref piloto/sim-casa-001 --firmware sim-v1
+.\.venv\Scripts\python.exe scripts\register_prototype_model.py --manifest .\modelo-revisado.json
+.\.venv\Scripts\python.exe -m app.provision --serial SIM-CASA-001 --modelo EJEMPLO-P1-R1 --origen simulado --credencial-ref piloto/sim-casa-001 --firmware sim-v1
 ```
 
 La CLI muestra el código secreto una vez: entregarlo por canal privado, no pegarlo en Git ni registros compartidos. Solo registra inventario y una referencia; **no crea credenciales en Mosquitto ni instala firmware**. Rechaza seriales previamente provisionados; la reemisión de códigos vencidos requiere un procedimiento técnico futuro, no un borrado improvisado.

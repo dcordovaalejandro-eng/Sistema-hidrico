@@ -44,6 +44,11 @@ class AlertPatch(BaseModel):
     estado: Literal['activa', 'resuelta', 'ignorada']
 
 
+class IncidentPatch(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    estado: Literal['reconocida', 'resuelta', 'descartada']
+
+
 class Thresholds(BaseModel):
     """Umbrales operativos opcionales, específicos de cada instalación."""
     model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
@@ -52,6 +57,9 @@ class Thresholds(BaseModel):
     ph_min: float | None = Field(default=None, ge=0, le=14)
     ph_max: float | None = Field(default=None, ge=0, le=14)
     turbidez_max_ntu: float | None = Field(default=None, ge=0)
+    flujo_min_lmin: float | None = Field(default=None, gt=0)
+    flujo_duracion_min: int = Field(default=30, ge=5, le=1440)
+    flujo_max_intervalo_s: int = Field(default=120, ge=1, le=3600)
 
     @model_validator(mode='after')
     def ph_order(self):

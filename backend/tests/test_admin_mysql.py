@@ -9,7 +9,8 @@ from openapi_spec_validator import validate
 from app.core.config import Settings
 from app.core.errors import ServiceError
 from app.main import create_app
-from app.provision import provision
+from app.provision import provision, register_model
+from app.models.prototype import PrototypeModel
 from app.repositories.auth import AuthRepository
 from app.repositories.database import create_database_engine
 from test_auth_mysql import account,login,headers,sql,KEY,ORIGIN,PASSWORD
@@ -56,9 +57,13 @@ def verify(client,box,email):
     return token
 
 
-def equipment(engine):
+def equipment(engine,origin='simulado'):
     serial='SIM-'+uuid4().hex.upper()
-    return serial,provision(AuthRepository(engine),serial,'simulado','test:no-secret','test-v1')
+    model_code='SIM-MODEL-'+uuid4().hex.upper()
+    register_model(AuthRepository(engine),PrototypeModel(
+        codigo=model_code,nombre='Prototipo de prueba',revision_hardware='r1',protocolo_version='1',
+        cadencia_s=60,canales=[{'canal':'flujo','magnitud':'caudal_lmin','unidad':'L/min'}]))
+    return serial,provision(AuthRepository(engine),serial,origin,'test:no-secret','test-v1',model_code)
 
 
 def test_full_setup_and_link(ctx):
@@ -69,6 +74,8 @@ def test_full_setup_and_link(ctx):
     assert result.status_code==201,result.text
     device=result.json()
     assert 'credencial_ref' not in device and code not in result.text
+    assert device['modelo_codigo'].startswith('SIM-MODEL-')
+    assert device['modelo_nombre']=='Prototipo de prueba'
     assert client.post(base+'/vinculaciones',headers=h,json={'uid':serial,'codigo_activacion':code}).status_code==200
     point=client.post(base+'/puntos',headers=h,json={'nombre':'Suministro','reservorio_id':None,'funcion':'suministro'})
     assert point.status_code==201,point.text

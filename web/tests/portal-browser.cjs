@@ -9,7 +9,12 @@ const fixture=(p,m)=>{
  if(p==='/api/v1/organizaciones')return {datos:[{id:'1',nombre:'Casa <script>',mi_rol:role}],siguiente_cursor:null};
  if(p==='/api/v1/organizaciones/1/instalaciones')return {datos:[{id:'2',nombre:'Piloto',activo:true}],siguiente_cursor:null};
  if(p==='/api/v1/organizaciones/1/instalaciones/2/reservorios')return {datos:[{id:'3',nombre:'Tanque',capacidad_l:'1000',altura_util_cm:'100',activo:true}],siguiente_cursor:null};
- if(p==='/api/v1/organizaciones/1/instalaciones/2/dispositivos')return {datos:[{id:'4',uid:'SIM-TEST',origen:'simulado',estado:'alta',ultima_comunicacion:null}],siguiente_cursor:null};
+ if(p==='/api/v1/organizaciones/1/instalaciones/2/dispositivos')return {datos:[{id:'4',uid:'REAL-TEST',modelo_nombre:'Modelo físico',revision_hardware:'r1',origen:'real',estado:'alta',ultima_comunicacion:null}],siguiente_cursor:null};
+ if(p==='/api/v1/organizaciones/1/instalaciones/2/sensores')return {datos:[{id:'5',canal:'flujo',tipo:'caudal',activo:true}],siguiente_cursor:null};
+ if(p==='/api/v1/organizaciones/1/instalaciones/2/configuraciones')return {datos:[{id:'6',version:1,vigente_desde:'2026-01-01T00:00:00.000Z',parametros:{cadencia_s:60,desconexion_s:180,reglas:[],analytics:{}}}],siguiente_cursor:null};
+ if(p==='/api/v1/organizaciones/1/invitaciones')return {datos:[{id:'7',email_destino:'test@example.test',rol:'lector',estado:'pendiente',expira_en:'2026-10-01T00:00:00.000Z'}],siguiente_cursor:null};
+ if(p==='/api/v1/analytics/incidents')return {datos:[{id:'8',mensaje:'Revisar sensor',nivel:'preventiva',estado:'abierta',creada_en:'2026-09-24T00:00:00Z'}]};
+ if(p==='/api/v1/analytics/notifications')return {datos:[{id:'9'}]};
  if(p.startsWith('/api/v1/analytics/'))return {datos:[]};
  return {datos:[],siguiente_cursor:null};
 };
@@ -18,7 +23,7 @@ async function main(){
   const url=new URL(req.url,'http://localhost');
   if(url.pathname.startsWith('/api/')){let body='';for await(const c of req)body+=c;requests.push({path:url.pathname,method:req.method,body,authorization:req.headers.authorization,csrf:req.headers['x-csrf-token']});res.setHeader('Content-Type','application/json');if(url.pathname==='/api/v1/auth/logout'){res.writeHead(204);res.end();return;}if(url.pathname==='/api/v1/perfil'&&expire>0){expire--;res.writeHead(401);res.end('{}');return;}if(url.pathname==='/api/v1/auth/web/refresh'){await wait(100);res.end(JSON.stringify({access_token:'renewed'}));return;}res.end(JSON.stringify(fixture(url.pathname,req.method)));return;}
   const name=url.pathname==='/'?'portal.html':url.pathname.slice(1);
-  if(!['portal.html','portal.js','portal.css'].includes(name)){res.writeHead(404);res.end();return;}
+  if(!['portal.html','portal.js','portal.css','portal-enhancements.css'].includes(name)){res.writeHead(404);res.end();return;}
   res.setHeader('Content-Type',name.endsWith('.js')?'text/javascript':name.endsWith('.css')?'text/css':'text/html');res.end(fs.readFileSync(path.join(root,name)));
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -40,6 +45,19 @@ async function main(){
  assert.equal(await evaluate("$('org').textContent.includes('Casa <script>')"),true);
  await evaluate("document.querySelector('[data-action=analytics]').requestSubmit()");await until("$('analysis').textContent.includes('Historial insuficiente') && !portal.busy");
  assert.equal(await evaluate("portal.report.length"),0);
+ assert.equal(await evaluate("document.querySelector('[data-action=analytics] [name=origen]')===null"),true);
+ assert.equal(await evaluate("$('incidents').textContent.includes('Revisar sensor')"),true,JSON.stringify(requests.map(r=>r.path))+' | '+await evaluate("$('incidents').textContent+' | '+$('notice').textContent"));
+ assert.ok(requests.some(r=>r.path==='/api/v1/analytics/incidents'));
+ await evaluate("document.querySelector('[data-tab=inventory]').click()");await until("!!document.querySelector('[data-action=reservoir]')");
+ assert.equal(await evaluate("!!document.querySelector('[data-action=calibration]') && !!document.querySelector('[data-action=configuration]')"),true);
+ assert.equal(await evaluate("$('content').textContent.includes('Modelo físico')"),true);
+ await evaluate("document.querySelector('[data-action=calibration] [name=sensor_id]').value='5';document.querySelector('[data-action=calibration] [name=vigente_desde]').value='2026-09-24T12:00';document.querySelector('[data-action=calibration]').requestSubmit()");await until("!portal.busy && !!document.querySelector('[data-action=configuration]')");
+ assert.ok(requests.some(r=>r.path.endsWith('/sensores/5/calibraciones')&&r.method==='POST'&&JSON.parse(r.body).parametros.magnitud==='caudal_lmin'));
+ await evaluate("document.querySelector('[data-action=configuration] [name=vigente_desde]').value='2026-09-25T12:00';document.querySelector('[data-action=configuration]').requestSubmit()");await until("!portal.busy && !!document.querySelector('[data-action=calibration]')");
+ assert.ok(requests.some(r=>r.path.endsWith('/configuraciones')&&r.method==='POST'&&JSON.parse(r.body).parametros.cadencia_s===60));
+ await evaluate("document.querySelector('[data-tab=admin]').click()");await until("!!document.querySelector('[data-revoke-invite]')").catch(async e=>{throw new Error(e.message+' | '+await evaluate("$('notice').textContent+' | '+$('content').textContent.slice(0,300)"));});
+ await evaluate("window.confirm=()=>true;document.querySelector('[data-revoke-invite]').click()");await wait(200);
+ assert.ok(requests.some(r=>r.method==='DELETE'&&r.path.endsWith('/invitaciones/7')));
  await evaluate("document.querySelector('[data-tab=inventory]').click()");await until("!!document.querySelector('[data-action=reservoir]')");
  await evaluate("document.querySelector('[data-edit-kind=reservorios]').click()");
  assert.equal(await evaluate("document.querySelector('[data-action=reservoir] [name=nombre]').value"),'Tanque');

@@ -30,6 +30,7 @@ def test_expected_consumption_no_target_leakage():
     assert p['consumo_esperado'] == 100 and p['consumo_real'] == 500
     assert p['categoria'] == 'critico'
     assert not result['alertas']  # Un pico aislado no dispara aviso persistente.
+    assert not result['anomalias']  # Tampoco se presenta como episodio observado.
     assert p['promedio_diario_l'] == 2400
 
 
@@ -40,6 +41,43 @@ def test_sustained_anomaly_and_nocturnal_leak():
     types = {a['tipo_alerta'] for a in result['alertas']}
     assert {'consumo_alto', 'fuga_posible'} <= types
     assert all(0 <= a['probabilidad'] <= 1 for a in result['alertas'])
+    assert {a['tipo'] for a in result['anomalias']} == {'consumo_alto'}
+    assert result['anomalias'][0]['duracion_min'] == 180
+    assert len(result['anomalias'][0]['evidencia']['horas']) == 3
+
+
+def test_three_complete_night_hours_report_possible_leak_with_evidence():
+    # UTC 05:00, 06:00 y 07:00 corresponden a 00:00–03:00 en Lima.
+    rows = dataset(count=152, function=lambda i: 400 if i >= 149 else 100)
+    result = analyze(rows, START + timedelta(hours=152))
+    events = {a['tipo']: a for a in result['anomalias']}
+    assert {'consumo_alto', 'consumo_nocturno'} <= events.keys()
+    night = events['consumo_nocturno']
+    assert night['origen'] == 'real' and night['duracion_min'] == 180
+    assert all(hour['observado_l'] > hour['esperado_l'] + hour['umbral_exceso_l']
+               for hour in night['evidencia']['horas'])
+    assert 'posible fuga' in night['mensaje'] and 'requiere inspección' in night['mensaje']
+
+
+def test_continuous_flow_requires_configured_threshold_coverage_and_recent_data():
+    base = dataset('caudal_lmin', count=1, function=lambda i: 1)[0]
+    rows = [dict(base, timestamp=START + timedelta(minutes=i)) for i in (0, 10, 20, 30)]
+    end = START + timedelta(minutes=31)
+    thresholds = Thresholds(flujo_min_lmin=.5, flujo_duracion_min=30, flujo_max_intervalo_s=600)
+    assert analyze(rows, end)['anomalias'] == []  # Sin umbral aprobado, no inferir flujo.
+    result = analyze(rows, end, thresholds=thresholds)
+    assert result['estado'] == 'parcial'  # Hay evidencia de flujo; falta historia para pronosticar.
+    event, = result['anomalias']
+    assert event['tipo'] == 'flujo_continuo' and event['duracion_min'] == 30
+    assert event['evidencia']['muestras'] == 4
+    assert event['evidencia']['umbral_lmin'] == .5
+    assert event['evidencia']['min_observado_lmin'] == 1
+    assert len(analyze(rows + [rows[-1]], end, thresholds=thresholds)['anomalias']) == 1
+    assert analyze(rows, end + timedelta(minutes=11), thresholds=thresholds)['anomalias'] == []
+    assert analyze([dict(rows[1], calidad='invalida')] + rows[2:], end, thresholds=thresholds)['anomalias'] == []
+    assert analyze([rows[0], rows[1], dict(rows[2], timestamp=START + timedelta(minutes=25)), rows[3]],
+                   end, thresholds=thresholds)['anomalias'] == []
+    assert analyze([dict(row, valor=.2) for row in rows], end, thresholds=thresholds)['anomalias'] == []
 
 
 def test_build_analytic_dataset_normalizes_and_aggregates_series():
@@ -151,6 +189,10 @@ class FakeAnalytics:
         return dict(analyze(dataset('nivel_cm'), START+timedelta(hours=144),q.horizonte),instalacion_id=str(q.instalacion_id),origen=q.origen)
     def alerts(self,user,q,alert_id=None):
         return {'datos': [], 'limite': q.limite, 'offset': q.offset}
+    def incidents(self,user,q,alert_id=None):
+        return {'datos': [], 'limite': q.limite, 'offset': q.offset}
+    def notifications(self,user,q):
+        return {'datos': [], 'limite': q.limite, 'offset': q.offset}
 
 
 @pytest.fixture
@@ -169,6 +211,8 @@ def test_prediction_endpoint(client):
 
 def test_alerts_endpoint_and_bad_filters(client):
     assert client.get('/api/v1/analytics/alerts?instalacion_id=1').json()['datos']==[]
+    assert client.get('/api/v1/analytics/incidents?instalacion_id=1').json()['datos']==[]
+    assert client.get('/api/v1/analytics/notifications?instalacion_id=1').json()['datos']==[]
     for params in ['instalacion_id=0','instalacion_id=1&severidad=unknown','instalacion_id=1&variable=unknown','instalacion_id=1&horizonte=8']:
         assert client.get('/api/v1/analytics/alerts?'+params).status_code==422
 

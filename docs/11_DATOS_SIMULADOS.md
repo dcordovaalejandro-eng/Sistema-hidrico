@@ -77,8 +77,8 @@ describe el incremento inyectado; no demuestra que un detector pueda diagnostica
 fugas de campo. No usar resultados sobre estos datos como métricas de precisión
 productiva ni mezclarlos con mediciones reales.
 
-El generador previo `generate_demo.py` conserva su propósito de alimentar el
-panel web. Este dataset es independiente y no cambia sus fixtures ni interfaces.
+El generador previo `generate_demo.py` conserva sólo el fixture técnico en
+`backend/fixtures/demo_measurements.json`; ya no alimenta la web pública.
 La muestra corta sirve para contrato y reproducción; la semana permite evaluar
 comportamientos temporales. El generador no ejecuta ni valida el detector.
 

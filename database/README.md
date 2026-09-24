@@ -1,15 +1,16 @@
 # Base de datos del Sistema Hídrico
 
-## Instalación y evolución hasta 005
+## Instalación y evolución hasta 006
 
 Se mantiene `001_esquema_inicial.sql` sin cambios. Ahora existen:
 
 - `migrations/002_identidad.sql`: sesiones, renovaciones, desafíos, invitaciones, correo verificado y límites de intentos.
 - `migrations/003_provisionamiento.sql`: inventario previo, activaciones y seriales con comparación binaria.
 - `migrations/004_trazabilidad.sql`: reloj desconocido, contexto/origen de alertas, auditoría y progreso analítico.
-- `migrations/005_analytics.sql`: ejecuciones baseline con patrones/predicciones versionados y alertas predictivas. La API requiere esta versión; no la aplica automáticamente.
+- `migrations/005_analytics.sql`: ejecuciones baseline con patrones/predicciones versionados y alertas predictivas.
+- `migrations/006_modelos_equipo.sql`: catálogo de modelos físicos y asociación de cada serial provisionada. La API requiere esta versión; no la aplica automáticamente.
 
-Resultado: 41 tablas. Destino previsto MySQL 8.4; pruebas reales realizadas en MySQL 8.0.43. Ver [informe del hito 5](../docs/05_BASE_DATOS_REPRODUCIBLE.md).
+Resultado esperado: 42 tablas. La versión 005 (41 tablas) fue probada en MySQL 8.0.43; la 006 requiere validación en una base aislada antes de producción. Ver [informe del hito 5](../docs/05_BASE_DATOS_REPRODUCIBLE.md).
 
 ### Ejecutor PowerShell
 
@@ -19,7 +20,7 @@ Desde la raíz del proyecto, con aplicaciones/escritores detenidos y una copia c
 .\database\Invoke-Migrations.ps1 -MysqlExe 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe' -Mode install -Database sistema_hidrico -DefaultsFile 'C:\ruta\privada\cliente.ini' -MaintenanceConfirmed
 ```
 
-Adaptar la ruta a la versión instalada. `install` exige una base inexistente y aplica 001–005. Para una base existente usar `-Mode upgrade`. `-Server`, `-Port` y `-User` identifican el destino. El ejecutor detecta versiones aplicadas y se detiene ante errores; nunca elimina una base para reintentar.
+Adaptar la ruta a la versión instalada. `install` exige una base inexistente y aplica 001–006. Para una base existente usar `-Mode upgrade`. `-Server`, `-Port` y `-User` identifican el destino. El ejecutor detecta versiones aplicadas y se detiene ante errores; nunca elimina una base para reintentar.
 
 El archivo privado `cliente.ini`, fuera del repositorio, contiene una sección `[client]` con la contraseña de la cuenta correspondiente. Restringir sus permisos. No pasar contraseñas en la línea de comandos. El script imprime servidor/versión pero no el contenido del archivo. No usar credenciales administrativas en la futura API.
 
@@ -27,7 +28,7 @@ MySQL Workbench también puede ejecutar los archivos en orden: seleccionar prime
 
 ### Precondiciones y recuperación de fallos
 
-- 002 requiere 001; 003 requiere 002; 004 requiere 003; 005 requiere 004.
+- 002 requiere 001; 003 requiere 002; 004 requiere 003; 005 requiere 004; 006 requiere 005.
 - Las rutinas de migración toman un bloqueo nombrado por base para evitar ejecuciones simultáneas. Debe mantenerse una ventana sin escritores; ese bloqueo no detiene la futura API.
 - 003 rechaza seriales no canónicas antes de crear tablas; no las renombra automáticamente porque podrían ser identidades MQTT activas.
 - 004 rechaza alertas sin origen deducible o con fuentes contradictorias antes de alterar tablas. Resolverlas con evidencia; no asignar `real` por defecto.

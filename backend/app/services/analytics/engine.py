@@ -53,6 +53,69 @@ def classify(actual, expected, sigma):
     return 'normal'
 
 
+def consumption_anomalies(series, zone, identity, origin):
+    """Eventos observados: tres horas completas comparadas con historia previa."""
+    if len(series) < 73:
+        return []
+    comparisons = []
+    for offset in (2, 1, 0):
+        prefix = series[:len(series) - offset] if offset else series
+        pat = pattern(prefix, zone)
+        if not pat or pat['categoria'] == 'normal' or pat['consumo_real'] <= pat['consumo_esperado']:
+            return []
+        comparisons.append({'inicio': pat['inicio'], 'observado_l': pat['consumo_real'],
+                            'esperado_l': pat['consumo_esperado'],
+                            'umbral_exceso_l': pat['umbral_atipico_l'],
+                            'categoria': pat['categoria']})
+    base = {**identity, 'origen': origin, 'inicio': comparisons[0]['inicio'],
+            'fin': (series[-1][0] + timedelta(hours=1)).isoformat(),
+            'duracion_min': 180, 'evidencia': {'horas': comparisons, 'regla': 'exceso_3_horas_v1'}}
+    events = [{**base, 'tipo': 'consumo_alto',
+               'mensaje': 'Consumo elevado durante tres horas; revisar demanda y programación.'}]
+    if all(0 <= series[-3 + i][0].astimezone(zone).hour < 6 for i in range(3)):
+        events.append({**base, 'tipo': 'consumo_nocturno',
+                       'mensaje': 'Consumo nocturno elevado compatible con posible fuga; requiere inspección.'})
+    return events
+
+
+def continuous_flow_anomaly(raw, end, identity, origin, thresholds):
+    """Flujo observado sin huecos grandes; una hora agregada no demuestra continuidad."""
+    minimum = thresholds.flujo_min_lmin
+    if minimum is None:
+        return None
+    maximum_gap = timedelta(seconds=thresholds.flujo_max_intervalo_s)
+    run = []
+    previous = None
+    for row in sorted(raw, key=lambda item: utc(item['timestamp'])):
+        timestamp = utc(row['timestamp'])
+        if timestamp > end:
+            continue
+        value = row['valor']
+        valid = row['calidad'] == 'valida' and value is not None and isfinite(float(value)) and float(value) >= minimum
+        if not valid:
+            run, previous = [], None
+            continue
+        if previous is not None and timestamp <= previous:
+            continue  # Duplicados no aportan duración ni muestras.
+        if previous is None or timestamp - previous > maximum_gap:
+            run = []
+        run.append((timestamp, float(value)))
+        previous = timestamp
+    if len(run) < 3 or not timedelta(0) <= end - run[-1][0] <= maximum_gap:
+        return None
+    duration = (run[-1][0] - run[0][0]).total_seconds() / 60
+    if duration < thresholds.flujo_duracion_min:
+        return None
+    return {**identity, 'origen': origin, 'tipo': 'flujo_continuo',
+            'inicio': run[0][0].isoformat(), 'fin': run[-1][0].isoformat(),
+            'duracion_min': duration,
+            'mensaje': 'Flujo continuo compatible con posible fuga o consumo sostenido; requiere inspección.',
+            'evidencia': {'regla': 'flujo_continuo_v1', 'umbral_lmin': minimum,
+                         'max_intervalo_s': thresholds.flujo_max_intervalo_s,
+                         'muestras': len(run), 'min_observado_lmin': min(v for _, v in run),
+                         'promedio_lmin': mean(v for _, v in run)}}
+
+
 def pattern(series, zone):
     t, actual = series[-1]
     local_hour = t.astimezone(zone).hour
@@ -60,6 +123,7 @@ def pattern(series, zone):
     if len(history) < 3:
         return None
     expected = mean(history)
+    sigma = pstdev(history)
     by_hour, by_day, by_weekday = defaultdict(list), defaultdict(list), defaultdict(list)
     for d, v in series[:-1]:
         local = d.astimezone(zone)
@@ -73,7 +137,9 @@ def pattern(series, zone):
             'consumo_real': actual, 'consumo_esperado': expected,
             'desviacion': actual - expected,
             'desviacion_relativa': (actual - expected) / expected if expected else None,
-            'categoria': classify(actual, expected, pstdev(history)),
+            'categoria': classify(actual, expected, sigma),
+            'umbral_atipico_l': max(abs(expected) * .25, sigma * 3, 1),
+            'umbral_critico_l': max(abs(expected) * .5, sigma * 4, 1),
             'promedio_por_hora': {str(h): mean(v) for h, v in by_hour.items()},
             'promedio_diario_l': mean(daily) if daily else None,
             'promedio_horario_por_dia_semana': {str(k): mean(v) for k, v in by_weekday.items()},
@@ -139,7 +205,7 @@ def analyze(rows, end, horizon=24, timezone_name='America/Lima', thresholds=None
     groups = defaultdict(list)
     for row in rows:
         groups[(str(row['punto_id']), str(row['sensor_id']) if row['sensor_id'] is not None else None, row['variable'])].append(row)
-    result = {'estado': 'historial insuficiente', 'patrones': [], 'predicciones': [], 'alertas': [],
+    result = {'estado': 'historial insuficiente', 'patrones': [], 'predicciones': [], 'alertas': [], 'anomalias': [],
               'features': [], 'series_insuficientes': [], 'modelo': MODEL,
               'umbrales': thresholds.model_dump(), 'zona_horaria': timezone_name}
     for (point, sensor, variable), raw in groups.items():
@@ -150,6 +216,11 @@ def analyze(rows, end, horizon=24, timezone_name='America/Lima', thresholds=None
                 series = series[index:]
                 break
         identity = {'punto_id': point, 'sensor_id': sensor, 'variable': variable}
+        origin = raw[0]['origen']
+        if variable == 'caudal_lmin':
+            event = continuous_flow_anomaly(raw, end, identity, origin, thresholds)
+            if event:
+                result['anomalias'].append(event)
         result['features'].append({**identity, **features(series),
                                    'observaciones': len(raw),
                                    'observaciones_validas': sum(r['calidad'] == 'valida' and r['valor'] is not None for r in raw),
@@ -160,6 +231,7 @@ def analyze(rows, end, horizon=24, timezone_name='America/Lima', thresholds=None
         pat = pattern(series, zone) if variable == 'consumo_l' else None
         if pat:
             result['patrones'].append({**identity, **pat})
+            result['anomalias'].extend(consumption_anomalies(series, zone, identity, origin))
         prediction = forecast(series, variable, horizon, zone)
         if not prediction:
             result['series_insuficientes'].append(identity)
@@ -194,6 +266,6 @@ def analyze(rows, end, horizon=24, timezone_name='America/Lima', thresholds=None
                 probabilidad=.85 if strong else .6, ventana_horas=horizon,
                 fecha_estimada=prediction['fecha_estimada'], limite_inferior=lower,
                 limite_superior=upper).model_dump(mode='json'))
-    if result['predicciones'] or result['patrones']:
+    if result['predicciones'] or result['patrones'] or result['anomalias']:
         result['estado'] = 'parcial' if result['series_insuficientes'] else 'disponible'
     return result

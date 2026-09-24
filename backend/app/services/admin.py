@@ -7,6 +7,7 @@ from app.core.errors import ServiceError
 from app.core.security import now_utc, token_hash
 from app.repositories.auth import audit, one, run
 from app.services.access import AccessService
+from app.models.prototype import supports_channel
 
 # Identificadores SQL exclusivamente internos. Ningún nombre de tabla llega del cliente.
 RESOURCES={
@@ -95,7 +96,16 @@ class AdminService(AccessService):
         with self.scope(user,org,installation) as c:
             if sensor is not None:
                 self.resource(c,'sensores',sensor,installation)
-            rows=run(c,f"SELECT {','.join(columns)} FROM {table} WHERE {parent_col}=:parent AND id>:last ORDER BY id LIMIT :lim",parent=parent,last=last,lim=limit+1).mappings().all()
+            if kind=='dispositivos':
+                rows=run(c,'''SELECT d.id,d.instalacion_id,d.uid,d.firmware,d.origen,d.estado,d.ultima_comunicacion,
+                    e.modelo_codigo,m.nombre AS modelo_nombre,m.revision_hardware,m.protocolo_version,
+                    m.capacidades_json FROM dispositivos_iot d
+                    JOIN equipos_provisionados e ON e.uid=d.uid
+                    LEFT JOIN modelos_prototipo m ON m.codigo=e.modelo_codigo
+                    WHERE d.instalacion_id=:parent AND d.id>:last ORDER BY d.id LIMIT :lim''',
+                    parent=parent,last=last,lim=limit+1).mappings().all()
+            else:
+                rows=run(c,f"SELECT {','.join(columns)} FROM {table} WHERE {parent_col}=:parent AND id>:last ORDER BY id LIMIT :lim",parent=parent,last=last,lim=limit+1).mappings().all()
             return {'datos':[public(r) for r in rows[:limit]],'siguiente_cursor':self._cursor(scope,rows[limit-1]['id']) if len(rows)>limit else None}
 
     def save(self,user,org,installation,kind,body,rid=None):
@@ -115,9 +125,22 @@ class AdminService(AccessService):
             if kind=='puntos' and values['reservorio_id']:
                 self.resource(c,'reservorios',values['reservorio_id'],installation)
             if kind=='sensores':
+                if rid is not None:
+                    old_sensor=self.resource(c,'sensores',rid,installation)
+                    if one(c,'SELECT id FROM mediciones WHERE sensor_id=:id LIMIT 1',id=rid) and any(
+                        str(values[k])!=str(old_sensor[k]) for k in ('dispositivo_id','punto_id','canal','tipo')):
+                        raise ServiceError(409,'HISTORICO_INMUTABLE','No reasignar sensores con histórico.')
                 device=self.resource(c,'dispositivos',values['dispositivo_id'],installation)
                 if device['estado']=='revocado':
                     raise ServiceError(409,'DISPOSITIVO_REVOCADO','Dispositivo revocado.')
+                model=one(c,'''SELECT m.capacidades_json FROM equipos_provisionados e
+                    JOIN modelos_prototipo m ON m.codigo=e.modelo_codigo
+                    WHERE e.uid=:uid AND m.activo=TRUE''',uid=device['uid'])
+                if not model:
+                    raise ServiceError(409,'MODELO_NO_REGISTRADO','El dispositivo no tiene un modelo activo registrado.')
+                capabilities=json.loads(model['capacidades_json']) if isinstance(model['capacidades_json'],str) else model['capacidades_json']
+                if not supports_channel(capabilities,values['canal'],values['tipo']):
+                    raise ServiceError(422,'CANAL_INCOMPATIBLE','Canal o tipo no declarado para este modelo físico.')
                 point=self.resource(c,'puntos',values['punto_id'],installation)
                 if (values['tipo']=='nivel') != (point['funcion']=='nivel'):
                     raise ServiceError(422,'VALIDACION','Sensor incompatible con función del punto.')
@@ -182,20 +205,30 @@ class AdminService(AccessService):
             activation=one(c,'SELECT * FROM activaciones_equipo WHERE equipo_uid=:uid AND token_hash=:hash FOR UPDATE',uid=body.uid,hash=token_hash(body.codigo_activacion.get_secret_value()))
             if not activation or activation['revocada_en']:
                 raise error
+            model=one(c,'''SELECT codigo,nombre,revision_hardware,protocolo_version,capacidades_json,activo
+                FROM modelos_prototipo WHERE codigo=:code''',code=equipment['modelo_codigo']) if equipment['modelo_codigo'] else None
+            def linked(rid):
+                data=public(self.resource(c,'dispositivos',rid,installation))
+                data.update(modelo_codigo=equipment['modelo_codigo'],
+                            modelo_nombre=model['nombre'] if model else None,
+                            revision_hardware=model['revision_hardware'] if model else None,
+                            protocolo_version=model['protocolo_version'] if model else None,
+                            capacidades=json.loads(model['capacidades_json']) if model and isinstance(model['capacidades_json'],str) else model['capacidades_json'] if model else None)
+                return data
             device=one(c,'SELECT id,instalacion_id,estado FROM dispositivos_iot WHERE uid=:uid FOR UPDATE',uid=body.uid)
             if activation['consumida_en']:
                 if (activation['consumida_por']==user['id'] and device and device['instalacion_id']==installation and device['estado']!='revocado'):
-                    return public(self.resource(c,'dispositivos',device['id'],installation)),False
+                    return linked(device['id']),False
                 raise error
             now=now_utc()
-            if activation['expira_en']<=now or device:
+            if activation['expira_en']<=now or device or not model or not model['activo']:
                 raise error
             rid=run(c,'''INSERT INTO dispositivos_iot(instalacion_id,uid,credencial_ref,firmware,origen)
                 VALUES(:installation,:uid,:credential,:firmware,:origin)''',installation=installation,uid=body.uid,
                 credential=equipment['credencial_ref'],firmware=equipment['firmware'],origin=equipment['origen']).lastrowid
             run(c,'UPDATE activaciones_equipo SET consumida_en=:now,consumida_por=:user WHERE id=:id',now=now,user=user['id'],id=activation['id'])
             audit(c,user['id'],'dispositivo_vinculado','dispositivos_iot',rid,org)
-            return public(self.resource(c,'dispositivos',rid,installation)),True
+            return linked(rid),True
 
     def calibration(self,user,org,installation,sensor,body):
         with self.scope(user,org,installation,write=True) as c:

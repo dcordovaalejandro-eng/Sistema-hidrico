@@ -3,12 +3,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query, Request
 
 from app.api.auth import current_user, service
-from app.models.analytics import AlertPatch, AnalyticsQuery
+from app.models.analytics import AlertPatch, AnalyticsQuery, IncidentPatch
 from app.services.analytics.service import AnalyticsService
 
 router = APIRouter(prefix='/api/v1/analytics', tags=['analítica'])
 QueryModel = Annotated[AnalyticsQuery, Query()]
 AlertId = Annotated[str, Path(pattern=r'^[a-f0-9]{64}$')]
+IncidentId = Annotated[int, Path(gt=0)]
 
 
 def analytics_service(request: Request):
@@ -19,7 +20,7 @@ def analytics_service(request: Request):
 def patterns(q: QueryModel, user=Depends(current_user), svc=Depends(analytics_service)):
     result = svc.calculate(user, q)
     return {**{k: v for k, v in result.items() if k not in ('predicciones', 'alertas')},
-            'estado': result['estado'] if result['patrones'] else 'historial insuficiente',
+            'estado': result['estado'] if result['patrones'] or result['anomalias'] else 'historial insuficiente',
             'datos': result['patrones']}
 
 
@@ -52,3 +53,30 @@ def alert(alert_id: AlertId, q: QueryModel, user=Depends(current_user), svc=Depe
 def patch_alert(alert_id: AlertId, q: QueryModel, body: AlertPatch,
                 user=Depends(current_user), svc=Depends(analytics_service)):
     return svc.update(user, q, alert_id, body.estado)
+
+
+@router.get('/incidents')
+def incidents(q: QueryModel, user=Depends(current_user), svc=Depends(analytics_service)):
+    return svc.incidents(user, q)
+
+
+@router.get('/incidents/{alert_id}')
+def incident(alert_id: IncidentId, q: QueryModel, user=Depends(current_user), svc=Depends(analytics_service)):
+    return svc.incidents(user, q, alert_id)
+
+
+@router.patch('/incidents/{alert_id}')
+def patch_incident(alert_id: IncidentId, q: QueryModel, body: IncidentPatch,
+                   user=Depends(current_user), svc=Depends(analytics_service)):
+    return svc.update_incident(user, q, alert_id, body.estado)
+
+
+@router.get('/incidents/{alert_id}/history')
+def incident_history(alert_id: IncidentId, q: QueryModel,
+                     user=Depends(current_user), svc=Depends(analytics_service)):
+    return svc.incident_history(user, q, alert_id)
+
+
+@router.get('/notifications')
+def notifications(q: QueryModel, user=Depends(current_user), svc=Depends(analytics_service)):
+    return svc.notifications(user, q)

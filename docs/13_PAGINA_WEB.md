@@ -1,8 +1,8 @@
 # Hito 13 — Portal web conectado
 
-La nueva entrada `web/portal.html` contiene acceso con cuenta y gestión de recursos.
-La demo analítica permanece en `web/index.html`, enlazada desde el portal y con
-sus datos simulados identificados. El portal no carga fixtures como datos propios.
+La entrada `web/portal.html` contiene acceso con cuenta y gestión de recursos.
+La portada está en `web/index.html`; el dashboard de demostración se retiró de
+la web pública. `/dashboard` redirige al portal y éste consulta sólo datos reales.
 
 ## Ejecutar
 
@@ -14,7 +14,7 @@ configurar `CORS_ORIGINS=["http://localhost:8000"]` en el entorno privado y abri
 
 Para el piloto usar HTTPS. Las cookies de renovación siguen siendo Secure,
 HttpOnly y SameSite=Strict, sin rebajar la protección existente. Un servidor
-estático independiente sirve la demo, pero el portal requiere el proxy de API
+estático independiente sirve la portada, pero el portal requiere el proxy de API
 en el mismo origen. El directorio `web` debe distribuirse junto al backend.
 
 Para enlaces de correo configurar PUBLIC_WEB_URL al origen HTTPS más `/web`.
@@ -65,13 +65,12 @@ Se puede configurar CHROME_PATH si Chrome está instalado en otra ruta.
 `backend/tests/test_web.py` comprueba entrega del portal, enlaces de correo,
 protección de rutas estáticas y delegación de ámbito/parámetros del resumen.
 La consulta SQL nueva requiere ensayo adicional con MySQL real; sus pruebas
-locales usan un doble del repositorio. Las suites previas de la demo también
-se conservan y ejecutan.
+locales usan un doble del repositorio. Las pruebas de la antigua demo web se
+retiraron junto con esa interfaz; los fixtures de backend permanecen.
 
 No se declara validación integral con sensores reales, SMTP externo, MySQL 8.4
 o navegadores diferentes de Chrome. Quedan pendientes interfaces de calibraciones
 y configuración operativa, revocación de invitaciones, paginación de alertas del
-portal y comparación simultánea entre instalaciones. La demo avanzada conserva
-sus filtros y gráficos adicionales. No existe control de actuadores en el portal.
+portal y comparación simultánea entre instalaciones. No existe control de actuadores en el portal.
 El cierre integral del MVP requiere esos ensayos y resolver los pendientes de
 ingesta identificados en hitos anteriores.

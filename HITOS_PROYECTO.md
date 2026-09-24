@@ -216,7 +216,7 @@ El aplicativo ejecuta los flujos móviles prioritarios consumiendo la misma API 
 
 ## 15. Implementar la detección inicial de anomalías
 
-Estado actual: implementado en el baseline analítico con reglas heurísticas de consumo elevado, consumo nocturno, presión y calidad. Ver [backend/app/services/analytics/engine.py](backend/app/services/analytics/engine.py) y la validación en [backend/tests/test_analytics.py](backend/tests/test_analytics.py).
+Estado: detector inicial implementado con consumo elevado persistente, consumo nocturno y flujo continuo observado con umbral explícito, evidencia y duración. Las reglas predictivas de nivel, presión y calidad permanecen separadas. Ver [implementación y límites](docs/ANALITICA_IMPLEMENTACION.md), [motor](backend/app/services/analytics/engine.py) y [pruebas reproducibles](backend/tests/test_analytics.py). Pendiente validación con sensores reales; no se diagnostican fugas como certeza.
 
 ### Actividades
 
@@ -230,6 +230,8 @@ Estado actual: implementado en el baseline analítico con reglas heurísticas de
 El detector puede evaluarse con escenarios reproducibles y nunca presenta una posible fuga como certeza no verificada.
 
 ## 16. Implementar y evaluar el forecasting
+
+Estado: comparación offline reproducible implementada para persistencia, promedio de 24 h, regresión lineal regularizada y árbol de regresión pequeño. Separa cronológicamente entrenamiento, validación y prueba con purga por horizonte; reporta MAE/RMSE por serie e instalación para 6/12/24 h. El modelo de producción permanece en el baseline anterior hasta validación con datos reales. Ver [evaluación y uso](docs/ANALITICA_IMPLEMENTACION.md) y [pruebas](backend/tests/test_forecast_evaluation.py).
 
 ### Actividades
 
@@ -245,6 +247,8 @@ Existe una comparación reproducible y el modelo seleccionado mejora o justifica
 
 ## 17. Implementar alertas y notificaciones
 
+Estado: implementación inicial integrada con las tablas existentes `alertas` y `notificaciones`. Un cálculo guardado crea incidentes por consumo inusual, posible fuga, nivel bajo y, con configuración y última señal disponibles, pérdida de comunicación. Las notificaciones web se asignan a miembros activos; hay prioridad, deduplicación diaria y atención abierta → reconocida → resuelta/descartada con auditoría. Pendiente validar en MySQL aislado y con operación real; no existe ejecución automática ni aviso push/correo. Ver [implementación y límites](docs/ANALITICA_IMPLEMENTACION.md).
+
 ### Actividades
 
 - Generar alertas por consumo inusual, posible fuga, nivel bajo y pérdida de comunicación.
@@ -257,6 +261,8 @@ Existe una comparación reproducible y el modelo seleccionado mejora o justifica
 Las alertas llegan a usuarios autorizados, no se duplican innecesariamente y conservan su historial de atención.
 
 ## 18. Implementar el motor tarifario
+
+Estado: motor determinista con decimales, tramos marginales, cargo fijo, conceptos adicionales, impuesto explícito y redondeo probado con casos manuales. Una ruta autenticada resuelve una tarifa versionada del catálogo por proveedor, categoría y vigencia completa del ciclo, y conserva el cálculo estimado en `costos_estimados`. No hay precios reales cargados ni conexión automática del pronóstico al ciclo; los volúmenes son declarados y quedan etiquetados. Ver [implementación, supuestos y límites](docs/TARIFAS_IMPLEMENTACION.md).
 
 ### Actividades
 
