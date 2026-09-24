@@ -1,5 +1,9 @@
 # Yaku Insight — interfaz web
 
+Actualización hito 13: [portal con login y administración](portal.html), servido
+por FastAPI en `/web/portal.html`. Ver [configuración, flujos y pruebas](../docs/13_PAGINA_WEB.md).
+La descripción siguiente corresponde a la demo y al panel analítico previo.
+
 Primera versión visual basada en el mockup de referencia: navegación lateral, cinco indicadores, reservorio ilustrado, estado de tubería y ESP32, sensores, gráficos, calidad del agua, alertas y esquema de distribución. Diseño adaptable a escritorio, tablet y móvil.
 
 La interfaz aplica la guía visual de Yaku Insight: azul profundo `#0B3D91`, turquesa `#00B4E6`, rosa amazónico `#F4A7B9`, verde selva `#4F8A58` y blanco niebla `#F7F7F7`. Usa Montserrat en títulos y marca e Inter en texto de lectura. Los iconos mantienen trazo redondeado. El símbolo en `assets/yaku-mark-derived.png` se extrajo de la imagen enviada en el chat; es un recurso derivado de presentación. Reemplazarlo por el PNG/SVG maestro de la marca cuando esté disponible para garantizar fidelidad perfecta.
@@ -13,6 +17,26 @@ python -m http.server 8080 --directory web --bind 127.0.0.1
 ```
 
 Visitar `http://127.0.0.1:8080`. No requiere instalación de dependencias ni compilación. Las fuentes de Google son opcionales; sin internet se utiliza Arial.
+
+## Cloudflare Pages
+
+Para desplegar este sitio en Cloudflare Pages:
+
+1. Crea un proyecto nuevo en Cloudflare Pages.
+2. Conecta el repositorio y selecciona la carpeta raíz del proyecto o, si el repositorio tiene varias carpetas, usa la carpeta `web` como raíz de despliegue.
+3. Configura el proyecto como sitio estático sin build command y sin output directory si se despliega desde `web` directamente.
+4. El dominio raíz debe apuntar a `index.html` (landing/login).
+5. El dashboard se sirve en `dashboard.html` y la versión antigua `portal` queda redirigida a la landing por regla de redirección.
+
+Las reglas de redirección ya están en `web/_redirects`:
+
+```text
+/portal /index.html 301
+/login /index.html 301
+/dashboard /dashboard.html 301
+```
+
+Esto evita rutas obsoletas y deja el acceso principal limpio para `yaku.insight`.
 
 ## Funcionalidad
 

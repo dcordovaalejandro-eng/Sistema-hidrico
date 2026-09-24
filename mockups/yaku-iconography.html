@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yaku Insight · Iconografía</title>
+    <style>
+      :root {
+        --navy: #0B3D91;
+        --navy-deep: #0A2E66;
+        --cyan: #00B4E6;
+        --pink: #F4A7B9;
+        --green: #4F8A58;
+        --mist: #F7F7F7;
+        --light: #EAF4FB;
+        --text: #0d223d;
+        --muted: #59738b;
+        --line: rgba(11, 61, 145, 0.18);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: #eef2f5;
+        color: var(--text);
+        font-family: "Segoe UI", Arial, sans-serif;
+      }
+
+      .page {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px 26px 34px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 10px;
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: clamp(42px, 5vw, 105px);
+        line-height: 0.9;
+        letter-spacing: -0.08em;
+        font-weight: 900;
+        color: var(--navy);
+      }
+
+      .brand-mark {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 260px;
+        min-width: 260px;
+      }
+
+      .badge {
+        width: 220px;
+        height: 110px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .badge .wave {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 24px;
+        height: 42px;
+        border-radius: 50% 50% 45% 55% / 60% 40% 60% 40%;
+        background: linear-gradient(180deg, #6ed9f4, #19b6d6);
+        opacity: 0.9;
+      }
+
+      .badge .wave::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 0 0;
+        border-radius: inherit;
+        background: linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0));
+      }
+
+      .badge .dolphin {
+        position: absolute;
+        right: 12px;
+        top: 8px;
+        width: 130px;
+        height: 70px;
+      }
+
+      .badge .dolphin .body {
+        position: absolute;
+        width: 104px;
+        height: 52px;
+        right: 10px;
+        top: 12px;
+        background: linear-gradient(135deg, #f8b4c8 0%, #f19fb4 35%, #e6789f 100%);
+        border-radius: 58% 54% 52% 48% / 60% 54% 46% 40%;
+      }
+
+      .badge .dolphin .nose {
+        position: absolute;
+        width: 60px;
+        height: 28px;
+        right: -8px;
+        top: 20px;
+        background: linear-gradient(135deg, #f5aec3 0%, #ea86a3 100%);
+        border-radius: 60% 40% 55% 45%;
+        transform: rotate(10deg);
+      }
+
+      .badge .dolphin .eye {
+        position: absolute;
+        width: 7px;
+        height: 7px;
+        right: 58px;
+        top: 25px;
+        border-radius: 50%;
+        background: #7d1d46;
+      }
+
+      .wordmark {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        margin-top: 14px;
+      }
+
+      .wordmark .line1 {
+        font-size: clamp(18px, 2vw, 36px);
+        font-weight: 900;
+        letter-spacing: 0.22em;
+        color: var(--navy);
+      }
+
+      .wordmark .line2 {
+        font-size: clamp(13px, 1.3vw, 26px);
+        font-style: italic;
+        font-weight: 500;
+        color: var(--navy);
+      }
+
+      .tag {
+        margin-top: 3px;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: var(--navy);
+        font-size: 10px;
+        font-weight: 800;
+      }
+
+      .divider {
+        height: 2px;
+        background: var(--line);
+        margin: 18px 0 22px;
+      }
+
+      .header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 20px;
+      }
+
+      .header-row h2 {
+        margin: 0;
+        color: var(--navy);
+        font-size: clamp(20px, 2vw, 36px);
+        letter-spacing: -0.04em;
+        text-transform: uppercase;
+      }
+
+      .header-row .right {
+        color: var(--navy);
+        font-weight: 800;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(180px, 1fr));
+        gap: 18px 18px;
+      }
+
+      .icon-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,0.22);
+        border-radius: 28px;
+        padding: 18px 10px 16px;
+        min-height: 200px;
+      }
+
+      .icon-wrap {
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        background: #dfeefb;
+        border: 2px solid var(--navy);
+        display: grid;
+        place-items: center;
+        position: relative;
+        box-shadow: inset 0 0 0 1px rgba(11,61,145,0.06);
+      }
+
+      .icon-wrap svg {
+        width: 68px;
+        height: 68px;
+        stroke: var(--navy);
+        fill: none;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .icon-name {
+        margin-top: 16px;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--navy);
+        text-align: center;
+      }
+
+      .bottom {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 18px;
+        margin-top: 26px;
+      }
+
+      .panel {
+        background: rgba(255,255,255,0.2);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 18px 20px;
+      }
+
+      .panel h3 {
+        margin: 0 0 14px;
+        font-size: 20px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--navy);
+      }
+
+      .checklist {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 12px;
+      }
+
+      .checklist li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 18px;
+        color: var(--navy);
+      }
+
+      .check {
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        background: var(--cyan);
+        display: inline-block;
+        position: relative;
+      }
+
+      .check::after {
+        content: "";
+        position: absolute;
+        left: 5px;
+        top: 2px;
+        width: 6px;
+        height: 10px;
+        border: solid var(--navy);
+        border-width: 0 3px 3px 0;
+        transform: rotate(45deg);
+      }
+
+      .color-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 8px;
+      }
+
+      .color-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 700;
+        color: var(--navy);
+      }
+
+      .dot {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 1px solid rgba(11,61,145,0.1);
+      }
+
+      .footer {
+        margin-top: 24px;
+        padding-top: 12px;
+        border-top: 2px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--navy);
+      }
+
+      @media (max-width: 1000px) {
+        .grid { grid-template-columns: repeat(2, minmax(160px, 1fr)); }
+      }
+
+      @media (max-width: 700px) {
+        .brand { flex-direction: column; align-items: flex-start; }
+        .brand-mark { width: 100%; min-width: 0; }
+        .grid { grid-template-columns: 1fr; }
+        .bottom { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="brand">
+        <div>
+          <h1>ICONOGRAFÍA DE MARCA</h1>
+          <div class="wordmark">
+            <div class="line1">YAKU INSIGHT</div>
+            <div class="line2">Water Intelligence System</div>
+          </div>
+        </div>
+        <div class="brand-mark">
+          <div class="badge" aria-label="Marca Yaku Insight">
+            <div class="wave"></div>
+            <div class="dolphin">
+              <div class="body"></div>
+              <div class="nose"></div>
+              <div class="eye"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="header-row">
+        <h2>Iconos oficiales</h2>
+        <div class="right">Un sistema de iconos para un futuro más sostenible</div>
+      </div>
+
+      <div class="grid">
+        <div class="icon-card">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 64 64"><path d="M8 18c5-9 16-12 26-6 7 4 11 12 12 19 0 9-7 16-16 16-9 0-16-7-16-16 0-3 1-6 3-9z"/><path d="M30 18v31"/><path d="M22 18h16"/><path d="M18 30h28"/></svg>
+          </div>
+          <div class="icon-name">Caudal</div>
+        </div>
+
+        <div class="icon-card">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 64 64"><path d="M16 48c0-9 7-16 16-16s16 7 16 16"/><path d="M12 44h40"/><path d="M22 22V14"/><path d="M42 22V14"/><path d="M18 14h28"/><path d="M20 30h24"/></svg>
+          </div>
+          <div class="icon-name">Nivel de agua</div>
+        </div>
+
+        <div class="icon-card">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 64 64"><path d="M10 24h44"/><path d="M18 24v22"/><path d="M30 24v22"/><path d="M42 24v22"/><path d="M12 46h40"/></svg>
+          </div>
+          <div class="icon-name">Presión</div>
+        </div>
+
+        <div class="icon-card">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 64 64"><path d="M16 38c0-9 8-16 18-16 10 0 18 7 18 16 0 9-8 16-18 16-10 0-18-7-18-16z"/><path d="M34 18 22 30"/><path d="M28 18h12v12"/></svg>
+          </div>
+          <div class="icon-name">pH</div>
+        </div>
+
+        <div class="icon-card">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 64 64"><path d="M18 46c0-5 4-9 9-9 3-8 10-13 18-13 0 0 0 16-8 22-6 5-12 8-19 0z"/><path d="M12 48h40"/></svg>
+          </div>
+          <div class="icon-name">Turbidez</div>
+        </div>
+
+        <div class="icon-card">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 64 64"><path d="M18 42V30"/><path d="M26 42V20"/><path d="M34 42V26"/><path d="M42 42V14"/><path d="M12 48h40"/></svg>
+          </div>
+          <div class="icon-name">Temperatura</div>
+        </div>
+
+        <div class="icon-card">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 64 64"><path d="M20 12h24v32H20z"/><path d="M24 46V20h16v26"/><path d="M28 28h8"/><path d="M28 34h8"/></svg>
+          </div>
+          <div class="icon-name">Reservorio</div>
+        </div>
+
+        <div class="icon-card">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 64 64"><path d="M12 42h40"/><path d="M18 42V24h28v18"/><path d="M24 18h16"/><path d="M28 18V12h8v6"/></svg>
+          </div>
+          <div class="icon-name">Sensor IoT</div>
+        </div>
+
+        <div class="icon-card">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 64 64"><path d="M20 32h24"/><path d="M20 20h24"/><path d="M24 48h16"/><path d="M12 12h40v40H12z"/></svg>
+          </div>
+          <div class="icon-name">Válvula</div>
+        </div>
+
+        <div class="icon-card">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 64 64"><path d="M18 26c0-8 6-14 14-14s14 6 14 14"/><path d="M18 26h28"/><path d="M22 26v18c0 6 4 10 10 10s10-4 10-10V26"/></svg>
+          </div>
+          <div class="icon-name">Bomba</div>
+        </div>
+
+        <div class="icon-card">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 64 64"><path d="M18 42V24"/><path d="M26 42V18"/><path d="M34 42V26"/><path d="M42 42V14"/><path d="M8 48h48"/></svg>
+          </div>
+          <div class="icon-name">Alertas</div>
+        </div>
+
+        <div class="icon-card">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 64 64"><path d="M14 42c8-10 13-17 18-17 5 0 10 7 18 17"/><path d="M18 24l14 14 14-14"/><path d="M12 48h40"/></svg>
+          </div>
+          <div class="icon-name">Predicción</div>
+        </div>
+
+        <div class="icon-card">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 64 64"><path d="M16 42l12-16 10 10 16-26"/><path d="M12 48h40"/></svg>
+          </div>
+          <div class="icon-name">Consumo</div>
+        </div>
+
+        <div class="icon-card">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 64 64"><path d="M18 42h28"/><path d="M22 42V22"/><path d="M30 42V14"/><path d="M38 42V26"/></svg>
+          </div>
+          <div class="icon-name">Calidad del agua</div>
+        </div>
+
+        <div class="icon-card">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 64 64"><path d="M18 34h28v12H18z"/><path d="M22 30V18h20v12"/><path d="M24 24h16"/></svg>
+          </div>
+          <div class="icon-name">Dashboard</div>
+        </div>
+
+        <div class="icon-card">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 64 64"><path d="M10 40c8-5 12-10 14-18 5 7 10 12 16 16 5 4 9 6 14 9"/><path d="M12 50h40"/></svg>
+          </div>
+          <div class="icon-name">Ecosistema</div>
+        </div>
+      </div>
+
+      <div class="bottom">
+        <div class="panel">
+          <h3>Estilo de iconos</h3>
+          <ul class="checklist">
+            <li><span class="check"></span> Trazo redondeado</li>
+            <li><span class="check"></span> Geometría limpia</li>
+            <li><span class="check"></span> Tecnología + naturaleza</li>
+          </ul>
+          <p style="margin: 18px 0 0; font-size: 18px; color: var(--navy); line-height: 1.5;">
+            Iconos diseñados para comunicar de forma clara, simple y universal el valor de la inteligencia hídrica.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>Uso cromático</h3>
+          <div class="color-list">
+            <div class="color-item"><span class="dot" style="background:#0B3D91;"></span> Primario: Azul profundo #0B3D91</div>
+            <div class="color-item"><span class="dot" style="background:#00B4E6;"></span> Secundario: Turquesa #00B4E6</div>
+            <div class="color-item"><span class="dot" style="background:#F4A7B9;"></span> Acento: Rosa amazónico #F4A7B9</div>
+            <div class="color-item"><span class="dot" style="background:#4F8A58;"></span> Verde selva #4F8A58</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Aplicación</h3>
+          <div class="grid" style="grid-template-columns: repeat(3, minmax(80px, 1fr)); gap: 12px; margin-top: 8px;">
+            <div style="background:#eef7fd; border-radius:16px; min-height:90px; display:grid; place-items:center; font-weight:800; color:var(--navy);">Monitoreo</div>
+            <div style="background:#eef7fd; border-radius:16px; min-height:90px; display:grid; place-items:center; font-weight:800; color:var(--navy);">Alertas</div>
+            <div style="background:#eef7fd; border-radius:16px; min-height:90px; display:grid; place-items:center; font-weight:800; color:var(--navy);">Calidad</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span>Yaku Insight — Water Intelligence System</span>
+        <span>Naturaleza • Tecnología • Personas</span>
+      </div>
+    </div>
+  </body>
+</html>

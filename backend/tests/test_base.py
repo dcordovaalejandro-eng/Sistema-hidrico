@@ -72,7 +72,9 @@ def test_database_error_does_not_leak():
 def test_business_routes_are_not_faked():
     with TestClient(create_app(settings(), Repository())) as client:
         response = client.post('/api/v1/iot/mensajes', json={})
-    assert response.status_code == 404
+    # La ruta de ingesta existe; una carga inválida se rechaza antes de
+    # autenticar el dispositivo y nunca produce una respuesta simulada.
+    assert response.status_code == 422
     assert set(response.json()) == {'codigo', 'mensaje', 'request_id', 'detalles'}
 
 

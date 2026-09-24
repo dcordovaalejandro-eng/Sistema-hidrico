@@ -154,6 +154,8 @@ Las mediciones válidas se almacenan una sola vez y las inválidas quedan rechaz
 
 ## 11. Crear datos simulados trazables
 
+Estado: generador offline y muestra reproducible implementados; ver [escenarios, trazabilidad y pruebas](docs/11_DATOS_SIMULADOS.md). Incluye hogar, universidad y comercio con cinco escenarios cada uno. No constituye validación con sensores reales ni cierre de la integración IoT.
+
 ### Actividades
 
 - Generar escenarios normales para diferentes tipos de instalación.
@@ -168,6 +170,8 @@ Dataset reproducible, documentado y claramente separado de cualquier medición r
 
 ## 12. Construir el procesamiento analítico
 
+Estado: pipeline offline versionado implementado, con agregados minuto/hora/día, cobertura por intervalo, features causales y datasets separados. Ver [contrato, ejecución y límites](docs/12_PROCESAMIENTO_ANALITICO.md). Integrado con los archivos del hito 11; la ejecución periódica en servidor queda pendiente.
+
 ### Actividades
 
 - Limpiar y validar las series temporales.
@@ -181,6 +185,8 @@ Dataset reproducible, documentado y claramente separado de cualquier medición r
 Pipeline reproducible que transforma mediciones crudas en datasets analíticos verificables.
 
 ## 13. Desarrollar la página web
+
+Estado: portal conectado implementado y verificado localmente en Chrome con API controlada; acceso, organizaciones, infraestructura, consultas y alertas. Ver [ejecución, pruebas y pendientes](docs/13_PAGINA_WEB.md). Pendiente validación integral con MySQL y equipos reales.
 
 ### Actividades
 

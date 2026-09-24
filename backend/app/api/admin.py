@@ -7,6 +7,7 @@ from app.api.admin_models import (OrganizationInput, MemberPatch, InstallationIn
 from app.core.errors import ErrorResponse
 from app.repositories.auth import run
 from app.services.admin import AdminService, public
+from typing import Literal
 
 router=APIRouter(prefix='/api/v1',tags=['administración'],
                  responses={n:{'model':ErrorResponse} for n in (400,401,403,404,409,422,429,503)})
@@ -16,6 +17,27 @@ INS=ORG+'/instalaciones/{instalacion_id}'
 
 def admin(request):
     return AdminService(service(request))
+
+
+@router.get(INS+'/resumen')
+def summary(organizacion_id:Id,instalacion_id:Id,request:Request,
+            origen:Literal['real','simulado'],user=Depends(current_user)):
+    svc=admin(request)
+    with svc.scope(user,sql_id(organizacion_id),sql_id(instalacion_id)) as c:
+        rows=run(c,'''SELECT s.id AS sensor_id,s.canal,s.tipo,p.nombre AS punto,
+            d.uid,d.origen,d.estado,d.ultima_comunicacion,
+            m.magnitud,m.valor,m.calidad,m.capturado_en
+            FROM sensores s JOIN dispositivos_iot d ON d.id=s.dispositivo_id
+            JOIN puntos_medicion p ON p.id=s.punto_id
+            LEFT JOIN mediciones m ON m.id=(
+                SELECT m2.id FROM mediciones m2 JOIN mensajes_iot j ON j.id=m2.mensaje_id
+                WHERE m2.sensor_id=s.id AND j.reloj_valido=TRUE AND j.origen=:origin
+                AND m2.magnitud<>'contador_l' AND m2.capturado_en<=UTC_TIMESTAMP(3)
+                ORDER BY m2.capturado_en DESC,m2.id DESC LIMIT 1)
+            WHERE s.instalacion_id=:site AND s.activo=TRUE AND p.activo=TRUE
+                AND d.origen=:origin AND d.estado<>'revocado'
+            ORDER BY s.id LIMIT 101''',site=sql_id(instalacion_id),origin=origen).mappings().all()
+        return {'datos':[public(r) for r in rows[:100]],'origen':origen,'hay_mas':len(rows)>100}
 
 
 @router.get('/catalogos/sectores')

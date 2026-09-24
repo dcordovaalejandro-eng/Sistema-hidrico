@@ -11,6 +11,10 @@ from math import isfinite
 from statistics import mean
 from zoneinfo import ZoneInfo
 
+# Entrada versionada del hito 12; las funciones históricas de abajo se conservan
+# por compatibilidad con la demo, sin atribuirles cobertura temporal.
+from app.services.analytics.processing import build_pipeline  # noqa: F401
+
 
 def _as_utc(value):
     if value is None:

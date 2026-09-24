@@ -2,11 +2,14 @@ import logging
 import time
 from contextlib import asynccontextmanager
 from uuid import uuid4
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
 from app.api.health import router
@@ -15,6 +18,7 @@ from app.api.admin import router as admin_router
 from app.api.invitations import router as invitations_router
 from app.api.analytics import router as analytics_router
 from app.api.tariffs import router as tariffs_router
+from app.api.iot import router as iot_router
 from app.services.mail import SmtpMailer
 from app.repositories.auth import AuthRepository
 from app.services.auth import AuthService
@@ -117,6 +121,15 @@ def create_app(settings: Settings | None = None, repository=None) -> FastAPI:
     app.include_router(invitations_router)
     app.include_router(analytics_router)
     app.include_router(tariffs_router)
+    app.include_router(iot_router)
+    web_dir = Path(__file__).resolve().parents[2] / 'web'
+    if web_dir.is_dir():
+        # Mismo origen para cookies HttpOnly/CSRF; rutas de enlaces de correo.
+        for purpose in ('verificar_email', 'recuperar_password', 'invitacion'):
+            app.add_api_route('/web/' + purpose,
+                              lambda: FileResponse(web_dir / 'portal.html'),
+                              methods=['GET'], include_in_schema=False)
+        app.mount('/web', StaticFiles(directory=web_dir, html=True), name='web')
     return app
 
 

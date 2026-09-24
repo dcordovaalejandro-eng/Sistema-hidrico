@@ -54,4 +54,4 @@ La suite completa suma 44 pruebas aprobadas. Se conservan los datos de prueba en
 
 Las calibraciones se crean, no se sobrescriben. Usar vigencias finitas si se prevén versiones sucesivas: cerrar una calibración abierta todavía requiere un procedimiento controlado futuro. Tampoco se implementan traslado/reutilización de seriales revocados, interfaz de administración global ni control de bombas.
 
-Siguiente trabajo: **hito 10, ingesta HTTP de mediciones**, con validación, deduplicación y trazabilidad; después integración MQTT.
+La ingesta HTTP inicial se implementó en el hito 10. El siguiente trabajo es ejecutar su integración con MySQL 8.4 y después integrar MQTT.
