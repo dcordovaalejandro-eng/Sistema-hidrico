@@ -33,7 +33,6 @@ Las reglas de redirección ya están en `web/_redirects`:
 ```text
 /portal /index.html 301
 /login /index.html 301
-/dashboard /dashboard.html 301
 ```
 
 Esto evita rutas obsoletas y deja el acceso principal limpio para `yaku.insight`.
