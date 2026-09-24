@@ -121,3 +121,13 @@ $('org').addEventListener('change',async()=>{const generation=++portal.generatio
 $('installation').addEventListener('change',()=>{portal.installation=$('installation').value;render();});
 const challengeToken=new URLSearchParams(location.hash.slice(1)).get('token');
 if(challengeToken){document.querySelector('[data-action=challenge] input[name=token]').value=challengeToken;if(location.pathname.endsWith('/recuperar_password'))document.querySelector('[data-action=challenge] select[name=purpose]').value='recuperar';history.replaceState(null,'',location.pathname);document.querySelector('details').open=true;}
+if(location.hash==='#recuperar'){document.querySelector('details').open=true;document.querySelector('[data-action=mail] input[name=email]').focus();}
+if(location.hash==='#registro')document.querySelector('[data-action=register] input[name=nombre]').focus();
+if(document.cookie.split('; ').some(cookie=>cookie.startsWith('csrf_token='))){
+  api('/auth/web/refresh','POST').then(async result=>{
+    portal.token=result.access_token;portal.user=result.usuario;
+    $('account').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;
+    $('identity').textContent=result.usuario.nombre;
+    await organizations();notice('Sesión restaurada.');
+  }).catch(()=>{});
+}

@@ -1,8 +1,7 @@
 # Yaku Insight — interfaz web
 
-Actualización hito 13: [portal con login y administración](portal.html), servido
-por FastAPI en `/web/portal.html`. Ver [configuración, flujos y pruebas](../docs/13_PAGINA_WEB.md).
-La descripción siguiente corresponde a la demo y al panel analítico previo.
+La página pública está en [index.html](index.html). El [portal de cuenta y administración](portal.html)
+se sirve junto con FastAPI en `/web/portal.html`. Ver [configuración, flujos y pruebas](../docs/13_PAGINA_WEB.md).
 
 Primera versión visual basada en el mockup de referencia: navegación lateral, cinco indicadores, reservorio ilustrado, estado de tubería y ESP32, sensores, gráficos, calidad del agua, alertas y esquema de distribución. Diseño adaptable a escritorio, tablet y móvil.
 
@@ -24,18 +23,23 @@ Para desplegar este sitio en Cloudflare Pages:
 
 1. Crea un proyecto nuevo en Cloudflare Pages.
 2. Conecta el repositorio y selecciona la carpeta raíz del proyecto o, si el repositorio tiene varias carpetas, usa la carpeta `web` como raíz de despliegue.
-3. Configura el proyecto como sitio estático sin build command y sin output directory si se despliega desde `web` directamente.
+3. Si la raíz es el repositorio, usa `web` como output directory y deja vacío el build command.
 4. El dominio raíz debe apuntar a `index.html` (landing/login).
-5. El dashboard se sirve en `dashboard.html` y la versión antigua `portal` queda redirigida a la landing por regla de redirección.
+5. El dashboard se sirve en `/dashboard` y el portal de cuenta en `/portal`.
+
+Cloudflare Pages publica archivos estáticos. El login y la administración necesitan que `/api/v1`
+esté conectado a FastAPI en el mismo origen. Sin esa conexión, el landing muestra un aviso al
+intentar iniciar sesión. El formulario de contacto prepara un mensaje copiable; aún no lo envía.
 
 Las reglas de redirección ya están en `web/_redirects`:
 
 ```text
-/portal /index.html 301
 /login /index.html 301
+/login.html /index.html 301
 ```
 
-Esto evita rutas obsoletas y deja el acceso principal limpio para `yaku.insight`.
+Cloudflare Pages resuelve automáticamente `/portal` desde `portal.html` y `/dashboard` desde
+`dashboard.html`; no deben añadirse redirecciones en sentido inverso.
 
 ## Funcionalidad
 
