@@ -9,7 +9,7 @@ const portal=fs.readFileSync(path.join(root,'portal.js'),'utf8');
 const redirect=fs.readFileSync(path.join(root,'dashboard.html'),'utf8');
 const demo=fs.readFileSync(path.join(root,'demo.html'),'utf8');
 assert.ok(landing.includes('href="demo.html"'));
-assert.ok(redirect.includes('url=demo.html'));
+assert.ok(redirect.includes('url=/demo'));
 assert.ok(demo.includes('DEMOSTRACIÓN · DATOS SIMULADOS'));
 assert.ok(demo.includes('solo lectura'));
 assert.ok(!portal.includes("select('origen','Origen',['real','simulado'])"));

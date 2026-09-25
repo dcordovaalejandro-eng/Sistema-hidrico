@@ -1,5 +1,4 @@
 /login /index.html 301
 /login.html /index.html 301
 /dashboard /demo 302
-/dashboard.html /demo.html 302
-/demo /demo.html 200
+/dashboard.html /demo 302
