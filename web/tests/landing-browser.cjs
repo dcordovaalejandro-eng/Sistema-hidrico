@@ -76,6 +76,10 @@ async function main(){
   for(let i=0;i<80&&!await evalJS("location.pathname.endsWith('/portal.html') && !document.querySelector('#workspace')?.hidden");i++)await wait(50);
   assert.ok(await evalJS("location.pathname.endsWith('/portal.html') && !document.querySelector('#workspace')?.hidden"));
   assert.equal(await evalJS('localStorage.length+sessionStorage.length'),0);
-  console.log('OK Chrome: landing desktop/móvil, navegación, aviso de API y sesión hacia el portal.');
+  await evalJS("location.assign('/demo.html')");
+  for(let i=0;i<40&&!await evalJS("location.pathname.endsWith('/demo.html') && !!document.querySelector('#consumption-chart svg')");i++)await wait(50);
+  assert.ok(await evalJS("document.querySelector('.demo-banner').textContent.includes('DATOS SIMULADOS')"));
+  assert.ok(await evalJS("document.documentElement.scrollWidth<=window.innerWidth"));
+  console.log('OK Chrome: landing desktop/móvil, navegación, sesión hacia el portal y demo pública etiquetada.');
 }
 main().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>{socket?.close();browser?.kill();server?.close();});

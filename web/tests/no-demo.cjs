@@ -7,8 +7,11 @@ for(const name of ['dashboard.js','analytics.js','app.js','data/demo.json'])
 const landing=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const portal=fs.readFileSync(path.join(root,'portal.js'),'utf8');
 const redirect=fs.readFileSync(path.join(root,'dashboard.html'),'utf8');
-assert.ok(!landing.includes('href="dashboard.html"'));
-assert.ok(redirect.includes('url=portal.html'));
+const demo=fs.readFileSync(path.join(root,'demo.html'),'utf8');
+assert.ok(landing.includes('href="demo.html"'));
+assert.ok(redirect.includes('url=demo.html'));
+assert.ok(demo.includes('DEMOSTRACIÓN · DATOS SIMULADOS'));
+assert.ok(demo.includes('solo lectura'));
 assert.ok(!portal.includes("select('origen','Origen',['real','simulado'])"));
 assert.ok(portal.includes("data.origen='real'"));
-console.log('OK: la web pública no expone el dashboard ni datos demo.');
+console.log('OK: demo simulada separada del portal real.');

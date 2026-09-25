@@ -1,8 +1,9 @@
 # Hito 13 — Portal web conectado
 
 La entrada `web/portal.html` contiene acceso con cuenta y gestión de recursos.
-La portada está en `web/index.html`; el dashboard de demostración se retiró de
-la web pública. `/dashboard` redirige al portal y éste consulta sólo datos reales.
+La portada está en `web/index.html`; `web/demo.html` ofrece un escenario público
+simulado, de solo lectura y claramente etiquetado. `/dashboard` redirige a esa
+demostración. El portal autenticado permanece separado y consulta sólo datos reales.
 
 ## Ejecutar
 

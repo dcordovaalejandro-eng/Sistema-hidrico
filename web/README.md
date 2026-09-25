@@ -1,6 +1,6 @@
 # Yaku Insight — web
 
-`index.html` es la portada y `portal.html` es la aplicación autenticada. El antiguo dashboard de demostración ya no se publica: `/dashboard` y `/dashboard.html` redirigen al portal. Los archivos y datos simulados de esa interfaz se retiraron de `web/`; los fixtures sintéticos de `backend/` permanecen sólo para pruebas técnicas.
+`index.html` es la portada, `demo.html` es una demostración pública de solo lectura y `portal.html` es la aplicación autenticada. `/dashboard` redirige a la demo. La demostración usa un escenario pequeño incorporado y lo identifica de forma visible como simulado; nunca consulta ni modifica la API. El portal permanece separado y consulta únicamente datos reales.
 
 ## Cloudflare Pages
 
@@ -21,4 +21,4 @@ node web/tests/landing-browser.cjs
 node web/tests/portal-browser.cjs
 ```
 
-Estas pruebas usan API simulada sólo dentro del test de navegador; la web publicada no tiene modo demo. Para probar el portal con datos y sesiones reales, servirlo desde FastAPI en `/web/portal.html` con una base de pruebas migrada y SMTP de ensayo.
+Las respuestas de API simuladas se usan sólo dentro de la prueba del portal. La demo pública contiene cifras ilustrativas y no crea una sesión. Para probar el portal con datos y sesiones reales, servirlo desde FastAPI en `/web/portal.html` con una base de pruebas migrada y SMTP de ensayo.
