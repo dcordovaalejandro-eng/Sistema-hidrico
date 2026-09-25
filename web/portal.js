@@ -80,8 +80,21 @@ async function submit(action,data){
   const method=edit?'PATCH':'POST';const suffix=edit?'/'+encodeURIComponent(edit.id):'';
   if(action==='login'){const result=await api('/auth/web/login','POST',data);portal.token=result.access_token;portal.user=result.usuario;$('account').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;$('identity').textContent=result.usuario.nombre;if(challengeToken&&location.pathname.endsWith('/invitacion'))portal.tab='profile';await organizations();if(challengeToken&&portal.tab==='profile')document.querySelector('[data-action=accept] input[name=token]').value=challengeToken;notice('Sesión iniciada.');return;}
   if(action==='register'){await api('/auth/registro','POST',data);notice('Cuenta creada. Verifica tu correo e inicia sesión. Podrás vincular el prototipo más adelante.');return;}
-  if(action==='mail'){await api('/auth/solicitar-'+data.purpose,'POST',{email:data.email});notice('Si corresponde, recibirás un enlace por correo.');return;}
-  if(action==='challenge'){await api('/auth/'+data.purpose,'POST',{token:data.token,...(data.purpose==='recuperar'?{password_nueva:data.password_nueva}:{})});notice('Solicitud completada.');return;}
+  if(action==='mail'){
+    const endpoint = data.purpose === 'recuperar' ? '/auth/solicitar-recuperacion' : '/auth/solicitar-verificacion';
+    await api(endpoint,'POST',{email:data.email});
+    notice(data.purpose === 'recuperar' ? 'Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña.' : 'Si el correo está registrado, te enviamos un enlace para verificarlo.');
+    return;
+  }
+  if(action==='challenge'){
+    const purpose = data.purpose === 'verificar-email' ? 'verificar-email' : 'recuperar';
+    if(purpose==='recuperar' && !data.password_nueva) throw new Error('Indica la nueva contraseña para restablecer el acceso.');
+    const payload={token:data.token};
+    if(purpose==='recuperar')payload.password_nueva=data.password_nueva;
+    await api('/auth/'+purpose,'POST',payload);
+    notice(purpose==='recuperar' ? 'Contraseña actualizada. Ya puedes iniciar sesión.' : 'Correo verificado. Ya puedes entrar a tu cuenta.');
+    return;
+  }
   if(action==='analytics'){
     data.origen='real';
     const generation=++portal.generation;
@@ -133,10 +146,10 @@ document.addEventListener('click',async event=>{const button=event.target.closes
 }catch(error){notice(error.message,true);}});
 $('org').addEventListener('change',async()=>{const generation=++portal.generation;portal.org=$('org').value;portal.role=portal.orgs.find(o=>o.id===portal.org)?.mi_rol||'';portal.installation='';portal.report=[];$('content').innerHTML='';$('installation').innerHTML=options([]);try{if(portal.org){const rows=await listing(orgPath()+'/instalaciones');if(generation!==portal.generation)return;$('installation').innerHTML=options(rows.filter(r=>r.activo));}await render();}catch(error){notice(error.message,true);}});
 $('installation').addEventListener('change',()=>{portal.installation=$('installation').value;render();});
-const challengeToken=new URLSearchParams(location.hash.slice(1)).get('token');
-if(challengeToken){document.querySelector('[data-action=challenge] input[name=token]').value=challengeToken;if(location.pathname.endsWith('/recuperar_password'))document.querySelector('[data-action=challenge] select[name=purpose]').value='recuperar';history.replaceState(null,'',location.pathname);document.querySelector('details').open=true;}
-if(location.hash==='#recuperar'){document.querySelector('details').open=true;document.querySelector('[data-action=mail] input[name=email]').focus();}
-if(location.hash==='#registro')document.querySelector('[data-action=register] input[name=nombre]').focus();
+const challengeToken=new URLSearchParams((location.search.slice(1)||'')+'&'+(location.hash.slice(1)||'')).get('token');
+if(challengeToken){const challenge=document.querySelector('[data-action=challenge] input[name=token]');if(challenge){challenge.value=challengeToken;}if(/recuperar(_password|-password)?$/i.test(location.pathname)||location.hash==='#recuperar'){const purpose=document.querySelector('[data-action=challenge] select[name=purpose]');if(purpose)purpose.value='recuperar';}history.replaceState(null,'',location.pathname);const details=document.querySelector('details');if(details){details.open=true;}}
+if(location.hash==='#recuperar'){const details=document.querySelector('details');if(details){details.open=true;}document.querySelector('[data-action=mail] input[name=email]')?.focus();}
+if(location.hash==='#registro')document.querySelector('[data-action=register] input[name=nombre]')?.focus();
 if(document.cookie.split('; ').some(cookie=>cookie.startsWith('csrf_token='))){
   api('/auth/web/refresh','POST').then(async result=>{
     portal.token=result.access_token;portal.user=result.usuario;

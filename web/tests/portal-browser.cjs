@@ -40,6 +40,8 @@ async function main(){
  const evaluate=async expression=>{const result=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(result.exceptionDetails)throw new Error(JSON.stringify(result.exceptionDetails));return result.result.value;};
  const until=async expression=>{for(let i=0;i<100;i++){if(await evaluate(expression))return;await wait(50);}throw new Error('Timed out: '+expression);};
  await until("typeof portal!=='undefined'");
+ assert.equal(await evaluate("Array.from(document.querySelectorAll('[data-action=mail] [name=purpose] option')).map(o=>o.value).join(',')"),'recuperar,verificar-email');
+ assert.equal(await evaluate("Array.from(document.querySelectorAll('[data-action=challenge] [name=purpose] option')).map(o=>o.value).join(',')"),'verificar-email,recuperar');
  const login=async()=>{await evaluate(`document.querySelector('[data-action=login] [name=email]').value='ana@example.test';document.querySelector('[data-action=login] [name=password]').value='example-password';document.querySelector('[data-action=login]').requestSubmit()`);await until("portal.orgs.length===1 && !portal.busy");await evaluate("$('org').value='1';$('org').dispatchEvent(new Event('change'))");await until("$('installation').options.length===2");await evaluate("$('installation').value='2';$('installation').dispatchEvent(new Event('change'))");await until("!!document.querySelector('[data-action=analytics]')");};
  await login();
  assert.equal(await evaluate("$('org').textContent.includes('Casa <script>')"),true);

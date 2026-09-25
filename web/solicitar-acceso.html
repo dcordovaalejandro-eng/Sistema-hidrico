@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yaku Insight · Solicitar acceso</title>
+  <link rel="stylesheet" href="portal.css">
+  <link rel="stylesheet" href="portal-enhancements.css">
+  <script src="portal.js" defer></script>
+</head>
+<body class="recovery-page">
+  <header>
+    <a href="index.html">Yaku Insight</a>
+    <nav aria-label="Principal">
+      <a href="index.html">Volver a la web</a>
+    </nav>
+  </header>
+
+  <main class="recovery-main">
+    <div class="recovery-header">
+      <p class="eyebrow">Solicita acceso</p>
+      <h1>Crear cuenta</h1>
+      <p id="identity">Registra tu organización y comienza a monitorear tu sistema de agua.</p>
+    </div>
+    <p id="notice" role="status" aria-live="polite"></p>
+
+    <section id="account" class="auth-layout">
+      <form data-action="register" class="auth-shell">
+        <h2>Solicitar acceso</h2>
+        <label>Nombre
+          <input name="nombre" required maxlength="160" autocomplete="name">
+        </label>
+        <label>Correo electrónico
+          <input name="email" type="email" required autocomplete="email">
+        </label>
+        <label>Contraseña (12 caracteres mínimo)
+          <input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password">
+        </label>
+        <button>Registrarme</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="recovery-footer">Yaku Insight · Seguridad, agua y decisiones inteligentes</footer>
+</body>
+</html>

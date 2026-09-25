@@ -1,9 +1,10 @@
 # Hito 13 — Portal web conectado
 
 La entrada `web/portal.html` contiene acceso con cuenta y gestión de recursos.
-La portada está en `web/index.html`; `web/demo.html` ofrece un escenario público
-simulado, de solo lectura y claramente etiquetado. `/dashboard` redirige a esa
-demostración. El portal autenticado permanece separado y consulta sólo datos reales.
+La portada está en `web/index.html`; `web/dashboard.html` ofrece el dashboard
+demostrativo completo con datos simulados claramente etiquetados. Cloudflare lo
+publica en `/dashboard`. El portal autenticado permanece separado y consulta sólo
+datos reales.
 
 ## Ejecutar
 
