@@ -32,7 +32,7 @@ class AuthService:
         with self.repository.transaction() as c:
             # Inserción concurrente y bloqueo de la misma clave serializan el contador.
             run(c, '''INSERT INTO limites_intentos(clave_hash,ventana_inicio,intentos,expira_en)
-                VALUES(:key,:now,0,:expiry) ON DUPLICATE KEY UPDATE clave_hash=clave_hash''',
+                VALUES(:key,:now,0,:expiry) ON CONFLICT (clave_hash) DO NOTHING''',
                 key=key, now=now, expiry=now + timedelta(seconds=self.settings.auth_window_seconds))
             row = one(c, 'SELECT * FROM limites_intentos WHERE clave_hash=:key FOR UPDATE', key=key)
             if row['expira_en'] <= now:
@@ -51,9 +51,9 @@ class AuthService:
         self.throttle('registro-ip', ip, 20)
         encoded = password_hasher.hash(body.password.get_secret_value())
         with self.repository.transaction() as c:
-            result = run(c, 'INSERT INTO usuarios(nombre,email,password_hash) VALUES(:name,:email,:password)',
-                         name=body.nombre, email=str(body.email), password=encoded)
-            uid = result.lastrowid
+            uid = one(c, '''INSERT INTO usuarios(nombre,email,password_hash)
+                VALUES(:name,:email,:password) RETURNING id''',
+                name=body.nombre, email=str(body.email), password=encoded)['id']
             audit(c, uid, 'registro', 'usuarios', uid)
             return public_user(one(c, 'SELECT * FROM usuarios WHERE id=:id', id=uid))
 

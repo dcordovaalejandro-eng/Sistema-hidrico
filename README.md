@@ -1,5 +1,17 @@
 # Sistema Hídrico
 
+## Despliegue objetivo
+
+La aplicación está preparada para ejecutar FastAPI y la web en Railway, usar
+PostgreSQL administrado por Supabase y conservar Cloudflare como DNS/proxy. El
+login propio (JWT, sesiones y cookies seguras) se mantiene. Consulta la
+[guía de despliegue](docs/DESPLIEGUE_RAILWAY_SUPABASE.md) y el
+[esquema Supabase](database/supabase/README.md).
+
+Las referencias posteriores a MySQL describen la implementación y validaciones
+históricas anteriores a esta migración; no son la configuración de despliegue
+actual.
+
 La interfaz web utiliza la identidad **Yaku Insight — Water Intelligence System**. Paleta, tipografía, símbolo derivado de las imágenes aportadas y guía de reemplazo por el archivo maestro: [web/README.md](web/README.md).
 
 ## Módulo de analítica implementado

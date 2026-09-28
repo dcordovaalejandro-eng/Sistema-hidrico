@@ -1,5 +1,11 @@
 # Base de datos del Sistema Hídrico
 
+Para instalaciones nuevas en Supabase/PostgreSQL usar
+[`supabase/001_schema.sql`](supabase/001_schema.sql) y seguir
+[`supabase/README.md`](supabase/README.md). Los scripts de esta carpeta y sus
+migraciones 001–006 originales se conservan como historial MySQL y como fuente
+del generador; no se ejecutan directamente en Supabase.
+
 ## Instalación y evolución hasta 006
 
 Se mantiene `001_esquema_inicial.sql` sin cambios. Ahora existen:

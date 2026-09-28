@@ -30,10 +30,10 @@ class TariffRepository:
             FROM tarifa_tramos WHERE tarifa_id=:id ORDER BY desde_m3''', id=tariff_id).mappings()]
 
     def save(self, contract, origin, quote):
-        run(self.c, '''INSERT INTO costos_estimados
+        return one(self.c, '''INSERT INTO costos_estimados
             (contrato_id,inicio_ciclo,fin_ciclo,volumen_m3,importe,inferior,superior,detalle_json,origen)
-            VALUES (:contract,:start,:end,:volume,:amount,NULL,NULL,:detail,:origin)''',
+            VALUES (:contract,:start,:end,:volume,:amount,NULL,NULL,CAST(:detail AS JSONB),:origin)
+            RETURNING id''',
             contract=contract['id'], start=contract['inicio_ciclo'], end=contract['fin_ciclo'],
             volume=Decimal(str(quote['volumen_m3'])), amount=Decimal(str(quote['total'])),
-            detail=json.dumps(quote, ensure_ascii=False), origin=origin)
-        return one(self.c, 'SELECT LAST_INSERT_ID() AS id')['id']
+            detail=json.dumps(quote, ensure_ascii=False), origin=origin)['id']

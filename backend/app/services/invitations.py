@@ -25,9 +25,9 @@ class InvitationService(AdminService):
                 raise ServiceError(403,'EMAIL_NO_VERIFICADO','Verifica tu correo antes de invitar.')
             run(c,'''UPDATE invitaciones_organizacion SET revocada_en=:now WHERE organizacion_id=:org
                 AND email_destino=:email AND aceptada_en IS NULL AND revocada_en IS NULL''',now=now,org=org,email=body.email_destino)
-            rid=run(c,'''INSERT INTO invitaciones_organizacion(organizacion_id,rol_id,invitado_por,email_destino,token_hash,creada_en,expira_en)
-                SELECT :org,id,:user,:email,:hash,:now,:expiry FROM roles WHERE codigo=:role''',org=org,user=user['id'],
-                email=body.email_destino,hash=token_hash(token),now=now,expiry=now+timedelta(days=7),role=body.rol).lastrowid
+            rid=one(c,'''INSERT INTO invitaciones_organizacion(organizacion_id,rol_id,invitado_por,email_destino,token_hash,creada_en,expira_en)
+                SELECT :org,id,:user,:email,:hash,:now,:expiry FROM roles WHERE codigo=:role RETURNING id''',org=org,user=user['id'],
+                email=body.email_destino,hash=token_hash(token),now=now,expiry=now+timedelta(days=7),role=body.rol)['id']
             audit(c,user['id'],'invitacion_creada','invitaciones_organizacion',rid,org)
             row=one(c,'''SELECT i.*,r.codigo AS rol FROM invitaciones_organizacion i JOIN roles r ON r.id=i.rol_id WHERE i.id=:id''',id=rid)
         try:
@@ -79,7 +79,8 @@ class InvitationService(AdminService):
             else:
                 role_id=row['rol_id']
                 run(c,'''INSERT INTO membresias(usuario_id,organizacion_id,rol_id) VALUES(:uid,:org,:role)
-                    ON DUPLICATE KEY UPDATE rol_id=:role,activo=TRUE''',uid=user['id'],org=org,role=role_id)
+                    ON CONFLICT (usuario_id,organizacion_id)
+                    DO UPDATE SET rol_id=EXCLUDED.rol_id,activo=TRUE''',uid=user['id'],org=org,role=role_id)
             run(c,'UPDATE invitaciones_organizacion SET aceptada_en=:now,aceptada_por=:uid WHERE id=:id',now=now,uid=user['id'],id=row['id'])
             audit(c,user['id'],'invitacion_aceptada','invitaciones_organizacion',row['id'],org)
             role=one(c,'SELECT codigo FROM roles WHERE id=:id',id=role_id)['codigo']
@@ -100,9 +101,9 @@ class AccountChallenges:
                 now=now_utc()
                 run(c,'''UPDATE desafios_cuenta SET revocado_en=:now WHERE usuario_id=:uid AND proposito=:purpose
                     AND consumido_en IS NULL AND revocado_en IS NULL''',now=now,uid=user['id'],purpose=purpose)
-                rid=run(c,'''INSERT INTO desafios_cuenta(usuario_id,proposito,email_destino,token_hash,creado_en,expira_en)
-                    VALUES(:uid,:purpose,:email,:hash,:now,:expiry)''',uid=user['id'],purpose=purpose,email=email,
-                    hash=token_hash(token),now=now,expiry=now+timedelta(minutes=30)).lastrowid
+                rid=one(c,'''INSERT INTO desafios_cuenta(usuario_id,proposito,email_destino,token_hash,creado_en,expira_en)
+                    VALUES(:uid,:purpose,:email,:hash,:now,:expiry) RETURNING id''',uid=user['id'],purpose=purpose,email=email,
+                    hash=token_hash(token),now=now,expiry=now+timedelta(minutes=30))['id']
         if rid:
             try: self.mailer.send(email,purpose,token)
             except ServiceError:

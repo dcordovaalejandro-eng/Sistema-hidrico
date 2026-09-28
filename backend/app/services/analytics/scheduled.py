@@ -34,9 +34,9 @@ def run_once(engine, now=None):
         raise ValueError('now requiere zona horaria')
     now = now.astimezone(timezone.utc)
     with engine.connect() as lock_connection:
-        acquired = lock_connection.execute(text('SELECT GET_LOCK(:name,0)'),
+        acquired = lock_connection.execute(text('SELECT pg_try_advisory_lock(hashtext(:name))'),
                                            {'name': LOCK_NAME}).scalar_one()
-        if acquired != 1:
+        if not acquired:
             return {'estado': 'ocupado', 'procesadas': 0, 'omitidas': 0, 'errores': []}
         try:
             with engine.connect() as connection:
@@ -61,4 +61,4 @@ def run_once(engine, now=None):
                 outcome['estado'] = 'parcial'
             return outcome
         finally:
-            lock_connection.execute(text('SELECT RELEASE_LOCK(:name)'), {'name': LOCK_NAME})
+            lock_connection.execute(text('SELECT pg_advisory_unlock(hashtext(:name))'), {'name': LOCK_NAME})

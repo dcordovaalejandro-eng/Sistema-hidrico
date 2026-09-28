@@ -54,13 +54,13 @@ class IoTService:
             if message.capturado_en is not None:
                 captured = message.capturado_en.astimezone(timezone.utc).replace(tzinfo=None)
             received = now_utc()
-            result = run(c, '''INSERT INTO mensajes_iot
+            message_id = one(c, '''INSERT INTO mensajes_iot
                 (dispositivo_id,boot_id,secuencia,capturado_en,recibido_en,schema_version,tipo,reloj_valido,origen,cuerpo_json)
-                VALUES(:device,:boot,:seq,:captured,:received,:version,:type,:clock,:origin,:body)''',
+                VALUES(:device,:boot,:seq,:captured,:received,:version,:type,:clock,:origin,CAST(:body AS JSONB))
+                RETURNING id''',
                 device=device['id'], boot=message.boot_id, seq=sequence, captured=captured,
                 received=received, version=message.schema_version, type=message.tipo,
-                clock=message.reloj_valido, origin=message.origen, body=body_json)
-            message_id = result.lastrowid
+                clock=message.reloj_valido, origin=message.origen, body=body_json)['id']
 
             for reading in message.lecturas:
                 sensor = one(c, '''SELECT id,tipo,activo FROM sensores

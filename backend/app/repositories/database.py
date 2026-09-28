@@ -9,14 +9,13 @@ def create_database_engine(settings: Settings) -> Engine:
         settings.database_url(), pool_pre_ping=True, pool_recycle=1800,
         pool_size=5, max_overflow=0, pool_timeout=3, echo=False,
         hide_parameters=True,
-        connect_args={'connect_timeout': settings.db_connect_timeout,
-                      'read_timeout': 5, 'write_timeout': 5},
+        connect_args={'connect_timeout': settings.db_connect_timeout},
     )
 
     @event.listens_for(engine, 'connect')
     def utc_connection(dbapi_connection, _record):
         with dbapi_connection.cursor() as cursor:
-            cursor.execute("SET time_zone = '+00:00'")
+            cursor.execute("SET TIME ZONE 'UTC'")
 
     return engine
 

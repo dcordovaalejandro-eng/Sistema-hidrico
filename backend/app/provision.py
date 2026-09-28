@@ -18,12 +18,12 @@ def register_model(repository, manifest: PrototypeModel):
             raise ServiceError(409, 'MODELO_EXISTENTE', 'Modelo ya registrado; crear una revisión nueva.')
         run(c, '''INSERT INTO modelos_prototipo
             (codigo,nombre,revision_hardware,protocolo_version,capacidades_json)
-            VALUES(:code,:name,:revision,:protocol,:capabilities)''',
+            VALUES(:code,:name,:revision,:protocol,CAST(:capabilities AS JSONB))''',
             code=manifest.codigo, name=manifest.nombre, revision=manifest.revision_hardware,
             protocol=manifest.protocolo_version,
             capabilities=manifest.model_dump_json(include={'cadencia_s', 'canales'}))
         run(c, '''INSERT INTO auditoria(actor_servicio,accion,entidad,entidad_id,detalle_json)
-            VALUES('cli_provision','modelo_registrado','modelos_prototipo',:code,JSON_OBJECT('schema_version',1))''',
+            VALUES('cli_provision','modelo_registrado','modelos_prototipo',:code,jsonb_build_object('schema_version',1))''',
             code=manifest.codigo)
     return manifest.codigo
 
@@ -46,7 +46,7 @@ def provision(repository,uid,origin,credential,firmware,model_code):
         run(c,'''INSERT INTO activaciones_equipo(equipo_uid,token_hash,creada_en,expira_en)
             VALUES(:uid,:hash,:now,:expiry)''',uid=uid,hash=token_hash(token),now=now,expiry=now+timedelta(days=7))
         run(c,'''INSERT INTO auditoria(actor_servicio,accion,entidad,entidad_id,detalle_json)
-            VALUES('cli_provision','equipo_provisionado','equipos_provisionados',:uid,JSON_OBJECT('schema_version',1))''',uid=uid)
+            VALUES('cli_provision','equipo_provisionado','equipos_provisionados',:uid,jsonb_build_object('schema_version',1))''',uid=uid)
     return token
 
 

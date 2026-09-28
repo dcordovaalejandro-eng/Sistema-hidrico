@@ -1,10 +1,16 @@
 # Backend — identidad, administración y analítica
 
+> **Despliegue actual:** PostgreSQL/Supabase mediante `DATABASE_URL` y Psycopg.
+> Railway ejecuta el `Dockerfile` de la raíz. Ver
+> [Railway + Supabase + Cloudflare](../docs/DESPLIEGUE_RAILWAY_SUPABASE.md).
+> Las secciones sobre MySQL documentan las pruebas históricas y no deben usarse
+> para configurar el despliegue nuevo.
+
 Analítica baseline implementada en `/api/v1/analytics`: patrones, predicciones 6/12/24 h, ejecución persistida y alertas con ciclo de estados. Ver [guía de analítica](../docs/ANALITICA_IMPLEMENTACION.md). La cuenta de aplicación requiere además SELECT/INSERT/UPDATE en `analytics_ejecuciones`, `alertas_predictivas`, `alertas` y `notificaciones`; sin permisos DDL.
 
 Pruebas analíticas: `python -m pytest tests/test_analytics.py`. Integración: habilitar `HIDRICO_TEST_ANALYTICS=1`, `HIDRICO_TEST_ADMIN_DATABASE=hidrico_h9_analytics_test` y `HIDRICO_TEST_PORT` en una instancia aislada migrada a 006; ejecutar `tests/test_analytics_mysql.py`. Nunca usar la base del piloto.
 
-FastAPI con configuración validada, SQLAlchemy/PyMySQL, conexión UTC, registro, login web/Android, renovación, logout, perfil, cambio de contraseña y consultas con autorización por organización. Ver [hito 8](../docs/08_AUTENTICACION_AUTORIZACION.md).
+FastAPI con configuración validada, SQLAlchemy/Psycopg, conexión PostgreSQL en UTC, registro, login web/Android, renovación, logout, perfil, cambio de contraseña y consultas con autorización por organización. Ver [hito 8](../docs/08_AUTENTICACION_AUTORIZACION.md).
 
 Gestión administrativa, vinculación de dispositivos, invitaciones, verificación de correo y recuperación de contraseña implementadas en el [hito 9](../docs/09_GESTION_ADMINISTRATIVA.md). El portal web conectado está en `web/`; Android queda fuera de este alcance.
 
@@ -23,7 +29,7 @@ python -m venv backend/.venv
 
 Si `python` o `py` no funcionan, la instalación encontrada en este equipo está en `C:\Users\deca_\AppData\Local\Programs\Python\Python312\python.exe`. Puede invocarse con `&` y ruta entre comillas.
 
-Crear `backend/.env` a partir de `.env.example` y completar los valores locales. No subirlo a Git. La base debe tener migraciones 001–006; no se crean cuentas MySQL ni contraseñas automáticamente. Sin MySQL configurado, liveness funciona, pero readiness no informa listo.
+Crear `backend/.env` a partir de `.env.example` y completar los valores locales. No subirlo a Git. La base Supabase debe instalarse con `database/supabase/001_schema.sql`. Sin PostgreSQL configurado, liveness funciona, pero readiness no informa listo.
 
 ```powershell
 cd backend
@@ -48,7 +54,7 @@ cd backend
 .\.venv\Scripts\python.exe scripts\run_analytics.py --interval-seconds 300
 ```
 
-Sin `--interval-seconds`, hace una sola pasada para que pueda invocarse desde un programador externo. Sólo procesa instalaciones activas con dispositivos `real` no revocados; no analiza el origen simulado. `GET_LOCK` impide pasadas concurrentes, cada instalación se confirma por separado y el resultado imprime cantidades y los IDs de instalaciones fallidas sin exponer SQL ni datos personales. La deduplicación diaria de incidentes evita avisos repetidos. No se arranca dentro de FastAPI. Un supervisor o programador debe mantener el proceso ejecutándose y vigilar su salida; este repositorio no lo instala como servicio del sistema. Requiere esquema 006 y permisos de lectura/escritura sobre tablas analíticas y de notificaciones.
+Sin `--interval-seconds`, hace una sola pasada para que pueda invocarse desde un programador externo. Sólo procesa instalaciones activas con dispositivos `real` no revocados; no analiza el origen simulado. Un bloqueo asesorio PostgreSQL impide pasadas concurrentes, cada instalación se confirma por separado y el resultado imprime cantidades y los IDs de instalaciones fallidas sin exponer SQL ni datos personales. La deduplicación diaria de incidentes evita avisos repetidos. No se arranca dentro de FastAPI. En Railway debe ejecutarse como un segundo servicio. Requiere esquema 006 y permisos de lectura/escritura sobre tablas analíticas y de notificaciones.
 
 ## Pruebas
 
@@ -63,7 +69,7 @@ Las pruebas de autenticación requieren además `HIDRICO_TEST_AUTH=1` y `HIDRICO
 
 ## Dependencias y estado
 
-`requirements.in` explica dependencias directas y rangos; `requirements.txt` fija las versiones ensayadas. FastAPI/Pydantic validan contratos, pydantic-settings carga configuración, SQLAlchemy/PyMySQL conecta a MySQL y la extensión RSA permite autenticación compatible. Uvicorn ejecuta HTTP. pytest/httpx y validadores de JSON/OpenAPI son herramientas de desarrollo; no se añadieron MQTT, ML ni frontend prematuramente.
+`requirements.in` explica dependencias directas y rangos; `requirements.txt` fija las versiones ensayadas. FastAPI/Pydantic validan contratos, pydantic-settings carga configuración y SQLAlchemy/Psycopg conecta a PostgreSQL. Uvicorn ejecuta HTTP. pytest/httpx y validadores de JSON/OpenAPI son herramientas de desarrollo.
 
 Pruebas realizadas con Python 3.12.2, FastAPI 0.141.1, SQLAlchemy 2.0.54 y MySQL 8.0.43 aislado: 21 aprobadas; prueba HTTP real con live/ready 200; dependencias coherentes según pip check. Dos advertencias de deprecación de herramientas de pruebas (httpx/TestClient y BlockingPortal) no impidieron ejecución y quedan pendientes de actualización coordinada.
 

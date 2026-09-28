@@ -1,9 +1,9 @@
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from sqlalchemy.engine import URL
+from sqlalchemy.engine import URL, make_url
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 
@@ -11,13 +11,17 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=BACKEND_DIR / '.env', env_file_encoding='utf-8',
-        extra='forbid', hide_input_in_errors=True,
+        extra='forbid', hide_input_in_errors=True, populate_by_name=True,
     )
     app_env: Literal['development', 'test', 'pilot'] = 'development'
+    database_dsn: SecretStr = Field(
+        default=SecretStr(''),
+        validation_alias=AliasChoices('DATABASE_URL', 'DATABASE_DSN'),
+    )
     db_host: str = '127.0.0.1'
-    db_port: int = Field(default=3306, ge=1, le=65535)
-    db_name: str = Field(default='sistema_hidrico', pattern=r'^[a-z][a-z0-9_]{0,47}$')
-    db_user: str = 'hidrico_api'
+    db_port: int = Field(default=5432, ge=1, le=65535)
+    db_name: str = Field(default='postgres', pattern=r'^[a-z][a-z0-9_]{0,47}$')
+    db_user: str = 'postgres'
     db_password: SecretStr = SecretStr('')
     db_connect_timeout: int = Field(default=3, ge=1, le=30)
     expected_schema_version: Literal['006'] = '006'
@@ -57,7 +61,19 @@ class Settings(BaseSettings):
         return values
 
     def database_url(self) -> URL:
-        return URL.create('mysql+pymysql', username=self.db_user,
+        configured = self.database_dsn.get_secret_value()
+        if configured:
+            url = make_url(configured)
+            if url.drivername in ('postgres', 'postgresql'):
+                url = url.set(drivername='postgresql+psycopg')
+            if not url.drivername.startswith('postgresql'):
+                raise ValueError('DATABASE_URL debe usar PostgreSQL.')
+            if (self.app_env == 'pilot'
+                    and url.query.get('sslmode') not in ('require', 'verify-ca', 'verify-full')):
+                raise ValueError('DATABASE_URL de pilot debe exigir TLS con sslmode.')
+            return url
+        if self.app_env == 'pilot':
+            raise ValueError('DATABASE_URL es obligatoria en pilot.')
+        return URL.create('postgresql+psycopg', username=self.db_user,
                           password=self.db_password.get_secret_value(),
-                          host=self.db_host, port=self.db_port, database=self.db_name,
-                          query={'charset': 'utf8mb4'})
+                          host=self.db_host, port=self.db_port, database=self.db_name)

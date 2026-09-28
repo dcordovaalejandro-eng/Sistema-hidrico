@@ -18,7 +18,7 @@ def run(connection, sql, **params):
 def audit(connection, user, action, entity, entity_id, org=None):
     run(connection, '''INSERT INTO auditoria
         (organizacion_id,usuario_id,accion,entidad,entidad_id,detalle_json)
-        VALUES(:org,:user,:action,:entity,:entity_id,:detail)''', org=org, user=user,
+        VALUES(:org,:user,:action,:entity,:entity_id,CAST(:detail AS JSONB))''', org=org, user=user,
         action=action, entity=entity, entity_id=str(entity_id),
         detail=json.dumps({'schema_version': 1}))
 

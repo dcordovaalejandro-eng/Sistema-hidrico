@@ -33,7 +33,7 @@ class AnalyticsRepository:
             WHERE p.instalacion_id=:id AND p.activo=TRUE AND h.origen=:origin
             AND h.granularidad='hora' AND h.calidad='completo' AND h.cobertura=1
             AND h.inicio_utc>=:start AND h.fin_utc<=:end
-            AND TIMESTAMPDIFF(SECOND,h.inicio_utc,h.fin_utc)=3600
+            AND EXTRACT(EPOCH FROM (h.fin_utc-h.inicio_utc))=3600
             ORDER BY h.inicio_utc,h.id LIMIT 100001''', **params).mappings()]
         if len(rows) > 100000 or len(consumption) > 100000:
             raise ServiceError(422, 'RANGO_EXCESIVO', 'Reduzca el rango temporal: supera 100000 observaciones.')
@@ -60,8 +60,8 @@ class AnalyticsRepository:
             sort_keys=True, default=str).encode()).hexdigest()
         run(self.c, '''INSERT INTO analytics_ejecuciones
             (id,instalacion_id,origen,desde,hasta,modelo,dataset_hash,resultado_json)
-            VALUES (:key,:id,:origin,:start,:end,:model,:hash,:result)
-            ON DUPLICATE KEY UPDATE id=id''', key=fingerprint, id=q.instalacion_id,
+            VALUES (:key,:id,:origin,:start,:end,:model,:hash,CAST(:result AS JSONB))
+            ON CONFLICT (id) DO NOTHING''', key=fingerprint, id=q.instalacion_id,
             origin=q.origen, start=q.desde.replace(tzinfo=None), end=q.hasta.replace(tzinfo=None),
             model=result['modelo'], hash=source_hash, result=json.dumps(result, ensure_ascii=False))
         for alert in result['alertas']:
@@ -69,8 +69,8 @@ class AnalyticsRepository:
             run(self.c, '''INSERT INTO alertas_predictivas
                 (id,ejecucion_id,instalacion_id,origen,tipo_alerta,severidad,probabilidad,
                  fecha_estimada,estado,detalle_json)
-                VALUES (:key,:execution,:id,:origin,:kind,:severity,:probability,:date,'activa',:detail)
-                ON DUPLICATE KEY UPDATE id=id''', key=key, execution=fingerprint,
+                VALUES (:key,:execution,:id,:origin,:kind,:severity,:probability,:date,'activa',CAST(:detail AS JSONB))
+                ON CONFLICT (id) DO NOTHING''', key=key, execution=fingerprint,
                 id=q.instalacion_id, origin=q.origen, kind=alert['tipo_alerta'],
                 severity=alert['severidad'], probability=alert['probabilidad'],
                 date=alert['fecha_estimada'].replace('Z', '+00:00')[:19].replace('T', ' '),
@@ -125,21 +125,21 @@ class AnalyticsRepository:
 
     def save_incidents(self, q, result, disconnected):
         for item in incident_specs(result, disconnected, q.hasta):
-            run(self.c, '''INSERT INTO alertas
+            alert_id = one(self.c, '''INSERT INTO alertas
                 (instalacion_id,tipo,origen,dispositivo_id,punto_id,nivel,mensaje,estado,dedup_key,evidencia_json)
-                VALUES (:installation,:kind,:origin,:device,:point,:level,:message,'abierta',:dedup,:evidence)
-                ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)''',
+                VALUES (:installation,:kind,:origin,:device,:point,:level,:message,'abierta',:dedup,CAST(:evidence AS JSONB))
+                ON CONFLICT (instalacion_id,origen,dedup_key)
+                DO UPDATE SET dedup_key=EXCLUDED.dedup_key RETURNING id''',
                 installation=q.instalacion_id, kind=item['tipo'], origin=q.origen,
                 device=item['dispositivo_id'], point=item['punto_id'], level=item['nivel'],
                 message=item['mensaje'], dedup=item['dedup_key'],
-                evidence=json.dumps(item['evidencia'], ensure_ascii=False, default=str))
-            alert_id = one(self.c, 'SELECT LAST_INSERT_ID() AS id')['id']
+                evidence=json.dumps(item['evidencia'], ensure_ascii=False, default=str))['id']
             run(self.c, '''INSERT INTO notificaciones(alerta_id,usuario_id,canal,estado)
                 SELECT :alert,m.usuario_id,'web','pendiente' FROM membresias m
                 JOIN instalaciones i ON i.organizacion_id=m.organizacion_id
                 JOIN usuarios u ON u.id=m.usuario_id
                 WHERE i.id=:installation AND m.activo=TRUE AND u.activo=TRUE
-                ON DUPLICATE KEY UPDATE id=notificaciones.id''',
+                ON CONFLICT (alerta_id,usuario_id,canal) DO NOTHING''',
                 alert=alert_id, installation=q.instalacion_id)
 
     def incidents(self, q, alert_id=None):
@@ -186,6 +186,6 @@ class AnalyticsRepository:
         if row['estado'] not in ('abierta', 'reconocida') or (state == 'reconocida' and row['estado'] != 'abierta'):
             raise ServiceError(409, 'TRANSICION_INVALIDA', 'La alerta ya fue cerrada o no admite ese cambio.')
         run(self.c, '''UPDATE alertas SET estado=:state,
-            cerrada_en=CASE WHEN :state IN ('resuelta','descartada') THEN UTC_TIMESTAMP(3) ELSE NULL END
+            cerrada_en=CASE WHEN :state IN ('resuelta','descartada') THEN CURRENT_TIMESTAMP(3) ELSE NULL END
             WHERE id=:key''', state=state, key=alert_id)
         return True

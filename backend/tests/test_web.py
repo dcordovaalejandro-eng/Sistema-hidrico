@@ -8,6 +8,9 @@ import app.api.admin as admin_api
 
 def test_web_same_origin_and_email_links():
     with TestClient(create_app(settings(), Repository())) as client:
+        root = client.get('/')
+        assert root.status_code == 200
+        assert 'Yaku Insight' in root.text
         for path in ('portal.html', 'verificar_email', 'recuperar_password', 'invitacion'):
             response = client.get('/web/' + path)
             assert response.status_code == 200

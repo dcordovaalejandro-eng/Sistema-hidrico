@@ -83,6 +83,10 @@ def create_app(settings: Settings | None = None, repository=None) -> FastAPI:
             response = error(request, 500, 'ERROR_INTERNO', 'Error interno del servidor.')
         response.headers['X-Request-ID'] = request.state.request_id
         response.headers['Cache-Control'] = 'no-store'
+        response.headers['X-Frame-Options'] = 'DENY'
+        response.headers['X-Content-Type-Options'] = 'nosniff'
+        response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
+        response.headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
         logger.info('request_id=%s status=%s duration_ms=%.1f', request.state.request_id,
                     response.status_code, (time.monotonic() - start) * 1000)
         return response
@@ -130,6 +134,20 @@ def create_app(settings: Settings | None = None, repository=None) -> FastAPI:
                               lambda: FileResponse(web_dir / 'portal.html'),
                               methods=['GET'], include_in_schema=False)
         app.mount('/web', StaticFiles(directory=web_dir, html=True), name='web')
+        # Railway sirve también la web bajo el mismo origen. Las rutas son
+        # explícitas para no ocultar endpoints que una aplicación agregue luego.
+        def static_file(path):
+            return lambda: FileResponse(path)
+
+        app.add_api_route('/', static_file(web_dir / 'index.html'), methods=['GET'], include_in_schema=False)
+        for path in web_dir.iterdir():
+            if path.is_file() and path.suffix in ('.html', '.css', '.js'):
+                app.add_api_route('/' + path.name, static_file(path), methods=['GET'], include_in_schema=False)
+                if path.suffix == '.html' and path.name != 'index.html':
+                    app.add_api_route('/' + path.stem, static_file(path), methods=['GET'], include_in_schema=False)
+        for directory in ('assets', 'data'):
+            if (web_dir / directory).is_dir():
+                app.mount('/' + directory, StaticFiles(directory=web_dir / directory), name='site-' + directory)
     return app
 
 

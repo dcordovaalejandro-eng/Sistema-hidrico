@@ -1,5 +1,12 @@
 # Yaku Insight — web
 
+En el despliegue Railway + Supabase, FastAPI sirve también esta carpeta en el
+dominio público, de modo que el portal y `/api/v1` conservan el mismo origen y
+las cookies `SameSite=Strict` funcionan. Cloudflare Pages puede mantenerse para
+una portada separada, pero no puede reenviar `/api` a un dominio Railway externo
+mediante `_redirects`; la arquitectura recomendada está en
+[`docs/DESPLIEGUE_RAILWAY_SUPABASE.md`](../docs/DESPLIEGUE_RAILWAY_SUPABASE.md).
+
 `index.html` es la portada, `dashboard.html` es la demostración pública completa y `portal.html` es la aplicación autenticada. Cloudflare sirve el dashboard en `/dashboard`. La demostración usa datos simulados reproducibles, los identifica de forma visible y no crea sesiones reales. El portal permanece separado y consulta únicamente datos reales.
 
 ## Cloudflare Pages

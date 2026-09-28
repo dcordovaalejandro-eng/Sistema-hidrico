@@ -63,7 +63,7 @@ class AdminService(AccessService):
             raise ServiceError(422,'VALIDACION','Nombre requerido.')
         with self.auth.repository.transaction() as c:
             self.auth._locked_user(c,user)
-            rid=run(c,'INSERT INTO organizaciones(nombre,tipo) VALUES(:name,:type)',name=body.nombre.strip(),type=body.tipo).lastrowid
+            rid=one(c,'INSERT INTO organizaciones(nombre,tipo) VALUES(:name,:type) RETURNING id',name=body.nombre.strip(),type=body.tipo)['id']
             run(c,"INSERT INTO membresias(usuario_id,organizacion_id,rol_id) SELECT :uid,:org,id FROM roles WHERE codigo='administrador'",uid=user['id'],org=rid)
             audit(c,user['id'],'organizacion_creada','organizaciones',rid,rid)
             return {'id':str(rid),'nombre':body.nombre.strip(),'tipo':body.tipo,'activo':True,'mi_rol':'administrador'}
@@ -160,7 +160,9 @@ class AdminService(AccessService):
                     history=False
                 def same(k):
                     if k.endswith('_json'):
-                        return json.loads(values[k])==json.loads(old[k])
+                        current = json.loads(old[k]) if isinstance(old[k], str) else old[k]
+                        candidate = json.loads(values[k]) if isinstance(values[k], str) else values[k]
+                        return candidate == current
                     if isinstance(old[k],Decimal):
                         return Decimal(str(values[k]))==old[k]
                     if k.endswith('_id'):
@@ -168,12 +170,16 @@ class AdminService(AccessService):
                     return values[k]==old[k]
                 if history and any(not same(k) for k in values if k not in ('nombre','modelo')):
                     raise ServiceError(409,'HISTORICO_INMUTABLE','No reasignar ni recalibrar geometría con histórico.')
-                assignments=','.join(f'{key}=:{key}' for key in values)
+                assignments=','.join(
+                    f'{key}=CAST(:{key} AS JSONB)' if key.endswith('_json') else f'{key}=:{key}'
+                    for key in values)
                 run(c,f'UPDATE {table} SET {assignments} WHERE id=:_id',**values,_id=rid)
             else:
                 values[parent_col]=parent
-                names=','.join(values); placeholders=','.join(':'+k for k in values)
-                rid=run(c,f'INSERT INTO {table}({names}) VALUES({placeholders})',**values).lastrowid
+                names=','.join(values)
+                placeholders=','.join(f'CAST(:{key} AS JSONB)' if key.endswith('_json') else ':'+key
+                                      for key in values)
+                rid=one(c,f'INSERT INTO {table}({names}) VALUES({placeholders}) RETURNING id',**values)['id']
             audit(c,user['id'],'recurso_guardado',table,rid,org)
             return public(self.resource(c,kind,rid,parent,parent_col))
 
@@ -223,9 +229,9 @@ class AdminService(AccessService):
             now=now_utc()
             if activation['expira_en']<=now or device or not model or not model['activo']:
                 raise error
-            rid=run(c,'''INSERT INTO dispositivos_iot(instalacion_id,uid,credencial_ref,firmware,origen)
-                VALUES(:installation,:uid,:credential,:firmware,:origin)''',installation=installation,uid=body.uid,
-                credential=equipment['credencial_ref'],firmware=equipment['firmware'],origin=equipment['origen']).lastrowid
+            rid=one(c,'''INSERT INTO dispositivos_iot(instalacion_id,uid,credencial_ref,firmware,origen)
+                VALUES(:installation,:uid,:credential,:firmware,:origin) RETURNING id''',installation=installation,uid=body.uid,
+                credential=equipment['credencial_ref'],firmware=equipment['firmware'],origin=equipment['origen'])['id']
             run(c,'UPDATE activaciones_equipo SET consumida_en=:now,consumida_por=:user WHERE id=:id',now=now,user=user['id'],id=activation['id'])
             audit(c,user['id'],'dispositivo_vinculado','dispositivos_iot',rid,org)
             return linked(rid),True
@@ -241,9 +247,9 @@ class AdminService(AccessService):
                 AND (:end IS NULL OR vigente_desde<:end) LIMIT 1''',id=sensor,start=body.vigente_desde,end=body.vigente_hasta):
                 raise ServiceError(409,'VIGENCIA_SOLAPADA','Ya existe calibración en ese periodo.')
             version=one(c,'SELECT COALESCE(MAX(version),0)+1 AS version FROM calibraciones_sensor WHERE sensor_id=:id',id=sensor)['version']
-            rid=run(c,'''INSERT INTO calibraciones_sensor(sensor_id,version,vigente_desde,vigente_hasta,parametros_json)
-                VALUES(:sensor,:version,:start,:end,:params)''',sensor=sensor,version=version,start=body.vigente_desde,
-                end=body.vigente_hasta,params=body.parametros.model_dump_json()).lastrowid
+            rid=one(c,'''INSERT INTO calibraciones_sensor(sensor_id,version,vigente_desde,vigente_hasta,parametros_json)
+                VALUES(:sensor,:version,:start,:end,CAST(:params AS JSONB)) RETURNING id''',sensor=sensor,version=version,start=body.vigente_desde,
+                end=body.vigente_hasta,params=body.parametros.model_dump_json())['id']
             audit(c,user['id'],'calibracion_creada','calibraciones_sensor',rid,org)
             return public(self.resource(c,'calibraciones',rid,sensor,'sensor_id'))
 
@@ -256,8 +262,8 @@ class AdminService(AccessService):
             if one(c,'SELECT id FROM configuraciones WHERE instalacion_id=:id AND vigente_desde=:start',id=installation,start=body.vigente_desde):
                 raise ServiceError(409,'VIGENCIA_DUPLICADA','Ya existe configuración en esa fecha.')
             version=one(c,'SELECT COALESCE(MAX(version),0)+1 AS version FROM configuraciones WHERE instalacion_id=:id',id=installation)['version']
-            rid=run(c,'''INSERT INTO configuraciones(instalacion_id,version,vigente_desde,parametros_json,creado_por)
-                VALUES(:installation,:version,:start,:params,:user)''',installation=installation,version=version,
-                start=body.vigente_desde,params=body.parametros.model_dump_json(),user=user['id']).lastrowid
+            rid=one(c,'''INSERT INTO configuraciones(instalacion_id,version,vigente_desde,parametros_json,creado_por)
+                VALUES(:installation,:version,:start,CAST(:params AS JSONB),:user) RETURNING id''',installation=installation,version=version,
+                start=body.vigente_desde,params=body.parametros.model_dump_json(),user=user['id'])['id']
             audit(c,user['id'],'configuracion_creada','configuraciones',rid,org)
             return public(self.resource(c,'configuraciones',rid,installation))

@@ -32,7 +32,7 @@ def summary(organizacion_id:Id,instalacion_id:Id,request:Request,
             LEFT JOIN mediciones m ON m.id=(
                 SELECT m2.id FROM mediciones m2 JOIN mensajes_iot j ON j.id=m2.mensaje_id
                 WHERE m2.sensor_id=s.id AND j.reloj_valido=TRUE AND j.origen=:origin
-                AND m2.magnitud<>'contador_l' AND m2.capturado_en<=UTC_TIMESTAMP(3)
+                AND m2.magnitud<>'contador_l' AND m2.capturado_en<=CURRENT_TIMESTAMP(3)
                 ORDER BY m2.capturado_en DESC,m2.id DESC LIMIT 1)
             WHERE s.instalacion_id=:site AND s.activo=TRUE AND p.activo=TRUE
                 AND d.origen=:origin AND d.estado<>'revocado'
