@@ -11,6 +11,10 @@ def test_web_same_origin_and_email_links():
         root = client.get('/')
         assert root.status_code == 200
         assert 'Yaku Insight' in root.text
+        for path in ('/dashboard', '/dashboard/configuraciones'):
+            response = client.get(path)
+            assert response.status_code == 200
+            assert 'dashboard-session.js' in response.text
         for path in ('portal.html', 'verificar_email', 'recuperar_password', 'invitacion'):
             response = client.get('/web/' + path)
             assert response.status_code == 200

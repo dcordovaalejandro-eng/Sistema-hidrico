@@ -140,6 +140,8 @@ def create_app(settings: Settings | None = None, repository=None) -> FastAPI:
             return lambda: FileResponse(path)
 
         app.add_api_route('/', static_file(web_dir / 'index.html'), methods=['GET'], include_in_schema=False)
+        app.add_api_route('/dashboard', static_file(web_dir / 'dashboard.html'), methods=['GET'], include_in_schema=False)
+        app.add_api_route('/dashboard/configuraciones', static_file(web_dir / 'dashboard.html'), methods=['GET'], include_in_schema=False)
         for path in web_dir.iterdir():
             if path.is_file() and path.suffix in ('.html', '.css', '.js'):
                 app.add_api_route('/' + path.name, static_file(path), methods=['GET'], include_in_schema=False)

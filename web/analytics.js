@@ -2,31 +2,6 @@
 let analyticsSession = null;
 let analyticsResult = null;
 let analyticsAlerts = [];
-let demoData = null;
-let demoMode = false;
-let demoHorizon = '24';
-let demoVariable = '';
-function selectDemo() {
-  if (!demoData || analyticsSession) return;
-  demoMode = true;
-  const run = demoData.runs[demoHorizon];
-  analyticsResult = {...run, predicciones: run.predicciones.filter(p => !demoVariable || p.variable === demoVariable)};
-  analyticsAlerts = run.alertas;
-  analyticsUpdated = new Date(demoData.as_of);
-  route();
-}
-async function loadDemoData() {
-  try {
-    const response = await fetch('data/demo.json', {cache:'no-store'});
-    if (!response.ok) throw new Error('No se pudo abrir el escenario de prueba.');
-    const data = await response.json();
-    if (data.schema_version !== 1 || !data.runs?.['24']) throw new Error('Formato del escenario de prueba no compatible.');
-    demoData = data;
-    selectDemo();
-  } catch (error) {
-    if (!analyticsSession) {analyticsError = 'Demo no disponible: ' + error.message; route();}
-  }
-}
 function analyticsCard() { return analyticsShell(); }
 function analyticsPlot(series, fields, label) {
   const values = series.flatMap(r => fields.map(([key]) => r[key])).filter(Number.isFinite);
@@ -59,13 +34,18 @@ function renderAnalytics() {
     </div><div class="risks-section"><h3>Riesgos calculados</h3>${risks.map(a=>`<div class="analytics-alert"><strong>${escapeHtml(a.severidad)} · ${probability(a)}</strong><p>${escapeHtml(a.mensaje)}</p><small>${escapeHtml(new Date(a.fecha_estimada).toLocaleString())} · ${a.ventana_horas} h · Rango [${a.limite_inferior.toFixed(2)}, ${a.limite_superior.toFixed(2)}]</small></div>`).join('')||'<p>No se detectaron riesgos con la historia y los umbrales disponibles.</p>'}</div>`;
 }
 
-async function analyticsFetch(path,method='GET',body,session=analyticsSession,extra={}) {
+async function analyticsFetch(path,method='GET',body,session=analyticsSession,extra={},retry=true) {
   if(!session) throw new Error('Conecta primero una instalación.');
   const end=session.to?new Date(session.to):new Date();
   const start=session.from?new Date(session.from):new Date(end.getTime()-session.days*86400000);
   const query=new URLSearchParams({instalacion_id:session.installation,origen:session.origin,horizonte:session.horizon,desde:start.toISOString(),hasta:end.toISOString(),...extra});
   if(path==='predictions'&&session.variable)query.set('variable',session.variable);
   const response=await fetch(`${session.api}/api/v1/analytics/${path}?${query}`,{method,headers:{Authorization:`Bearer ${session.token}`,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(30000),redirect:'error'});
+  if(response.status===401&&retry&&typeof restoreDashboardSession==='function'){
+    await restoreDashboardSession();
+    analyticsSession={...analyticsSession,token:dashboardState.token};
+    return analyticsFetch(path,method,body,{...session,token:dashboardState.token},extra,false);
+  }
   if(!response.ok)throw new Error(({401:'Sesión vencida o token inválido.',403:'Tu rol no permite esta acción.',404:'Instalación o alerta no disponible.',422:'Revisa los filtros: rango válido de hasta 90 días, sin fechas futuras.',503:'Servicio no disponible. Revisa la conexión y la migración 005.'})[response.status]||`Error de la API (${response.status}).`);
   return response.json();
 }
@@ -96,22 +76,10 @@ async function loadAnalytics(persist=false,alertsOnly=false) {
 }
 document.addEventListener('submit',async event=>{
   const id=event.target.id;
-  if(!['analytics-connect','analytics-filters','analytics-alert-filters'].includes(id))return;
+  if(!['analytics-filters','analytics-alert-filters'].includes(id))return;
   event.preventDefault();if(analyticsBusy)return;
   const values=Object.fromEntries(new FormData(event.target));
-  if(id==='analytics-connect'){
-    const url=new URL(values.api),previous=analyticsSession;
-    if(url.username||url.password||(url.protocol!=='https:'&&!(url.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(url.hostname)))){
-      analyticsError='Usa HTTPS o HTTP en localhost, sin credenciales en la URL.';analyticsFeedback();return;
-    }
-    const api=values.api.replace(/\/$/,'');
-    if(!values.token&&(!previous||previous.api!==api)){analyticsError='Introduce un token para esta API.';analyticsFeedback();return;}
-    analyticsSession={days:'14',horizon:'24',variable:'',...(previous||{}),...values,api,token:values.token||previous?.token};
-    demoMode=false;
-    analyticsResult=null;analyticsAlerts=[];alertPage=0;
-    event.target.elements.token.value='';
-  }else if(id==='analytics-filters'){
-    if(demoMode && !analyticsSession){demoHorizon=values.horizon;demoVariable=values.variable;selectDemo();return;}
+  if(id==='analytics-filters'){
     if(!analyticsSession)return;
     const end=values.to?new Date(values.to):new Date(),start=values.from?new Date(values.from):new Date(end.getTime()-values.days*86400000);
     if(start>=end||end-start>90*86400000||end>new Date()){analyticsError='Elige un rango pasado de hasta 90 días.';analyticsFeedback();return;}
@@ -121,12 +89,6 @@ document.addEventListener('submit',async event=>{
 });
 document.addEventListener('click',async event=>{
   const button=event.target.closest('button');if(!button)return;
-  if(button.id==='analytics-demo-toggle'){
-    analyticsGeneration++;analyticsSession=null;analyticsResult=null;analyticsAlerts=[];analyticsBusy=false;analyticsError='';analyticsUpdated=null;alertPage=0;demoMode=true;selectDemo();return;
-  }
-  if(button.id==='analytics-disconnect'){
-    analyticsGeneration++;analyticsSession=null;analyticsResult=null;analyticsAlerts=[];analyticsBusy=false;analyticsError='';analyticsUpdated=null;alertPage=0;selectDemo();return;
-  }
   if(analyticsBusy||!analyticsSession)return;
   if(button.id==='analytics-run'){await loadAnalytics(true);return;}
   if(button.id==='analytics-prev'||button.id==='analytics-next'){

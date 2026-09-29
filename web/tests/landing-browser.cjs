@@ -28,7 +28,7 @@ async function main(){
       res.setHeader('Content-Type','application/json');
       res.end(JSON.stringify({datos:[],siguiente_cursor:null}));return;
     }
-    const name = pathname === '/' ? 'index.html' : decodeURIComponent(pathname.slice(1));
+    const name = pathname === '/' ? 'index.html' : ['/dashboard','/dashboard/configuraciones'].includes(pathname)?'dashboard.html':decodeURIComponent(pathname.slice(1));
     const file = path.resolve(root, name);
     if(!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()){
       res.writeHead(404);res.end();return;
@@ -73,13 +73,17 @@ async function main(){
   for(let i=0;i<40&&!await evalJS("document.querySelector('#login-status').textContent.includes('aún no está conectado')");i++)await wait(50);
   assert.ok(await evalJS("document.querySelector('#login-status').textContent.includes('aún no está conectado')"));
   await evalJS("document.querySelector('#login-email').value='ana@example.test';document.querySelector('#login-password').value='password';document.querySelector('#landing-login').requestSubmit()");
-  for(let i=0;i<80&&!await evalJS("location.pathname.endsWith('/portal.html') && !document.querySelector('#workspace')?.hidden");i++)await wait(50);
-  assert.ok(await evalJS("location.pathname.endsWith('/portal.html') && !document.querySelector('#workspace')?.hidden"));
+  for(let i=0;i<80&&!await evalJS("location.pathname==='/dashboard' && !!document.querySelector('.dashboard-onboarding')");i++)await wait(50);
+  assert.ok(await evalJS("location.pathname==='/dashboard' && document.querySelector('.dashboard-onboarding').textContent.includes('Configura tu sistema')"));
+  assert.equal(await evalJS("document.querySelector('.dashboard-onboarding a').getAttribute('href')"),'/dashboard/configuraciones');
+  await evalJS("document.querySelector('.dashboard-onboarding a').click()");
+  for(let i=0;i<80&&!await evalJS("location.pathname==='/dashboard/configuraciones' && !!document.querySelector('[data-dashboard-action=organization]')");i++)await wait(50);
+  assert.ok(await evalJS("!!document.querySelector('[data-dashboard-action=profile]') && !!document.querySelector('[data-dashboard-action=password]')"));
   assert.equal(await evalJS('localStorage.length+sessionStorage.length'),0);
   await evalJS("location.assign('/demo.html')");
   for(let i=0;i<40&&!await evalJS("location.pathname.endsWith('/demo.html') && !!document.querySelector('#consumption-chart svg')");i++)await wait(50);
   assert.ok(await evalJS("document.querySelector('.demo-banner').textContent.includes('DATOS SIMULADOS')"));
   assert.ok(await evalJS("document.documentElement.scrollWidth<=window.innerWidth"));
-  console.log('OK Chrome: landing desktop/móvil, navegación, sesión hacia el portal y demo pública etiquetada.');
+  console.log('OK Chrome: landing desktop/móvil, sesión hacia dashboard, onboarding y demo pública separada.');
 }
 main().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>{socket?.close();browser?.kill();server?.close();});

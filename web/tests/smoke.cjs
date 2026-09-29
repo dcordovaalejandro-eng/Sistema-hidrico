@@ -15,14 +15,19 @@ function element(id) {
 const context = {
   document: { getElementById: element, querySelectorAll: () => [],
     addEventListener() {}, body: { classList: { toggle() {} } } },
-  location: { hash: '' }, window: { addEventListener() {} },
+  location: { hash: '', pathname:'/dashboard' }, window: { addEventListener() {} },
   localStorage: { getItem: () => null }, setTimeout, clearTimeout,
+  dashboardState:{user:{nombre:'Ana'},orgs:[],installations:[],org:'',installation:''},
+  dashOptions:()=>'<option value="">Seleccionar</option>',
+  dashboardSettingsPage:()=>'<section>'+'.'.repeat(150)+'</section>',
+  dashboardEmptyState:()=>'<section>'+'.'.repeat(150)+'</section>',
+  bootstrapDashboard(){},
 };
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../analytics.js'), 'utf8'), context);
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../dashboard.js'), 'utf8'), context);
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../app.js'), 'utf8'), context);
-for (const route of ['dashboard', 'patrones', 'predicciones', 'riesgos', 'reservorios', 'sensores', 'alertas', 'historial', 'configuracion']) {
+for (const route of ['dashboard', 'patrones', 'predicciones', 'riesgos', 'alertas', 'historial', 'configuracion']) {
   context.location.hash = '#' + route;
   vm.runInContext('route()', context);
   assert.ok(element('page-content').innerHTML.length > 100, route);
@@ -35,6 +40,7 @@ assert.ok(!context.alertRows('critical').includes('Turbidez elevada'));
 assert.notEqual(context.chartSvg('level', '24'), context.chartSvg('level', '7'));
 assert.notEqual(context.chartSvg('flow', '24'), context.chartSvg('flow', '30'));
 assert.equal(context.escapeHtml('<script>'), '&lt;script&gt;');
-assert.ok(context.predictiveCard().includes('Sin conexión no se calculan predicciones'));
+assert.ok(context.predictiveCard().includes('DATOS REALES'));
+assert.ok(!context.predictiveCard().includes('Datos de prueba'));
 assert.ok(!context.predictiveCard().includes('6.4%'));
-console.log('OK: nueve vistas, búsqueda, filtro de alertas, periodos y escape de texto.');
+console.log('OK: vistas reales, filtros, periodos y escape de texto.');

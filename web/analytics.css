@@ -123,3 +123,19 @@ h1,h2,h3,h4,.brand { font-family:Montserrat,Inter,Arial,sans-serif; }
 .mountain.front { background:#4F8A58; opacity:.72; }
 .main-footer { border-top:1px solid #dbe8f0; color:#60748d; }
 @media(max-width:700px) { .hero-brand { align-self:flex-end; }.hero-brand img { width:70px; height:70px; }.analytics-hero h2 { font-size:22px; } }
+.dashboard-onboarding{
+  max-width:760px;
+  margin:3rem auto;
+  padding:clamp(1.5rem,4vw,3rem);
+  text-align:center;
+}
+.dashboard-onboarding .primary-button{display:inline-flex;margin-top:1rem;text-decoration:none}
+.settings-workspace{display:grid;gap:1rem}
+.configuration-grid,.inventory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.settings-workspace .settings{display:grid;gap:.8rem;padding:1.2rem}
+.settings-workspace .settings label{display:grid;gap:.35rem;font-weight:700;color:#1f3855}
+.settings-workspace input,.settings-workspace select{width:100%;min-height:44px;padding:.65rem .75rem;border:1px solid #b7c7d7;border-radius:10px;background:#fff;color:#17324a;font:inherit}
+.settings-workspace meter{width:100%;height:.65rem;margin-top:.3rem;accent-color:#176454}
+.settings-workspace button,.settings-workspace .secondary-button{min-height:42px}
+.settings-workspace #dashboard-settings-feedback[data-error="true"]{color:#a5222d}
+.inventory-grid>div{min-width:0}

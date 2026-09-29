@@ -1,18 +1,19 @@
-# Hito 13 — Portal web conectado
+# Hito 13 — Dashboard web conectado
 
-La entrada `web/portal.html` contiene acceso con cuenta y gestión de recursos.
-La portada está en `web/index.html`; `web/dashboard.html` ofrece el dashboard
-demostrativo completo con datos simulados claramente etiquetados. Cloudflare lo
-publica en `/dashboard`. El portal autenticado permanece separado y consulta sólo
-datos reales.
+La portada y el login están en `web/index.html`. Después del acceso, `/dashboard`
+restaura la sesión segura y consulta exclusivamente datos reales. La gestión de
+cuenta, organizaciones, instalaciones e inventario vive dentro de
+`/dashboard/configuraciones`. `web/demo.html` conserva la demostración pública
+como una experiencia separada y explícitamente simulada. `web/portal.html` se
+mantiene temporalmente para compatibilidad con enlaces de correo existentes.
 
 ## Ejecutar
 
-Iniciar el backend conforme a `backend/README.md`, con MySQL migrado, JWT_SECRET
-y un origen web explícito en CORS_ORIGINS. Abrir `/web/portal.html` en el mismo
+Iniciar el backend conforme a `backend/README.md`, con PostgreSQL migrado,
+`JWT_SECRET` y un origen web explícito en `CORS_ORIGINS`. Abrir `/dashboard` en el mismo
 host y puerto de FastAPI. Por ejemplo, en desarrollo con Uvicorn en localhost:8000,
 configurar `CORS_ORIGINS=["http://localhost:8000"]` en el entorno privado y abrir
-`http://localhost:8000/web/portal.html`. No incluir `/web` en CORS_ORIGINS.
+`http://localhost:8000/dashboard`. No incluir rutas en `CORS_ORIGINS`.
 
 Para el piloto usar HTTPS. Las cookies de renovación siguen siendo Secure,
 HttpOnly y SameSite=Strict, sin rebajar la protección existente. Un servidor
@@ -48,9 +49,9 @@ totalizadora de reloj válido. Conserva calidad y valor ausente; no presenta una
 lectura inválida como normal. No calcula porcentaje de llenado sin geometría.
 La marca de una hora es una descripción de antigüedad, no un detector de desconexión.
 
-La web mantiene el acceso en memoria. Renovaciones concurrentes comparten una
-única solicitud con cookie y CSRF. No se guardan tokens en localStorage ni
-sessionStorage; recargar requiere iniciar sesión. Las respuestas de vistas
+La web mantiene el acceso en memoria. La recarga restaura un nuevo acceso mediante
+la cookie segura y CSRF. No se guardan tokens en localStorage ni sessionStorage.
+Las respuestas de vistas
 anteriores se descartan al cambiar de selección. La API sigue siendo la autoridad
 de permisos aunque se altere el HTML. Operaciones destructivas requieren
 confirmación de usuario en la interfaz y conservan la baja lógica del backend.
