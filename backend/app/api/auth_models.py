@@ -22,7 +22,7 @@ class LoginInput(Input):
 
 class RegistroInput(LoginInput):
     nombre: str = Field(min_length=1, max_length=160)
-    password: SecretStr = Field(min_length=12, max_length=128)
+    password: SecretStr = Field(min_length=8, max_length=128)
 
     @field_validator('nombre')
     @classmethod
@@ -49,7 +49,7 @@ class PerfilInput(Input):
 
 class PasswordInput(Input):
     password_actual: SecretStr = Field(min_length=1, max_length=128)
-    password_nueva: SecretStr = Field(min_length=12, max_length=128)
+    password_nueva: SecretStr = Field(min_length=8, max_length=128)
 
 
 Id = Annotated[str, Field(pattern=r'^[1-9][0-9]{0,19}$')]

@@ -6,7 +6,7 @@ Estado: núcleo implementado y probado en MySQL 8.0.43 aislado. No equivale a de
 
 | Función | Comportamiento |
 | --- | --- |
-| Registro | Correo normalizado y validado, nombre y contraseña de 12–128 caracteres; cuenta inicialmente sin correo verificado. No concede organización ni rol global. |
+| Registro | Correo normalizado y validado, nombre y contraseña de 8–128 caracteres; cuenta inicialmente sin correo verificado. No concede organización ni rol global. |
 | Contraseñas | Argon2id, verificación con coste equivalente para cuentas desconocidas y rehash si cambia configuración. |
 | Login Android | JWT de acceso y renovación aleatoria en JSON; el futuro cliente deberá guardar esta última en almacenamiento seguro. |
 | Login web | JWT en JSON; refresh HttpOnly/Secure/SameSite=Strict y CSRF vinculado a sesión; Origin permitido obligatorio. |

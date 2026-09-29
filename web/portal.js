@@ -26,6 +26,32 @@ function sitePath(){return orgPath()+'/instalaciones/'+encodeURIComponent(portal
 function admin(){return portal.role==='administrador';}
 function operator(){return ['administrador','operador'].includes(portal.role);}
 function field(name,label,type='text',value=''){return `<label>${esc(label)}<input name="${esc(name)}" type="${type}" value="${esc(value)}" required ${type==='number'?'step="0.001" min="0.001"':''} ${type==='password'?'autocomplete="off"':''}></label>`;}
+function passwordStrength(value){
+  if(!value)return {score:0,label:'Escribe al menos 8 caracteres.'};
+  if(value.length<8)return {score:1,label:'Muy corta'};
+  let score=1;
+  if(value.length>=12)score++;
+  if(/[a-z]/.test(value)&&/[A-Z]/.test(value))score++;
+  if(/\d/.test(value)&&/[^A-Za-z0-9]/.test(value))score++;
+  return {score,label:['','Básica','Aceptable','Buena','Fuerte'][score]};
+}
+function enhancePasswordFields(root=document){
+  root.querySelectorAll('input[autocomplete="new-password"],input[name="password_nueva"]').forEach((input,index)=>{
+    input.minLength=8;
+    let indicator=input.parentElement.querySelector('.password-strength');
+    if(!indicator){
+      indicator=document.createElement('span');
+      indicator.className='password-strength';
+      indicator.id=input.id?input.id+'-strength':'password-strength-'+input.name+'-'+index;
+      indicator.innerHTML='<span class="password-strength-track" aria-hidden="true"><span class="password-strength-bar"></span></span><span class="password-strength-label"></span>';
+      input.insertAdjacentElement('afterend',indicator);
+      input.setAttribute('aria-describedby',indicator.id);
+    }
+    const update=()=>{const result=passwordStrength(input.value);indicator.dataset.score=String(result.score);indicator.querySelector('.password-strength-label').textContent=result.label;};
+    if(!input.dataset.strengthReady){input.addEventListener('input',update);input.dataset.strengthReady='true';}
+    update();
+  });
+}
 function select(name,label,values){return `<label>${esc(label)}<select name="${name}" required>${values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('')}</select></label>`;}
 function form(action,title,fields){return `<form data-action="${action}"><h2>${title}</h2>${fields}<button>Guardar</button></form>`;}
 function table(rows,columns,actions){if(!rows.length)return '<p>Sin registros disponibles.</p>';return `<div class="table-wrap"><table><thead><tr>${columns.map(([k,label])=>`<th scope="col">${esc(label)}</th>`).join('')}${actions?'<th>Acciones</th>':''}</tr></thead><tbody>${rows.map((r,i)=>`<tr>${columns.map(([k])=>`<td>${esc(r[k])}</td>`).join('')}${actions?'<td>'+actions(r,i)+'</td>':''}</tr>`).join('')}</tbody></table></div>`;}
@@ -38,7 +64,7 @@ async function render(){
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===portal.tab)));
   $('role').textContent=portal.role?'Rol: '+portal.role:'';
   try{let html='';
-    if(portal.tab==='profile')html=form('profile','Mi perfil',field('nombre','Nombre','text',portal.user.nombre))+form('password','Cambiar contraseña',field('password_actual','Contraseña actual','password')+field('password_nueva','Nueva contraseña (mínimo 12 caracteres)','password'))+form('accept','Aceptar invitación',field('token','Código de invitación','password'));
+    if(portal.tab==='profile')html=form('profile','Mi perfil',field('nombre','Nombre','text',portal.user.nombre))+form('password','Cambiar contraseña',field('password_actual','Contraseña actual','password')+field('password_nueva','Nueva contraseña (mínimo 8 caracteres)','password'))+form('accept','Aceptar invitación',field('token','Código de invitación','password'));
     else if(portal.tab==='admin'){
       html=form('org','Crear organización',field('nombre','Nombre')+select('tipo','Tipo',['hogar','empresa','institucion']));
       if(portal.org&&admin()){
@@ -69,7 +95,7 @@ async function render(){
       const end=new Date(),start=new Date(end-14*86400000);
       html=`<form data-action="analytics"><h2>Consumo, nivel y tendencias</h2><p>Datos reales de la instalación. Si aún no hay mediciones, verás un estado vacío.</p><div class="grid">${field('desde','Desde (UTC)','datetime-local',start.toISOString().slice(0,16))}${field('hasta','Hasta (UTC)','datetime-local',end.toISOString().slice(0,16))}${select('horizonte','Horizonte (horas)',['6','12','24'])}</div><button>Consultar</button></form><div id="analysis"></div><div id="incidents"></div>`;
     }
-    if(generation===portal.generation)content.innerHTML=html;
+    if(generation===portal.generation){content.innerHTML=html;enhancePasswordFields(content);}
   }catch(error){if(generation===portal.generation){content.innerHTML='<p>No se pudo cargar la sección.</p>';notice(error.message,true);}}
 }
 function chart(rows){const clean=rows.filter(r=>Number.isFinite(r.valor));if(!clean.length)return '<p>Sin historia para graficar.</p>';const max=Math.max(...clean.map(r=>r.valor),1);let segments=[],current=[];rows.forEach((r,i)=>{if(Number.isFinite(r.valor))current.push(`${10+i*580/Math.max(1,rows.length-1)},${160-r.valor/max*140}`);else{segments.push(current);current=[];}});segments.push(current);return `<svg viewBox="0 0 600 180" role="img" aria-label="Histórico, huecos sin interpolación"><text x="5" y="15">${max.toFixed(2)}</text><text x="5" y="178">0</text>${segments.filter(s=>s.length).map(s=>`<polyline fill="none" stroke="#0b3d91" stroke-width="2" points="${s.join(' ')}"/>`).join('')}</svg>`;}
@@ -131,7 +157,7 @@ async function submit(action,data){
   await render();notice('Operación completada.');
 }
 function busy(value){portal.busy=value;document.querySelectorAll('button,#org,#installation').forEach(b=>b.disabled=value);}
-document.addEventListener('submit',async event=>{const form=event.target;if(!form.dataset.action)return;event.preventDefault();if(portal.busy)return;busy(true);notice('Procesando…');try{await submit(form.dataset.action,Object.fromEntries(new FormData(form)));form.querySelectorAll('input[type=password]').forEach(i=>i.value='');if(form.dataset.action==='analytics')notice('Consulta completada.');}catch(error){if(form.dataset.action==='analytics'&&$('analysis'))$('analysis').innerHTML='<p>Consulta no disponible. Revisa el mensaje y vuelve a intentar.</p>';notice(error.message,true);}finally{busy(false);if($('export-report'))$('export-report').disabled=!portal.report.length;}});
+document.addEventListener('submit',async event=>{const form=event.target;if(!form.dataset.action)return;event.preventDefault();if(portal.busy)return;busy(true);notice('Procesando…');try{await submit(form.dataset.action,Object.fromEntries(new FormData(form)));form.querySelectorAll('input[type=password]').forEach(i=>i.value='');enhancePasswordFields(form);if(form.dataset.action==='analytics')notice('Consulta completada.');}catch(error){if(form.dataset.action==='analytics'&&$('analysis'))$('analysis').innerHTML='<p>Consulta no disponible. Revisa el mensaje y vuelve a intentar.</p>';notice(error.message,true);}finally{busy(false);if($('export-report'))$('export-report').disabled=!portal.report.length;}});
 document.addEventListener('click',async event=>{const button=event.target.closest('button');if(!button)return;try{
   if(button.dataset.tab){portal.tab=button.dataset.tab;await render();}
   if(button.dataset.editKind&&admin()){const kind=button.dataset.editKind,row=portal.resources[kind].find(r=>r.id===button.dataset.editId);const action={reservorios:'reservoir',puntos:'point',sensores:'sensor'}[kind];const f=document.querySelector(`[data-action="${action}"]`);portal.edit={action,id:row.id,row};for(const input of f.querySelectorAll('input,select'))if(input.name in row)input.value=row[input.name]??'';f.querySelector('h2').textContent='Editar recurso '+row.id;f.scrollIntoView({block:'center'});f.querySelector('input').focus();notice('Editando. Vuelve a Infraestructura para cancelar.');}
@@ -144,8 +170,9 @@ document.addEventListener('click',async event=>{const button=event.target.closes
   if(button.dataset.incidentId&&operator()){await api('/analytics/incidents/'+encodeURIComponent(button.dataset.incidentId)+'?'+portal.query,'PATCH',{estado:button.dataset.incidentState});button.parentElement.textContent='Actualizado. Vuelve a consultar para ver el estado.';}
   if(button.id==='export-report'){const blob=new Blob(['\ufeff'+csv(portal.report)],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='consumo-'+portal.installation+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 }catch(error){notice(error.message,true);}});
-$('org').addEventListener('change',async()=>{const generation=++portal.generation;portal.org=$('org').value;portal.role=portal.orgs.find(o=>o.id===portal.org)?.mi_rol||'';portal.installation='';portal.report=[];$('content').innerHTML='';$('installation').innerHTML=options([]);try{if(portal.org){const rows=await listing(orgPath()+'/instalaciones');if(generation!==portal.generation)return;$('installation').innerHTML=options(rows.filter(r=>r.activo));}await render();}catch(error){notice(error.message,true);}});
-$('installation').addEventListener('change',()=>{portal.installation=$('installation').value;render();});
+enhancePasswordFields();
+$('org')?.addEventListener('change',async()=>{const generation=++portal.generation;portal.org=$('org').value;portal.role=portal.orgs.find(o=>o.id===portal.org)?.mi_rol||'';portal.installation='';portal.report=[];$('content').innerHTML='';$('installation').innerHTML=options([]);try{if(portal.org){const rows=await listing(orgPath()+'/instalaciones');if(generation!==portal.generation)return;$('installation').innerHTML=options(rows.filter(r=>r.activo));}await render();}catch(error){notice(error.message,true);}});
+$('installation')?.addEventListener('change',()=>{portal.installation=$('installation').value;render();});
 const challengeToken=new URLSearchParams((location.search.slice(1)||'')+'&'+(location.hash.slice(1)||'')).get('token');
 if(challengeToken){const challenge=document.querySelector('[data-action=challenge] input[name=token]');if(challenge){challenge.value=challengeToken;}if(/recuperar(_password|-password)?$/i.test(location.pathname)||location.hash==='#recuperar'){const purpose=document.querySelector('[data-action=challenge] select[name=purpose]');if(purpose)purpose.value='recuperar';}history.replaceState(null,'',location.pathname);const details=document.querySelector('details');if(details){details.open=true;}}
 if(location.hash==='#recuperar'){const details=document.querySelector('details');if(details){details.open=true;}document.querySelector('[data-action=mail] input[name=email]')?.focus();}

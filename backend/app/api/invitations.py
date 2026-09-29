@@ -31,7 +31,7 @@ class TokenInput(Input):
 
 
 class RecoveryInput(TokenInput):
-    password_nueva: SecretStr=Field(min_length=12,max_length=128)
+    password_nueva: SecretStr=Field(min_length=8,max_length=128)
 
 
 def invitations(request): return InvitationService(service(request),request.app.state.mailer)
