@@ -10,7 +10,7 @@ Implementa las ocho fases de la lista de tareas con modelos históricos explicab
 - `backend/app/services/analytics/engine.py`: features, patrones, forecasting y reglas.
 - `backend/app/services/analytics/service.py`: autorización por membresía e instalación.
 - `backend/app/api/analytics.py`: endpoints autenticados.
-- `web/portal.js`: consulta autenticada de datos reales e incidentes; la antigua vista demo se retiró.
+- `web/dashboard-session.js`: sesión, selección de instalación y configuración administrativa integrada.
 - `database/migrations/005_analytics.sql`: tablas de ejecuciones y alertas predictivas.
 
 Se reutilizan `mediciones`, `mensajes_iot`, `sensores` y `consumo_historico`: conservan timestamp UTC, instalación, punto, sensor, magnitud/unidad, origen, calidad y calibración. No se crean tablas ORM automáticamente. `analytics_ejecuciones.resultado_json` conserva patrones por intervalo, features, predicciones, evaluación y umbrales; `dataset_hash` identifica los datos utilizados. Las tablas antiguas `predicciones`/`patrones_consumo` siguen reservadas al diseño ML previo; este baseline usa ejecuciones versionadas para no cambiar sus contratos ni mezclar modelos.
@@ -132,9 +132,9 @@ El OpenAPI generado por la aplicación (`/openapi.json`) es la fuente del contra
 2. Respaldar la base, detener escritores y ejecutar `database/Invoke-Migrations.ps1 -Mode upgrade ... -MaintenanceConfirmed`. La versión requerida para la aplicación actual es 006, con 42 tablas; el módulo analítico se introdujo en 005. No se aplican migraciones al iniciar FastAPI.
 3. Establecer `EXPECTED_SCHEMA_VERSION=006` en la configuración local.
 4. Arrancar FastAPI y servir `web/` mediante HTTP local. Incluir el origen exacto de la web en `CORS_ORIGINS`.
-5. Iniciar sesión en el portal, elegir organización e instalación y consultar. Para generar incidentes periódicamente, ejecutar `backend/scripts/run_analytics.py --interval-seconds 300` como proceso supervisado separado de FastAPI.
+5. Iniciar sesión en el dashboard, elegir organización e instalación y consultar. Para generar incidentes periódicamente, ejecutar `backend/scripts/run_analytics.py --interval-seconds 300` como proceso supervisado separado de FastAPI.
 
-El portal muestra consumo, pronóstico, alertas predictivas e incidentes para el origen real. Cuando falta historia, presenta estado vacío y no inventa mediciones. Las probabilidades siguen sin calibración con datos de campo; no deben comunicarse como precisión validada.
+El dashboard muestra consumo, pronóstico, alertas predictivas e incidentes para el origen real. Cuando falta historia, presenta estado vacío y no inventa mediciones. Las probabilidades siguen sin calibración con datos de campo; no deben comunicarse como precisión validada.
 
 ## Diferencias de conceptos
 

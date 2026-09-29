@@ -10,8 +10,8 @@ Railway. Esto permite conservar las cookies `HttpOnly`, `Secure` y
 - `/dashboard`: aplicación autenticada con datos reales de la instalación.
 - `/dashboard/configuraciones`: cuenta, organizaciones, instalaciones e inventario.
 - `/demo.html`: demostración pública, separada y etiquetada como simulada.
-- `portal.html`: interfaz anterior conservada temporalmente para compatibilidad
-  con enlaces de correo; ya no es el destino del login.
+- `/verificar-email` y `/restablecer-password`: acciones seguras de correo.
+- `/web/invitacion`: abre Configuración para aceptar una invitación autenticada.
 
 Al iniciar sesión, la landing abre `/dashboard`. El dashboard restaura la
 sesión mediante la cookie segura, obtiene las organizaciones autorizadas y usa
@@ -28,9 +28,9 @@ Desde la raíz:
 
 ```powershell
 node web/tests/landing-browser.cjs
-node web/tests/portal-browser.cjs
+node web/tests/dashboard-browser.cjs
 ```
 
 La primera prueba verifica landing, login, restauración de sesión, onboarding
-del dashboard y acceso a Configuración. La segunda conserva cobertura de la
-interfaz anterior mientras sigan existiendo enlaces de correo que la utilizan.
+del dashboard y acceso a Configuración. La segunda cubre administración,
+inventario, invitaciones, calibraciones y configuración operativa integrada.

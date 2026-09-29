@@ -81,7 +81,8 @@ if(loginForm){
       if(!result?.access_token)throw new Error('El acceso aún no está conectado en este sitio.');
       password.value = '';
       status.textContent = 'Sesión iniciada. Abriendo tu cuenta…';
-      location.assign('/dashboard');
+      const invitation=new URLSearchParams(location.hash.slice(1)).get('invitacion');
+      location.assign(invitation?'/web/invitacion#token='+encodeURIComponent(invitation):'/dashboard');
     }catch(error){
       status.textContent = error instanceof TypeError ? 'El acceso aún no está conectado en este sitio.' : error.message;
       button.disabled = false;

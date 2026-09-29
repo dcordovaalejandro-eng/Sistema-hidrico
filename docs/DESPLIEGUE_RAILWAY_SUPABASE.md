@@ -34,7 +34,7 @@ dominio Railway y comprobar:
 ```text
 GET /health/live       -> 200
 GET /                  -> portada
-GET /portal            -> portal
+GET /dashboard         -> dashboard autenticado
 ```
 
 `/health/ready` también consulta PostgreSQL, pero requiere

@@ -128,17 +128,20 @@ def create_app(settings: Settings | None = None, repository=None) -> FastAPI:
     app.include_router(iot_router)
     web_dir = Path(__file__).resolve().parents[2] / 'web'
     if web_dir.is_dir():
-        # Mismo origen para cookies HttpOnly/CSRF; rutas de enlaces de correo.
-        for purpose in ('verificar_email', 'recuperar_password', 'invitacion'):
-            app.add_api_route('/web/' + purpose,
-                              lambda: FileResponse(web_dir / 'portal.html'),
-                              methods=['GET'], include_in_schema=False)
-        app.mount('/web', StaticFiles(directory=web_dir, html=True), name='web')
-        # Railway sirve también la web bajo el mismo origen. Las rutas son
-        # explícitas para no ocultar endpoints que una aplicación agregue luego.
         def static_file(path):
             return lambda: FileResponse(path)
 
+        # Mismo origen para cookies HttpOnly/CSRF; compatibilidad con enlaces emitidos.
+        email_pages = {
+            'verificar_email': web_dir / 'verificar-email.html',
+            'recuperar_password': web_dir / 'restablecer-password.html',
+            'invitacion': web_dir / 'dashboard.html',
+        }
+        for purpose, page in email_pages.items():
+            app.add_api_route('/web/' + purpose, static_file(page), methods=['GET'], include_in_schema=False)
+        app.mount('/web', StaticFiles(directory=web_dir, html=True), name='web')
+        # Railway sirve también la web bajo el mismo origen. Las rutas son
+        # explícitas para no ocultar endpoints que una aplicación agregue luego.
         app.add_api_route('/', static_file(web_dir / 'index.html'), methods=['GET'], include_in_schema=False)
         app.add_api_route('/dashboard', static_file(web_dir / 'dashboard.html'), methods=['GET'], include_in_schema=False)
         app.add_api_route('/dashboard/configuraciones', static_file(web_dir / 'dashboard.html'), methods=['GET'], include_in_schema=False)

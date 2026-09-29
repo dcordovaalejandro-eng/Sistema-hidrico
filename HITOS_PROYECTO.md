@@ -186,7 +186,7 @@ Pipeline reproducible que transforma mediciones crudas en datasets analíticos v
 
 ## 13. Desarrollar la página web
 
-Estado: portal conectado implementado y verificado localmente en Chrome con API controlada; acceso, organizaciones, infraestructura, consultas y alertas. Ver [ejecución, pruebas y pendientes](docs/13_PAGINA_WEB.md). Pendiente validación integral con MySQL y equipos reales.
+Estado: dashboard conectado implementado y verificado localmente en Chrome con API controlada; acceso, organizaciones, infraestructura, consultas, alertas y configuración. Ver [ejecución, pruebas y pendientes](docs/13_PAGINA_WEB.md). Pendiente validación integral con PostgreSQL/Supabase y equipos reales.
 
 ### Actividades
 

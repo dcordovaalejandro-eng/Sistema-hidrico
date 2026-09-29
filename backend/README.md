@@ -12,7 +12,7 @@ Pruebas analíticas: `python -m pytest tests/test_analytics.py`. Integración: h
 
 FastAPI con configuración validada, SQLAlchemy/Psycopg, conexión PostgreSQL en UTC, registro, login web/Android, renovación, logout, perfil, cambio de contraseña y consultas con autorización por organización. Ver [hito 8](../docs/08_AUTENTICACION_AUTORIZACION.md).
 
-Gestión administrativa, vinculación de dispositivos, invitaciones, verificación de correo y recuperación de contraseña implementadas en el [hito 9](../docs/09_GESTION_ADMINISTRATIVA.md). El portal web conectado está en `web/`; Android queda fuera de este alcance.
+Gestión administrativa, vinculación de dispositivos, invitaciones, verificación de correo y recuperación de contraseña implementadas en el [hito 9](../docs/09_GESTION_ADMINISTRATIVA.md). El dashboard web conectado está en `web/`; Android queda fuera de este alcance.
 
 Configurar JWT_SECRET con al menos 32 bytes aleatorios. Si está vacío, autenticación devuelve 503 y los diagnósticos siguen disponibles. Generarlo localmente con Python `secrets.token_urlsafe(48)` y conservarlo en `.env`, nunca en Git. No cambiarlo entre reinicios salvo rotación planificada: cambiarlo invalida firmas JWT, CSRF y cursores.
 

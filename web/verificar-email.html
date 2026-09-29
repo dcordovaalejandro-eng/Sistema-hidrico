@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yaku Insight · Verificar correo</title>
+  <link rel="stylesheet" href="auth.css">
+  <link rel="stylesheet" href="auth-enhancements.css">
+  <script src="auth-pages.js" defer></script>
+</head>
+<body class="recovery-page">
+  <header><a href="/">Yaku Insight</a><nav><a href="/">Volver al inicio</a></nav></header>
+  <main class="recovery-main">
+    <div class="recovery-header"><p class="eyebrow">Acceso seguro</p><h1>Verificar correo</h1><p>Confirma el código recibido para validar tu cuenta.</p></div>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <section class="auth-layout"><form data-action="verify" class="auth-shell"><label>Código del enlace<input name="token" type="password" required minlength="32" maxlength="512" autocomplete="off"></label><button>Verificar correo</button></form></section>
+  </main>
+</body>
+</html>

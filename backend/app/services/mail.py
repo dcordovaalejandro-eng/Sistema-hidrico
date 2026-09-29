@@ -20,11 +20,15 @@ class SmtpMailer:
 
     def send(self,email,purpose,token):
         self.ensure(); s=self.settings
+        routes={'verificar_email':'verificar-email','recuperar_password':'restablecer-password','invitacion':'web/invitacion'}
+        route=routes.get(purpose)
+        if route is None:
+            raise ServiceError(500,'CORREO_PROPOSITO_INVALIDO','Tipo de enlace no disponible.')
         message=EmailMessage()
         message['From']=s.smtp_from; message['To']=email
         message['Subject']='Sistema Hidrico: '+purpose
         message.set_content('Completa la operacion en tu aplicacion. Enlace de un solo uso:\n'
-                            +s.public_web_url.rstrip('/')+'/'+purpose+'#token='+token)
+                            +s.public_web_url.rstrip('/')+'/'+route+'#token='+token)
         try:
             with smtplib.SMTP_SSL(s.smtp_host,s.smtp_port,context=ssl.create_default_context(),timeout=10) as smtp:
                 if s.smtp_user:

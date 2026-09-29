@@ -16,7 +16,7 @@ La interfaz web utiliza la identidad **Yaku Insight — Water Intelligence Syste
 
 ## Módulo de analítica implementado
 
-Patrones por punto, anomalías observadas con evidencia, pronósticos de 6/12/24 horas, bandas de incertidumbre, evaluación MAE, alertas predictivas e incidentes operativos con notificaciones web están implementados en FastAPI y `web/`. Requiere migración **006** y datos históricos suficientes para pronosticar; no genera predicciones ficticias. El portal público consulta sólo origen real y señala probabilidades heurísticas no calibradas. Un [ejecutor independiente](backend/README.md#analítica-automática) puede generar incidentes periódicamente cuando se configure como proceso supervisado; no corre automáticamente al iniciar FastAPI.
+Patrones por punto, anomalías observadas con evidencia, pronósticos de 6/12/24 horas, bandas de incertidumbre, evaluación MAE, alertas predictivas e incidentes operativos con notificaciones web están implementados en FastAPI y `web/`. Requiere migración **006** y datos históricos suficientes para pronosticar; no genera predicciones ficticias. El dashboard consulta sólo origen real y señala probabilidades heurísticas no calibradas. Un [ejecutor independiente](backend/README.md#analítica-automática) puede generar incidentes periódicamente cuando se configure como proceso supervisado; no corre automáticamente al iniciar FastAPI.
 
 El alta de cuenta no requiere hardware; la [vinculación opcional del prototipo](docs/VINCULACION_PROTOTIPO.md) usa serial y activación de un solo uso. El modelo físico se obtiene del inventario técnico, no de una elección del cliente.
 
@@ -28,7 +28,7 @@ La sección siguiente conserva el estado histórico del hito 9. Para la analíti
 
 ## Estado actual del desarrollo
 
-Existe un [backend FastAPI](backend/README.md) con conexión MySQL, autenticación y gestión multiusuario, además de un [portal web conectado](web/README.md). SMTP real sigue sin configurar ni validar. El [contrato API/IoT](docs/06_CONTRATOS_COMUNICACION.md) y las migraciones hasta 006 están disponibles. El prototipo, MQTT, actuadores y validación del ML con datos reales siguen pendientes. El resto de este README describe arquitectura objetivo y puede contener texto histórico; no debe interpretarse como capacidad ya verificada.
+Existe un [backend FastAPI](backend/README.md) con conexión PostgreSQL/Supabase, autenticación y gestión multiusuario, además de un [dashboard web conectado](web/README.md). SMTP real sigue sin configurar ni validar. El [contrato API/IoT](docs/06_CONTRATOS_COMUNICACION.md) y las migraciones hasta 006 están disponibles. El prototipo, MQTT, actuadores y validación del ML con datos reales siguen pendientes. El resto de este README describe arquitectura objetivo y puede contener texto histórico; no debe interpretarse como capacidad ya verificada.
 
 Sistema inteligente para monitoreo, análisis y gestión del consumo del agua en tiempo real, basado en sensores IoT, mensajería MQTT, procesamiento con Python y visualización en un dashboard web.
 

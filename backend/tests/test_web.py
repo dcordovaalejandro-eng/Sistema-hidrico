@@ -15,13 +15,19 @@ def test_web_same_origin_and_email_links():
             response = client.get(path)
             assert response.status_code == 200
             assert 'dashboard-session.js' in response.text
-        for path in ('portal.html', 'verificar_email', 'recuperar_password', 'invitacion'):
+        expected = {
+            'verificar_email': 'Verificar correo',
+            'recuperar_password': 'Restablecer contraseña',
+            'invitacion': 'dashboard-session.js',
+        }
+        for path, text in expected.items():
             response = client.get('/web/' + path)
-            assert response.status_code == 200
-            assert 'Mi sistema hídrico' in response.text
+            assert response.status_code == 200 and text in response.text
             assert response.headers['cache-control'] == 'no-store'
-        assert client.get('/web/portal.js').status_code == 200
-        assert client.get('/web/portal.css').status_code == 200
+        assert client.get('/portal.html').status_code == 404
+        assert client.get('/web/portal.js').status_code == 404
+        assert client.get('/auth-pages.js').status_code == 200
+        assert client.get('/auth.css').status_code == 200
         assert client.get('/web/%2e%2e/backend/.env').status_code == 404
 
 
