@@ -36,6 +36,8 @@ def test_live_does_not_query_database():
     assert response.json() == {'estado': 'vivo'}
     assert repo.calls == 0
     UUID(response.headers['X-Request-ID'])
+    assert response.headers['Server-Timing'].startswith('app;dur=')
+    assert response.headers['Cache-Control'] == 'no-store'
 
 
 @pytest.mark.parametrize('token', [None, 'incorrecto'])
@@ -92,6 +94,10 @@ def test_safe_validation_and_internal_errors():
     def test_error():
         raise RuntimeError('NO_MOSTRAR')
 
+    @app.get('/api/v1/test-file.js')
+    def api_path_with_static_extension():
+        return {'token': 'still-private'}
+
     with TestClient(app) as client:
         response = client.post('/test-input', json={'value': 'NO_MOSTRAR'})
         assert response.status_code == 422
@@ -102,6 +108,7 @@ def test_safe_validation_and_internal_errors():
         failure = client.get('/test-error')
         assert failure.status_code == 500
         assert 'NO_MOSTRAR' not in failure.text
+        assert client.get('/api/v1/test-file.js').headers['Cache-Control'] == 'no-store'
 
 
 def test_no_credentials_in_settings_or_url():

@@ -185,7 +185,10 @@ def test_analytics_openapi_contract():
 
 
 class FakeAnalytics:
+    calls = 0
+
     def calculate(self,user,q,persist=False):
+        self.calls += 1
         return dict(analyze(dataset('nivel_cm'), START+timedelta(hours=144),q.horizonte),instalacion_id=str(q.instalacion_id),origen=q.origen)
     def alerts(self,user,q,alert_id=None):
         return {'datos': [], 'limite': q.limite, 'offset': q.offset}
@@ -207,6 +210,19 @@ def test_prediction_endpoint(client):
     response=client.get('/api/v1/analytics/predictions?instalacion_id=1&horizonte=6')
     assert response.status_code==200,response.text
     assert response.json()['datos'][0]['horizonte']==6
+
+
+def test_overview_calculates_once_and_filters_variable(client):
+    service = FakeAnalytics()
+    client.app.dependency_overrides[analytics_service] = lambda: service
+    response = client.get('/api/v1/analytics/overview?instalacion_id=1&variable=nivel_cm')
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert service.calls == 1
+    assert body['instalacion_id'] == '1'
+    assert body['predicciones']
+    assert {row['variable'] for row in body['predicciones']} == {'nivel_cm'}
+    assert all(row['variable'] == 'nivel_cm' for row in body['alertas'])
 
 
 def test_alerts_endpoint_and_bad_filters(client):

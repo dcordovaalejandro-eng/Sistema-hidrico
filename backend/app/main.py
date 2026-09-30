@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
+from starlette.middleware.gzip import GZipMiddleware
 
 from app.api.health import router
 from app.api.auth import router as auth_router
@@ -67,10 +68,11 @@ def create_app(settings: Settings | None = None, repository=None) -> FastAPI:
                   openapi_url='/openapi.json' if settings.app_env != 'pilot' else None)
     app.state.settings = settings
     app.state.mailer = SmtpMailer(settings)
+    app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=5)
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins,
                        allow_credentials=True, allow_methods=['GET', 'POST', 'PATCH', 'DELETE'],
                        allow_headers=['X-Diagnostics-Token', 'Authorization', 'Content-Type', 'X-CSRF-Token'],
-                       expose_headers=['X-Request-ID'])
+                       expose_headers=['X-Request-ID', 'Server-Timing'])
 
     @app.middleware('http')
     async def request_context(request: Request, call_next):
@@ -81,14 +83,30 @@ def create_app(settings: Settings | None = None, repository=None) -> FastAPI:
         except Exception:
             # No imprimir la excepción ni URL/query/cuerpo potencialmente sensibles.
             response = error(request, 500, 'ERROR_INTERNO', 'Error interno del servidor.')
+        duration_ms = (time.monotonic() - start) * 1000
         response.headers['X-Request-ID'] = request.state.request_id
-        response.headers['Cache-Control'] = 'no-store'
+        response.headers['Server-Timing'] = f'app;dur={duration_ms:.1f}'
+        # La API, HTML y flujos con tokens nunca se almacenan. Los recursos
+        # estáticos sí pueden reutilizarse durante una navegación o recarga.
+        path = request.url.path
+        suffix = path.rsplit('/', 1)[-1].rsplit('.', 1)
+        extension = suffix[1].lower() if len(suffix) == 2 else ''
+        cacheable = response.status_code == 200 and not path.startswith(('/api/', '/health/'))
+        if cacheable and extension in ('css', 'js'):
+            response.headers['Cache-Control'] = 'public, max-age=300'
+        elif cacheable and extension in ('png', 'webp', 'svg'):
+            response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+        else:
+            response.headers['Cache-Control'] = 'no-store'
         response.headers['X-Frame-Options'] = 'DENY'
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
         response.headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
-        logger.info('request_id=%s status=%s duration_ms=%.1f', request.state.request_id,
-                    response.status_code, (time.monotonic() - start) * 1000)
+        route = request.scope.get('route')
+        route_path = getattr(route, 'path', 'unmatched')
+        logger.info('request_id=%s method=%s route=%s status=%s duration_ms=%.1f',
+                    request.state.request_id, request.method, route_path,
+                    response.status_code, duration_ms)
         return response
 
     @app.exception_handler(ServiceError)

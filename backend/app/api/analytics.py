@@ -16,6 +16,24 @@ def analytics_service(request: Request):
     return AnalyticsService(service(request))
 
 
+@router.get('/overview')
+def overview(q: QueryModel, user=Depends(current_user), svc=Depends(analytics_service)):
+    """Devuelve el panel analítico con una sola lectura y un solo cálculo.
+
+    Los endpoints específicos se conservan para clientes que sólo necesitan una
+    sección. El dashboard puede usar este endpoint para no calcular dos veces el
+    mismo rango de mediciones.
+    """
+    result = svc.calculate(user, q)
+    if q.variable is None:
+        return result
+    return {
+        **result,
+        'predicciones': [row for row in result['predicciones'] if row['variable'] == q.variable],
+        'alertas': [row for row in result['alertas'] if row['variable'] == q.variable],
+    }
+
+
 @router.get('/patterns')
 def patterns(q: QueryModel, user=Depends(current_user), svc=Depends(analytics_service)):
     result = svc.calculate(user, q)

@@ -11,6 +11,7 @@ def test_web_same_origin_and_email_links():
         root = client.get('/')
         assert root.status_code == 200
         assert 'Yaku Insight' in root.text
+        assert root.headers['content-encoding'] == 'gzip'
         for path in ('/dashboard', '/dashboard/configuraciones'):
             response = client.get(path)
             assert response.status_code == 200
@@ -28,6 +29,8 @@ def test_web_same_origin_and_email_links():
         assert client.get('/web/portal.js').status_code == 404
         assert client.get('/auth-pages.js').status_code == 200
         assert client.get('/auth.css').status_code == 200
+        assert client.get('/auth-pages.js').headers['cache-control'] == 'public, max-age=300'
+        assert client.get('/assets/yaku-mark-derived.png').headers['cache-control'] == 'public, max-age=31536000, immutable'
         assert client.get('/web/%2e%2e/backend/.env').status_code == 404
 
 
