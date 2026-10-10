@@ -5,9 +5,11 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { loadSession, clearSession, saveSession } from './src/storage';
+import { logoutAndroid } from './src/api';
 import LoginScreen from './src/screens/LoginScreen';
 import DashboardScreen from './src/screens/DashboardScreen';
 import AlertsScreen from './src/screens/AlertsScreen';
+import LinkDeviceScreen from './src/screens/LinkDeviceScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -28,16 +30,16 @@ function AuthenticatedTabs({ session, onLogout }) {
       <Tab.Screen name="Alerts" options={{ title: 'Alertas' }}>
         {() => <AlertsScreen session={session} />}
       </Tab.Screen>
+      <Tab.Screen name="LinkDevice" options={{ title: 'Vincular' }}>
+        {() => <LinkDeviceScreen session={session} />}
+      </Tab.Screen>
       <Tab.Screen name="Profile" options={{ title: 'Perfil' }}>
         {() => (
           <View style={styles.profileScreen}>
             <Text style={styles.profileTitle}>Perfil</Text>
             <Text style={styles.profileText}>Usuario: {session?.usuario?.nombre}</Text>
             <Text style={styles.profileText}>Email: {session?.usuario?.email}</Text>
-            <Pressable style={styles.demoButton} onPress={() => onLogout()}>
-              <Text style={styles.demoText}>Usar datos demo</Text>
-            </Pressable>
-            <Pressable style={styles.logoutButton} onPress={onLogout}>
+            <Pressable style={styles.logoutButton} onPress={onLogout} accessibilityRole="button">
               <Text style={styles.logoutText}>Cerrar sesión</Text>
             </Pressable>
           </View>
@@ -52,12 +54,12 @@ function RootNavigator() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const bootstrap = async () => {
-      const savedSession = await loadSession();
-      setSession(savedSession);
-      setReady(true);
-    };
-    bootstrap();
+    let mounted = true;
+    loadSession()
+      .then((savedSession) => { if (mounted) setSession(savedSession); })
+      .catch(() => { if (mounted) setSession(null); })
+      .finally(() => { if (mounted) setReady(true); });
+    return () => { mounted = false; };
   }, []);
 
   const handleLogin = async (nextSession) => {
@@ -65,14 +67,15 @@ function RootNavigator() {
     setSession(nextSession);
   };
 
-  const handleDemo = async (nextSession) => {
-    await saveSession(nextSession);
-    setSession(nextSession);
-  };
-
   const handleLogout = async () => {
-    await clearSession();
-    setSession(null);
+    try {
+      await logoutAndroid(session);
+    } catch {
+      // El cierre local debe completarse aunque no haya conexión.
+    } finally {
+      try { await clearSession(); } catch { /* Aun así abandonar la pantalla autenticada. */ }
+      setSession(null);
+    }
   };
 
   if (!ready) {
@@ -93,7 +96,7 @@ function RootNavigator() {
           </Stack.Screen>
         ) : (
           <Stack.Screen name="Login">
-            {() => <LoginScreen onLogin={handleLogin} onDemo={handleDemo} />}
+            {() => <LoginScreen onLogin={handleLogin} />}
           </Stack.Screen>
         )}
       </Stack.Navigator>
@@ -139,18 +142,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#334155',
     marginBottom: 8,
-  },
-  demoButton: {
-    backgroundColor: '#dbeafe',
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: 'center',
-    marginTop: 18,
-  },
-  demoText: {
-    color: '#0b3d91',
-    fontWeight: '700',
-    fontSize: 16,
   },
   logoutButton: {
     backgroundColor: '#0b3d91',

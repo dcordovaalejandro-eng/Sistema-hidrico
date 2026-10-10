@@ -1,15 +1,43 @@
 """Programador externo: python scripts/run_analytics.py --interval-seconds 300."""
 import argparse
 import json
+import signal
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
+from threading import Event
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.core.config import Settings
 from app.repositories.database import create_database_engine
 from app.services.analytics.scheduled import run_once
+
+
+def run_worker(engine, interval_seconds, stop_event, run_pass=run_once, emit=print,
+               monotonic=time.monotonic):
+    """Run analytics until stopped; emit one secret-free JSON record per pass."""
+    while not stop_event.is_set():
+        started_at = datetime.now(timezone.utc)
+        started = monotonic()
+        try:
+            outcome = run_pass(engine)
+        except Exception:
+            record = {'evento': 'analytics_worker_pass', 'estado': 'error',
+                      'mensaje': 'Fallo de conexión o esquema; revisar entorno.',
+                      'procesadas': 0, 'omitidas': 0, 'errores': []}
+        else:
+            record = {'evento': 'analytics_worker_pass', **outcome}
+        record.update(inicio_utc=started_at.isoformat(),
+                      duracion_ms=max(0, round((monotonic() - started) * 1000)))
+        emit(json.dumps(record, ensure_ascii=False, separators=(',', ':')))
+
+        if not interval_seconds:
+            return 1 if record['estado'] in ('error', 'parcial') else 0
+        if stop_event.wait(interval_seconds):
+            break
+    return 0
 
 
 def main():
@@ -21,21 +49,16 @@ def main():
         parser.error('El intervalo debe ser 0 o al menos 60 segundos.')
     settings = Settings()
     engine = create_database_engine(settings)
+    stop_event = Event()
+
+    def request_stop(_signum, _frame):
+        stop_event.set()
+
+    signal.signal(signal.SIGINT, request_stop)
+    if hasattr(signal, 'SIGTERM'):
+        signal.signal(signal.SIGTERM, request_stop)
     try:
-        while True:
-            try:
-                outcome = run_once(engine)
-            except Exception:
-                print(json.dumps({'estado': 'error', 'mensaje': 'Fallo de conexión o esquema; revisar entorno.'}), flush=True)
-                if not args.interval_seconds:
-                    return 1
-            else:
-                print(json.dumps(outcome, ensure_ascii=False), flush=True)
-                if not args.interval_seconds and outcome['estado'] == 'parcial':
-                    return 1
-            if not args.interval_seconds:
-                return 0
-            time.sleep(args.interval_seconds)
+        return run_worker(engine, args.interval_seconds, stop_event)
     finally:
         engine.dispose()
 

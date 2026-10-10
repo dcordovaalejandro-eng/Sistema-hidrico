@@ -44,6 +44,8 @@ MySQL Workbench también puede ejecutar los archivos en orden: seleccionar prime
 
 ### Pruebas y respaldo
 
+El siguiente comando y `Backup-Database.ps1` conservan el flujo **MySQL histórico**; no usarlo para Supabase/PostgreSQL:
+
 ```powershell
 .\database\tests\Test-Database.ps1 -MysqlExe 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe' -DefaultsFile 'C:\ruta\privada\cliente.ini'
 .\database\Backup-Database.ps1 -MysqldumpExe 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqldump.exe' -Database sistema_hidrico -DefaultsFile 'C:\ruta\privada\cliente.ini' -OutputFile 'D:\respaldos\hidrico_fecha_unica.sql'
@@ -54,6 +56,27 @@ La prueba crea una base `hidrico_test_*` nueva con fixture simulado, aplica migr
 El respaldo rechaza sobrescribir archivos. `mysqldump` escribe directamente el archivo UTF-8, incluye rutinas/triggers y devuelve SHA-256. Un archivo parcial tras error no constituye respaldo válido. La cuenta debe tener permisos de lectura y los permisos necesarios para inspeccionar rutinas, triggers y metadatos; no se crean cuentas automáticamente. No ejecutar cambios DDL durante la copia.
 
 Para restaurar: crear una base nueva UTF-8 vacía, seleccionarla en Workbench y ejecutar el respaldo; no cargarlo sobre una base con tablas. Comprobar versión, conteos, datos y restricciones antes de usarla. No activar la aplicación contra esa base hasta revisar el resultado. Guardar copias fuera del repositorio y del servidor original.
+
+### PostgreSQL/Supabase — copia y ensayo de restauración
+
+Para el backend vigente usa `Backup-Postgres.ps1`, que llama `pg_dump` en formato custom, nunca incluye contraseñas en argumentos, rechaza sobrescrituras, publica el dump después de terminar y escribe un manifiesto SHA-256/bytes. `PGPASSFILE` puede apuntar a un archivo libpq privado con ACL restringida; para destino remoto se exige TLS (`verify-full` por defecto) y la ruta de CA debe configurarse mediante `PGSSLROOTCERT` según libpq. Sólo se permite `SslMode=disable` en loopback. El dump **no está cifrado** (`encrypted=false`): almacenarlo fuera del host en una ubicación cifrada aprobada; el manifiesto detecta alteración, no autentica el origen ni reemplaza cifrado/firma.
+
+```powershell
+.\database\Backup-Postgres.ps1 -PgDumpExe 'C:\PostgreSQL\17\bin\pg_dump.exe' `
+  -HostName 'db.example.test' -Port 5432 -Database 'yaku_staging' `
+  -Username 'backup_reader' -OutputFile 'D:\respaldos\yaku-staging.dump'
+```
+
+El ensayo `Restore-PostgresBackup.ps1` comprueba manifiesto, tamaño y hash, rechaza origen=destino, exige host loopback y base destino con prefijo `hidrico_luna_test_`, comprueba que no haya objetos de usuario y usa `pg_restore --exit-on-error` sin `--clean`. Ante error no borra ni vuelve a crear la base; inspeccionarla y descartarla/recrearla manualmente sólo si se confirma que es el entorno desechable correcto. Roles globales, propietarios y ACL no se incluyen en el dump; preparar identidades administradas antes de restaurar y revisar políticas/permisos después.
+
+```powershell
+.\database\Restore-PostgresBackup.ps1 -PgRestoreExe 'C:\PostgreSQL\17\bin\pg_restore.exe' `
+  -PsqlExe 'C:\PostgreSQL\17\bin\psql.exe' -BackupFile 'D:\respaldos\yaku-staging.dump' `
+  -TargetDatabase 'hidrico_luna_test_restore' -Username 'postgres' -HostName '127.0.0.1' `
+  -SslMode disable
+```
+
+Verificación local 2026-10-10: PostgreSQL 17.11 temporal ligado a `127.0.0.1`, dump custom con manifiesto, restauración en base vacía y lectura de dos filas; un byte añadido al dump fue rechazado por hash y una base con una función preexistente fue rechazada como destino no vacío. El clúster temporal se apagó. Esto valida el procedimiento local, no copia externa cifrada, credenciales/RLS de Supabase, respaldo automático, ventana RPO/RTO ni restauración de producción.
 
 Lo que sigue describe específicamente la versión inicial 001; el estado actualizado es el informe del hito 5.
 

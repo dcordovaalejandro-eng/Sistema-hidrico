@@ -30,7 +30,10 @@ for (const [url,methods] of Object.entries(api.paths)) {
   }
 }
 const embedded={...iot}; delete embedded.$schema;
-assert.deepEqual(api.components.schemas.IoT,embedded); checks++;
+assert.deepEqual(api.components.schemas.IoTMessage,embedded); checks++;
+const trace=api.components.schemas.CalibrationTraceability;
+check(trace?.required?.includes('metodo')&&trace?.required?.includes('patron_referencia')&&trace?.required?.includes('proxima_calibracion'),
+  'La calibracion requiere metodo, patron trazable y proxima fecha');
 // Subconjunto de keywords usado por los ejemplos IoT, no por todo OpenAPI.
 function valid(s,v) {
   if (s.const!==undefined && v!==s.const) return false;

@@ -36,7 +36,8 @@ las cinco primeras columnas, incluyendo instalación y origen. No se suman
 sensores redundantes ni se mezclan datos reales con simulados.
 
 Se exige ventana explícita de días completos de Lima, 05:00 UTC a 05:00 UTC,
-entre 1 y 31 días. La cadencia es conocida y fija por lote, de 1 a 3600 segundos
+entre 1 y 42 días para permitir backtests de seis semanas. La cadencia es
+conocida y fija por lote, de 1 a 3600 segundos
 y divisora de una hora. Si las series tienen cadencias diferentes se ejecutan
 lotes separados. Timestamps requieren zona horaria y se convierten a UTC.
 Entradas fuera de la cuadrícula o ventana, fecha desconocida o identidad
@@ -53,7 +54,10 @@ lote en lugar de elegir uno arbitrariamente.
 
 Máximos: un millón de lecturas y un millón de intervalos agregados. El adaptador
 de archivos limita mensajes a 100 MiB por lote. Exceso produce error, nunca
-truncamiento. No se generan series sin ninguna identidad observable; una serie
+truncamiento. El CLI permite repetir `--granularidad`: por defecto conserva
+minuto/hora/d?a; en backtests extensos se puede usar `--granularidad hora
+--granularidad dia` para preservar forecasting horario y reducir intervalos.
+El pipeline exige incluir `hora` cuando se seleccionan granularidades. No se generan series sin ninguna identidad observable; una serie
 identificada solo con lecturas inválidas sí conserva todos sus huecos.
 
 ## Agregación y cobertura

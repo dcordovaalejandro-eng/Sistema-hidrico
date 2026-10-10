@@ -8,6 +8,9 @@ from zoneinfo import ZoneInfo
 from app.models.analytics import PredictiveAlert, Thresholds
 
 MODEL = 'baseline-horario-v1'
+MIN_PROMOTION_ORIGINS = 24
+MIN_PROMOTION_MAE_IMPROVEMENT = 0.10
+MAX_PROMOTION_RELATIVE_BIAS = 0.10
 
 
 def utc(value):
@@ -160,22 +163,45 @@ def estimate(train, target, variable, zone):
     return max(0, min(14, value) if variable == 'ph' else value), baseline
 
 
-def forecast(series, variable, horizon, zone):
+def forecast(series, variable, horizon, zone, availability=None):
     # Backtest temporal al mismo horizonte; nunca utiliza observaciones futuras.
     errors, base_errors, relatives, base_relatives = [], [], [], []
+    signed_errors, actuals = [], []
     for index in range(max(48, len(series) - 48), len(series) - horizon):
         target, real = series[index + horizon]
         train = series[:index + 1]
+        if availability is not None:
+            origin = series[index][0] + timedelta(hours=1)
+            # A bucket is usable only when all of its contributing values existed.
+            train = [(t, v) for t, v in train if availability[t] <= origin]
+            # Keep the complete contiguous suffix; never bridge a late-data gap.
+            for gap in range(len(train) - 1, 0, -1):
+                if train[gap][0] - train[gap - 1][0] != timedelta(hours=1):
+                    train = train[gap:]
+                    break
+            if len(train) < 48 or train[-1][0] != series[index][0]:
+                continue
         predicted, baseline = estimate(train, target, variable, zone)
         errors.append(abs(predicted - real))
         base_errors.append(abs(baseline - real))
+        signed_errors.append(predicted - real)
+        actuals.append(real)
         if abs(real) > 1e-9:
             relatives.append(abs(predicted - real) / abs(real))
             base_relatives.append(abs(baseline - real) / abs(real))
     if len(errors) < 6:
         return None
     mae, baseline_mae = mean(errors), mean(base_errors)
-    use_baseline = baseline_mae < mae
+    improvement = ((baseline_mae - mae) / baseline_mae
+                   if baseline_mae > 1e-9 else 0.0)
+    relative_bias = abs(mean(signed_errors)) / max(mean(abs(value) for value in actuals), 1e-9)
+    # This is a conservative online screening rule, not proof of field performance.
+    # Keep the established seasonal baseline unless the trend clears every gate.
+    use_baseline = not (
+        len(errors) >= MIN_PROMOTION_ORIGINS
+        and improvement >= MIN_PROMOTION_MAE_IMPROVEMENT
+        and relative_bias <= MAX_PROMOTION_RELATIVE_BIAS
+    )
     error = baseline_mae if use_baseline else mae
     f = features(series)
     points = []
@@ -195,7 +221,11 @@ def forecast(series, variable, horizon, zone):
             'metricas': {'mae': error, 'mae_tendencia': mae, 'mae_baseline': baseline_mae,
                          'error_relativo': mean(base_relatives if use_baseline else relatives) if relatives else None,
                          'error_relativo_tendencia': mean(relatives) if relatives else None,
-                         'muestras_evaluacion': len(errors), 'horizonte_evaluado': horizon},
+                         'muestras_evaluacion': len(errors), 'horizonte_evaluado': horizon,
+                         'mejora_relativa_mae_candidato': improvement,
+                         'sesgo_relativo_candidato': relative_bias,
+                         'minimo_origenes_promocion': MIN_PROMOTION_ORIGINS,
+                         'promocion_candidato': 'aceptada_por_filtro_online' if not use_baseline else 'baseline_conservado'},
             'historial': [{'fecha': t.isoformat(), 'valor': v} for t, v in series[-48:]]}
 
 
@@ -204,6 +234,8 @@ def analyze(rows, end, horizon=24, timezone_name='America/Lima', thresholds=None
     thresholds = thresholds or Thresholds()
     groups = defaultdict(list)
     for row in rows:
+        if row.get('available_at') is not None and utc(row['available_at']) > utc(end):
+            continue
         groups[(str(row['punto_id']), str(row['sensor_id']) if row['sensor_id'] is not None else None, row['variable'])].append(row)
     result = {'estado': 'historial insuficiente', 'patrones': [], 'predicciones': [], 'alertas': [], 'anomalias': [],
               'features': [], 'series_insuficientes': [], 'modelo': MODEL,
@@ -232,7 +264,15 @@ def analyze(rows, end, horizon=24, timezone_name='America/Lima', thresholds=None
         if pat:
             result['patrones'].append({**identity, **pat})
             result['anomalias'].extend(consumption_anomalies(series, zone, identity, origin))
-        prediction = forecast(series, variable, horizon, zone)
+        availability = {}
+        for row in raw:
+            if row['calidad'] != 'valida' or row['valor'] is None or not isfinite(float(row['valor'])):
+                continue
+            bucket = utc(row['timestamp']).replace(minute=0, second=0, microsecond=0)
+            available = max(bucket + timedelta(hours=1),
+                            utc(row.get('available_at') or row['timestamp']))
+            availability[bucket] = max(availability.get(bucket, available), available)
+        prediction = forecast(series, variable, horizon, zone, availability)
         if not prediction:
             result['series_insuficientes'].append(identity)
             continue
@@ -263,7 +303,7 @@ def analyze(rows, end, horizon=24, timezone_name='America/Lima', thresholds=None
             result['alertas'].append(PredictiveAlert(
                 **identity, tipo_alerta=kind, mensaje=message,
                 severidad=('critical' if horizon == 6 else 'high') if strong else 'medium',
-                probabilidad=.85 if strong else .6, ventana_horas=horizon,
+                probabilidad=None, ventana_horas=horizon,
                 fecha_estimada=prediction['fecha_estimada'], limite_inferior=lower,
                 limite_superior=upper).model_dump(mode='json'))
     if result['predicciones'] or result['patrones'] or result['anomalias']:

@@ -39,7 +39,7 @@ El motor devuelve `anomalias` por separado de `alertas` predictivas. Cada evento
 
 Horizontes de 6, 12 y 24 h. Consumo utiliza promedio histórico por hora; otras magnitudes usan tendencia lineal de las últimas 24 horas. Backtest temporal al horizonte solicitado compara MAE con promedio horario y selecciona baseline si su MAE es menor. Reporta error relativo (nulo si todos los valores reales son cero), número de evaluaciones y fechas. Los límites crecen con horizonte/dispersión/error y respetan cero físico y rango pH 0–14.
 
-Las bandas son heurísticas, sin cobertura estadística calibrada. Las probabilidades de alertas son niveles heurísticos explícitos (0.60 o 0.85), **no frecuencias de falla demostradas**. No mostrar 6.4% de falla ni otras cifras ficticias. Sin historia suficiente se responde `estado: "historial insuficiente"`, con listas vacías y detalle de series insuficientes; una instalación parcialmente cubierta responde `parcial`.
+Las bandas son heurísticas, sin cobertura estadística calibrada. El motor no publica probabilidades de alerta mientras no exista calibración con eventos revisados: `probabilidad` es `null` y `probabilidad_metodo` indica que no está disponible. Los niveles de severidad son reglas operativas, no probabilidades ni frecuencias de falla. Sin historia suficiente se responde `estado: "historial insuficiente"`, con listas vacías y detalle de series insuficientes; una instalación parcialmente cubierta responde `parcial`.
 
 ## Hito 16: comparación temporal de forecasting
 
@@ -115,8 +115,8 @@ Ejemplo de alerta (campos adicionales de identidad y rango omitidos):
 {
   "tipo_alerta": "nivel_bajo",
   "severidad": "high",
-  "probabilidad": 0.85,
-  "probabilidad_metodo": "heuristica_no_calibrada",
+  "probabilidad": null,
+  "probabilidad_metodo": "no_disponible_sin_calibracion",
   "ventana_horas": 24,
   "fecha_estimada": "2026-09-24T00:00:00Z",
   "mensaje": "Revisar abastecimiento: nivel bajo proyectado.",
@@ -129,12 +129,12 @@ El OpenAPI generado por la aplicación (`/openapi.json`) es la fuente del contra
 ## Activación y web
 
 1. Instalar `backend/requirements.txt` (incluye tzdata para zonas horarias en Windows).
-2. Respaldar la base, detener escritores y ejecutar `database/Invoke-Migrations.ps1 -Mode upgrade ... -MaintenanceConfirmed`. La versión requerida para la aplicación actual es 006, con 42 tablas; el módulo analítico se introdujo en 005. No se aplican migraciones al iniciar FastAPI.
-3. Establecer `EXPECTED_SCHEMA_VERSION=006` en la configuración local.
+2. Para PostgreSQL/Supabase nuevo, instalar `database/supabase/001_schema.sql` (versión 009. Para una base existente en 007, aplicar `003_monitoreo_sensores.sql`; para una ya en 008, aplicar `004_feedback_alertas.sql` para recopilar etiquetas de evento sin alterar alertas. Para una base existente en 006, ensayar y aplicar `database/supabase/002_alertas_sin_probabilidad_heuristica.sql` con una cuenta propietaria; limpia los valores de probabilidad heuristica y conserva alertas/evidencia. Las migraciones 001-008 bajo `database/migrations` son MySQL histórico y no se ejecutan en PostgreSQL.
+3. Establecer `EXPECTED_SCHEMA_VERSION=009` en la configuración local.
 4. Arrancar FastAPI y servir `web/` mediante HTTP local. Incluir el origen exacto de la web en `CORS_ORIGINS`.
 5. Iniciar sesión en el dashboard, elegir organización e instalación y consultar. Para generar incidentes periódicamente, ejecutar `backend/scripts/run_analytics.py --interval-seconds 300` como proceso supervisado separado de FastAPI.
 
-El dashboard muestra consumo, pronóstico, alertas predictivas e incidentes para el origen real. Cuando falta historia, presenta estado vacío y no inventa mediciones. Las probabilidades siguen sin calibración con datos de campo; no deben comunicarse como precisión validada.
+El dashboard muestra consumo, pronóstico, alertas predictivas e incidentes para el origen real. Cuando falta historia, presenta estado vacío y no inventa mediciones. La API devuelve `probabilidad: null` hasta disponer de calibración; web y Android indican que esa probabilidad no está disponible. Las bandas siguen siendo orientativas y no calibradas.
 
 ## Diferencias de conceptos
 
@@ -149,3 +149,19 @@ Resultado local del 2026-09-23: **69 pruebas backend aprobadas, ninguna omitida*
 Pruebas del motor: baseline sin fuga de información del dato objetivo, anomalías persistentes, niveles descendentes, evaluación por horizonte, historia vacía/corta/antigua/con huecos, aislamiento de sensores, calidad, reinicios de contador, umbrales y validación de API. Pruebas MySQL: migración 005, persistencia idempotente, separación de origen, autorización entre organizaciones/roles y ciclo de estados de alertas. Pruebas web: renderizado de vistas, ausencia de predicciones de ejemplo en el panel y gráficos con datos de API.
 
 No se ha validado rendimiento con grandes volúmenes ni exactitud predictiva con sensores de campo. La ingesta MQTT completa sigue siendo un hito separado. Los modelos más robustos, calibración probabilística, estacionalidad anual, alertas por incidentes y automatización de ejecuciones son evoluciones posteriores.
+
+## Disponibilidad temporal online — 10 de octubre de 2026
+
+La consulta analítica ahora conserva `available_at` y filtra mensajes por `recibido_en <= hasta`, y agregados por `actualizado_en <= hasta`. Los consumos derivados propagan la máxima disponibilidad de sus lecturas contribuyentes. El motor descarta filas posteriores al corte y, en cada origen de backtest, admite solamente horas cuyos contribuyentes estaban disponibles; conserva un sufijo continuo de al menos 48 horas y exige la última hora del origen. Una carga masiva tardía no puede generar una validación retrospectiva ficticia. No se interpolan los huecos ni se reconstruyen parcialmente buckets tardíos.
+
+Verificación: 53 pruebas aprobadas de availability, calibración, analytics, processing y scheduled; además 1 prueba de integración PGlite aprobada con ingesta HTTP y consulta antes/después de la recepción. Dos advertencias de deprecación en ambas ejecuciones. Configuración de prueba: EXPECTED_SCHEMA_VERSION=009, TEMP/TMP en D:, HIDRICO_TEST_PGLITE=1 únicamente para integración. No se usó producción.
+
+Límites: los agregados mutables sólo conservan su versión actual; el filtro por actualizado_en es conservador y no recupera versiones históricas. Los adaptadores históricos sin available_at mantienen compatibilidad usando cierre de hora como disponibilidad supuesta; no deben emplearse como evidencia as-of real. La prueba de integración verifica lecturas; falta extender evidencia de integración a actualización de agregados y al worker completo. No se recalcularon ejecuciones persistidas. Pendientes siguientes: revisar esos casos de integración y después las transiciones de persistencia/ACK del firmware. No se acepta CAP-13 ni el piloto con estas pruebas.
+
+## Integración de disponibilidad de agregados — 10 de octubre de 2026
+
+Se amplió `test_postgresql_wire.py` con un ensayo real de SQL en PGlite: 150 agregados con disponibilidad de cierre explícita producen pronósticos mediante `process_installation`; repetir el mismo corte conserva una única ejecución persistida. Un UPDATE de volumen ejecuta el trigger `tr_consumo_actualizado`; el corte anterior excluye la versión nueva y el corte posterior la incluye junto con su fecha de actualización. No se inventa la versión antigua eliminada. También se repitió el ensayo de ingesta con recepción tardía.
+
+Resultado: **2 aprobadas, 10 deseleccionadas, 2 advertencias de deprecación**. Comando: `python -m pytest backend/tests/test_postgresql_wire.py -k 'aggregate_revisions or analytics_excludes_reading' -q -p no:cacheprovider`, con EXPECTED_SCHEMA_VERSION=009, HIDRICO_TEST_PGLITE=1 y TEMP/TMP en D:. La prueba nativa existente ahora declara explícitamente que su fixture histórico estuvo disponible al cierre de cada hora; antes insertaba con hora actual y ya no representaba un historial oportuno bajo la consulta corregida. Esa prueba nativa no se ejecutó en este incremento.
+
+Alcance: consulta SQL, trigger, cálculo por instalación, persistencia e idempotencia en entorno aislado; no verifica exclusión mutua entre procesos del `run_once`, ni instalación física. CAP-12/13/14 siguen parciales; no cambia el denominador ni la aceptación del piloto. Siguiente trabajo: corregir y probar estado de cola, identidad de ACK y recuperación del firmware, conservando el diagnóstico de riesgos hasta disponer de evidencia.

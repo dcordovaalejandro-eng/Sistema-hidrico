@@ -139,7 +139,7 @@ def test_catalog_selects_only_unambiguous_full_cycle_and_known_rules():
 
 
 def test_contract_quote_requires_explicit_origin_source_and_authentication():
-    with pytest.raises(ValidationError, match='fuente'):
+    with pytest.raises(ValidationError, match='ciclo del contrato'):
         ContractQuoteRequest(contrato_id=1, origen='real', volumen_medido_l='1000',
                              volumen_pronosticado_l='500')
     with pytest.raises(ValidationError):
@@ -175,11 +175,11 @@ def test_authorized_quote_keeps_volume_sources_and_persists_snapshot(monkeypatch
     monkeypatch.setattr(module, 'TariffRepository', FakeRepo)
     monkeypatch.setattr(TariffQuoteService, 'member', lambda self, connection, user, org, roles: roles)
     monkeypatch.setattr(module, 'audit', lambda *args: None)
-    payload = ContractQuoteRequest(contrato_id=7, origen='simulado', volumen_medido_l='12000',
-                                   volumen_pronosticado_l='3000', fuente_pronostico='escenario_manual')
+    payload = ContractQuoteRequest(contrato_id=7, origen='simulado', volumen_medido_l='12000')
     result = TariffQuoteService(auth).quote({'id': 1}, payload)
-    assert result['estimacion_id'] == '11' and result['total'] == 24.5
-    assert result['tarifa_id'] == '9' and result['volumen_m3'] == 15
+    assert result['estimacion_id'] == '11' and result['total'] == 20
+    assert result['tarifa_id'] == '9' and result['volumen_m3'] == 12
     assert result['volumen_medido_declarado_l'] == 12000
-    assert result['volumen_pronosticado_declarado_l'] == 3000
-    assert saved[0][1] == 'simulado' and saved[0][2]['fuente_pronostico'] == 'escenario_manual'
+    assert result['volumen_pronosticado_declarado_l'] == 0
+    assert result['tipo_estimacion'] == 'escenario_no_verificado'
+    assert saved[0][1] == 'simulado' and 'No incorpora pronóstico' in result['supuestos'][1]

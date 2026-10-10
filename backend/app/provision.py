@@ -1,5 +1,6 @@
 """Herramienta técnica local. No es un endpoint de clientes."""
 import argparse
+import json
 import re
 import secrets
 from datetime import timedelta
@@ -50,6 +51,14 @@ def provision(repository,uid,origin,credential,firmware,model_code):
     return token
 
 
+def activation_qr_payload(uid, token):
+    """Versioned payload consumed by the mobile QR flow; callers must deliver securely."""
+    if not re.fullmatch(r'[A-Z0-9][A-Z0-9._:-]{0,79}', uid) or not re.fullmatch(r'[A-Za-z0-9_-]{32,512}', token):
+        raise ValueError('Identificador o código de activación inválido.')
+    return json.dumps({'schema_version': 1, 'uid': uid, 'codigo_activacion': token},
+                      separators=(',', ':'), ensure_ascii=True)
+
+
 def main():
     parser=argparse.ArgumentParser(description='Provisionar equipo nuevo y emitir activación de 7 días.')
     parser.add_argument('--serial',required=True)
@@ -61,8 +70,8 @@ def main():
     engine=create_database_engine(Settings())
     try:
         token=provision(AuthRepository(engine),args.serial,args.origen,args.credencial_ref,args.firmware,args.modelo)
-        print('Activación de un solo uso. Entregar por canal privado; no copiar a logs ni Git:')
-        print(token)
+        print('Payload QR de un solo uso. Codificar y entregar por canal privado; no copiar a logs ni Git:')
+        print(activation_qr_payload(args.serial, token))
     finally:
         engine.dispose()
 

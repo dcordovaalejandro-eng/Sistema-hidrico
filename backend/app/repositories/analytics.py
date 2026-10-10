@@ -19,20 +19,24 @@ class AnalyticsRepository:
         # Limite explícito: jamás calcular silenciosamente sobre historia truncada.
         rows = [dict(r) for r in run(self.c, '''SELECT m.capturado_en AS timestamp,
             s.punto_id, m.sensor_id, m.magnitud AS variable, m.valor, m.calidad,
-            msg.origen, s.instalacion_id, m.id AS medicion_id, m.calibracion_id, m.contador_epoch
+            msg.origen, s.instalacion_id, m.id AS medicion_id, m.calibracion_id, m.contador_epoch,
+            msg.recibido_en AS available_at
             FROM mediciones m JOIN sensores s ON s.id=m.sensor_id
             JOIN mensajes_iot msg ON msg.id=m.mensaje_id
-            WHERE s.instalacion_id=:id AND s.activo=TRUE AND msg.origen=:origin
+            WHERE s.instalacion_id=:id AND s.activo=TRUE AND s.monitoreo_habilitado=TRUE
+            AND m.monitoreo_habilitado_en_captura=TRUE AND msg.origen=:origin
             AND msg.reloj_valido=TRUE AND m.capturado_en>=:start AND m.capturado_en<:end
+            AND msg.recibido_en<=:end
             ORDER BY m.capturado_en,m.id LIMIT 100001''', **params).mappings()]
         consumption = [dict(r) for r in run(self.c, '''SELECT h.inicio_utc AS timestamp,
             h.punto_id, NULL AS sensor_id, 'consumo_l' AS variable, h.volumen_l AS valor,
             'valida' AS calidad, h.origen, p.instalacion_id, h.id AS agregado_id,
-            h.metodo, h.version_calculo, h.cobertura
+            h.metodo, h.version_calculo, h.cobertura, h.actualizado_en AS available_at
             FROM consumo_historico h JOIN puntos_medicion p ON p.id=h.punto_id
             WHERE p.instalacion_id=:id AND p.activo=TRUE AND h.origen=:origin
             AND h.granularidad='hora' AND h.calidad='completo' AND h.cobertura=1
             AND h.inicio_utc>=:start AND h.fin_utc<=:end
+            AND h.actualizado_en<=:end
             AND EXTRACT(EPOCH FROM (h.fin_utc-h.inicio_utc))=3600
             ORDER BY h.inicio_utc,h.id LIMIT 100001''', **params).mappings()]
         if len(rows) > 100000 or len(consumption) > 100000:

@@ -25,12 +25,14 @@ class ContractQuoteRequest(BaseModel):
     origen: Literal['real', 'simulado']
     volumen_medido_l: Decimal = Field(ge=0, le=10**12)
     volumen_pronosticado_l: Decimal = Field(default=Decimal('0'), ge=0, le=10**12)
-    fuente_pronostico: str = Field(default='sin_pronostico', min_length=3, max_length=160)
 
     @model_validator(mode='after')
     def source_required(self):
-        if self.volumen_pronosticado_l and self.fuente_pronostico == 'sin_pronostico':
-            raise ValueError('Indique la fuente del volumen pronosticado.')
+        if self.volumen_pronosticado_l:
+            raise ValueError(
+                'No se acepta un volumen pronosticado declarado por el cliente. '
+                'La predicción debe provenir de una ejecución persistida y cubrir el ciclo del contrato.'
+            )
         return self
 
 

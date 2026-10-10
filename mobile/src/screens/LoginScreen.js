@@ -11,19 +11,18 @@ import {
   View,
 } from 'react-native';
 
-import { demoSession } from '../config';
 import { loginAndroid } from '../api';
 
 export default function LoginScreen({ onLogin, onDemo }) {
-  const [email, setEmail] = useState('usuario@demo.local');
-  const [password, setPassword] = useState('Demo123456');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
     try {
       setLoading(true);
       const session = await loginAndroid({ email, password });
-      onLogin(session);
+      await onLogin(session);
     } catch (error) {
       Alert.alert('No se pudo iniciar sesión', error.message || 'Comprueba la API y las credenciales.');
     } finally {
@@ -59,14 +58,9 @@ export default function LoginScreen({ onLogin, onDemo }) {
             <Text style={styles.primaryText}>{loading ? 'Accediendo…' : 'Iniciar sesión'}</Text>
           </Pressable>
 
-          <Pressable
-            style={styles.secondaryButton}
-            onPress={() => onDemo(demoSession)}
-          >
-            <Text style={styles.secondaryText}>Entrar en modo demo</Text>
-          </Pressable>
-
-          <Text style={styles.hint}>La API FastAPI usa el endpoint Android para la autenticación real.</Text>
+          <Text style={styles.hint}>
+            La sesión usa almacenamiento protegido en este dispositivo. Configura la dirección HTTPS de la API antes de publicar la aplicación.
+          </Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -127,18 +121,6 @@ const styles = StyleSheet.create({
   primaryText: {
     color: '#ffffff',
     fontSize: 16,
-    fontWeight: '700',
-  },
-  secondaryButton: {
-    backgroundColor: '#ecfeff',
-    paddingVertical: 12,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginTop: 12,
-  },
-  secondaryText: {
-    color: '#0b3d91',
-    fontSize: 15,
     fontWeight: '700',
   },
   hint: {

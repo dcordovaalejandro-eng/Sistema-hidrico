@@ -40,7 +40,9 @@ def test_sustained_anomaly_and_nocturnal_leak():
     result = analyze(rows, START + timedelta(hours=150))
     types = {a['tipo_alerta'] for a in result['alertas']}
     assert {'consumo_alto', 'fuga_posible'} <= types
-    assert all(0 <= a['probabilidad'] <= 1 for a in result['alertas'])
+    assert all(a['probabilidad'] is None
+               and a['probabilidad_metodo'] == 'no_disponible_sin_calibracion'
+               for a in result['alertas'])
     assert {a['tipo'] for a in result['anomalias']} == {'consumo_alto'}
     assert result['anomalias'][0]['duracion_min'] == 180
     assert len(result['anomalias'][0]['evidencia']['horas']) == 3
@@ -107,7 +109,28 @@ def test_low_level_forecast_and_evaluation(horizon):
     assert p['estimado'] == pytest.approx(77-horizon)
     assert p['limite_inferior'] <= p['estimado'] <= p['limite_superior']
     assert p['metricas']['mae'] < p['metricas']['mae_baseline']
+    assert p['metricas']['promocion_candidato'] == 'aceptada_por_filtro_online'
+    assert p['metricas']['mejora_relativa_mae_candidato'] >= .10
+    assert p['metricas']['muestras_evaluacion'] >= p['metricas']['minimo_origenes_promocion']
     assert result['alertas'][0]['tipo_alerta'] == 'nivel_bajo'
+
+
+def test_online_forecast_keeps_baseline_when_candidate_has_too_few_origins():
+    rows = dataset('nivel_cm', count=70, function=lambda i: 220-i)
+    series = hourly(rows)
+    result = forecast(series, 'nivel_cm', 6, ZoneInfo('America/Lima'))
+    assert result is not None
+    assert result['modelo'] == 'promedio_horario'
+    assert result['metricas']['muestras_evaluacion'] < 24
+    assert result['metricas']['promocion_candidato'] == 'baseline_conservado'
+
+
+def test_online_forecast_keeps_baseline_when_candidate_does_not_improve():
+    result = forecast(hourly(dataset('nivel_cm', function=lambda i: 100)),
+                      'nivel_cm', 6, ZoneInfo('America/Lima'))
+    assert result['modelo'] == 'promedio_horario'
+    assert result['metricas']['mejora_relativa_mae_candidato'] == 0
+    assert result['metricas']['promocion_candidato'] == 'baseline_conservado'
 
 
 @pytest.mark.parametrize('case', ['empty','short','stale','gap','invalid'])

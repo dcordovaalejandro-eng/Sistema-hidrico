@@ -46,8 +46,10 @@ def build(start='2026-09-21T05:00:00Z', seed=20260924, days=7, step_seconds=900)
     de ese intervalo; el primer mensaje establece una base de cero.
     """
     anchor = parse_start(start)
-    if type(days) is not int or not 1 <= days <= 31:
-        raise ValueError('days debe estar entre 1 y 31.')
+    # Seis semanas permiten probar splits temporales más amplios sin afirmar
+    # que la historia sintética constituye validación de campo.
+    if type(days) is not int or not 1 <= days <= 42:
+        raise ValueError('days debe estar entre 1 y 42.')
     if type(step_seconds) is not int or not 60 <= step_seconds <= 3600 or 86400 % step_seconds:
         raise ValueError('step_seconds debe dividir 86400 y estar entre 60 y 3600.')
     if type(seed) is not int:

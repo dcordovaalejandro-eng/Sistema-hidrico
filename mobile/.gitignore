@@ -1,5 +1,7 @@
 node_modules
 .expo
 .expo-shared
+.expo-export-android/
 npm-debug.log*
 .DS_Store
+/android/

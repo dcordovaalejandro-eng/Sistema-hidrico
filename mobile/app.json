@@ -1,4 +1,4 @@
-{
+﻿{
   "expo": {
     "name": "Yaku Insight",
     "slug": "yaku-insight-mobile",
@@ -6,11 +6,21 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "assetBundlePatterns": ["**/*"],
+    "plugins": [
+      ["expo-camera", { "cameraPermission": "Yaku Insight usa la cámara para escanear el QR de activación del HidroSense.", "microphonePermission": false, "recordAudioAndroid": false }],
+      "expo-secure-store",
+      ["expo-splash-screen", { "backgroundColor": "#ffffff", "resizeMode": "contain" }]
+    ],
+    "splash": {
+      "backgroundColor": "#ffffff",
+      "resizeMode": "contain"
+    },
     "ios": {
       "supportsTablet": true
     },
     "android": {
-      "package": "com.yakuinsight.mobile"
+      "package": "com.yakuinsight.mobile",
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
     },
     "web": {
       "bundler": "metro"

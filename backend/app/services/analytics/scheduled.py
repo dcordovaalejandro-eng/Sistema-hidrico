@@ -9,6 +9,12 @@ from app.services.analytics.engine import analyze
 
 
 LOCK_NAME = 'hidrico:analytics:real'
+REQUIRED_SCHEMA_VERSION = '009'
+
+
+def validate_schema_version(version):
+    if version != REQUIRED_SCHEMA_VERSION:
+        raise RuntimeError(f'La base debe estar en esquema {REQUIRED_SCHEMA_VERSION} antes de programar analítica.')
 
 
 def process_installation(connection, installation, now):
@@ -41,8 +47,7 @@ def run_once(engine, now=None):
         try:
             with engine.connect() as connection:
                 version = connection.execute(text('SELECT MAX(version) FROM esquema_versiones')).scalar_one()
-                if version != '006':
-                    raise RuntimeError('La base debe estar en esquema 006 antes de programar analítica.')
+                validate_schema_version(version)
                 installations = connection.execute(text('''SELECT i.id,i.zona_horaria FROM instalaciones i
                     JOIN organizaciones o ON o.id=i.organizacion_id
                     WHERE i.activo=TRUE AND o.activo=TRUE AND EXISTS (

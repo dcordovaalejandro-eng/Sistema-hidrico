@@ -63,7 +63,7 @@ class IoTService:
                 clock=message.reloj_valido, origin=message.origen, body=body_json)['id']
 
             for reading in message.lecturas:
-                sensor = one(c, '''SELECT id,tipo,activo FROM sensores
+                sensor = one(c, '''SELECT id,tipo,activo,monitoreo_habilitado FROM sensores
                     WHERE dispositivo_id=:device AND canal=:channel FOR UPDATE''',
                     device=device['id'], channel=reading.canal)
                 if not sensor or not sensor['activo']:
@@ -89,11 +89,12 @@ class IoTService:
                 elif reading.calidad in ('valida', 'sospechosa'):
                     raise ServiceError(422, 'CALIBRACION_AUSENTE', 'No existe calibración vigente para la lectura.')
                 run(c, '''INSERT INTO mediciones
-                    (mensaje_id,dispositivo_id,sensor_id,calibracion_id,capturado_en,magnitud,valor,calidad,error_codigo,contador_epoch)
-                    VALUES(:message,:device,:sensor,:calibration,:captured,:magnitude,:value,:quality,:error,:epoch)''',
+                    (mensaje_id,dispositivo_id,sensor_id,calibracion_id,capturado_en,magnitud,valor,calidad,error_codigo,contador_epoch,monitoreo_habilitado_en_captura)
+                    VALUES(:message,:device,:sensor,:calibration,:captured,:magnitude,:value,:quality,:error,:epoch,:monitoring)''',
                     message=message_id, device=device['id'], sensor=sensor['id'], calibration=calibration_id,
                     captured=captured, magnitude=reading.magnitud, value=reading.valor, quality=reading.calidad,
-                    error=reading.error_codigo, epoch=reading.contador_epoch)
+                    error=reading.error_codigo, epoch=reading.contador_epoch,
+                    monitoring=sensor['monitoreo_habilitado'])
             run(c, "UPDATE dispositivos_iot SET ultima_comunicacion=:received, estado='activo' WHERE id=:id",
                 received=received, id=device['id'])
             return self._result(message, message_id, received, 'persistido'), 201

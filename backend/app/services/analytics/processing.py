@@ -2,6 +2,7 @@
 import hashlib
 import json
 import math
+from bisect import bisect_right
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
@@ -28,18 +29,101 @@ def iso(value):
     return value.isoformat(timespec='milliseconds').replace('+00:00', 'Z')
 
 
-def build_pipeline(rows, *, start, end, cadence_seconds, max_buckets=1000000):
+def _availability_prefix(events):
+    events = sorted(events, key=lambda event: event[0])
+    available, values = [], [0.0]
+    for received, value in events:
+        available.append(received)
+        values.append(values[-1] + value)
+    return available, values
+
+
+def _asof_hourly(observations, start, end, cadence_seconds, counter):
+    """Build per-hour features at each cutoff using only readings received by then."""
+    count = int((end - start).total_seconds() // 3600)
+    events = [[] for _ in range(count)]
+    if counter:
+        ordered = sorted(observations.items())
+        for (a, ra), (b, rb) in zip(ordered, ordered[1:]):
+            duration = (b - a).total_seconds()
+            if (ra['valor'] is None or rb['valor'] is None or duration != cadence_seconds
+                    or ra['epoch'] != rb['epoch'] or rb['valor'] < ra['valor']
+                    or ra['calibracion_id'] != rb['calibracion_id']):
+                continue
+            available_at = max(ra['available_at'], rb['available_at'])
+            cursor = a
+            delta = rb['valor'] - ra['valor']
+            while cursor < b:
+                position = int((cursor - start).total_seconds() // 3600)
+                if not 0 <= position < count:
+                    break
+                stop = min(b, start + timedelta(seconds=(position + 1) * 3600))
+                span = (stop - cursor).total_seconds()
+                events[position].append((available_at, delta * span / duration, span))
+                cursor = stop
+    else:
+        for timestamp, record in observations.items():
+            position = int((timestamp - start).total_seconds() // 3600)
+            if 0 <= position < count and record['valor'] is not None:
+                events[position].append((record['available_at'], record['valor'], 1))
+
+    prefixes = []
+    for bucket in events:
+        if counter:
+            ordered = sorted(bucket, key=lambda event: event[0])
+            available, values, coverage = [], [0.0], [0.0]
+            for received, value, span in ordered:
+                available.append(received)
+                values.append(values[-1] + value)
+                coverage.append(coverage[-1] + span)
+            prefixes.append((available, values, coverage))
+        else:
+            available, values = _availability_prefix((received, value) for received, value, _ in bucket)
+            prefixes.append((available, values, None))
+
+    expected = 3600 // cadence_seconds
+    snapshots = []
+    for index in range(count):
+        cutoff = start + timedelta(hours=index)
+        def past(offset):
+            bucket_index = index - offset
+            if bucket_index < 0:
+                return None
+            available, values, coverage = prefixes[bucket_index]
+            visible = bisect_right(available, cutoff)
+            if counter:
+                if coverage[visible] < 3600 - 1e-9:
+                    return None
+                return values[visible]
+            if visible != expected:
+                return None
+            return values[visible] / visible if visible else None
+        lags = [past(offset) for offset in range(1, 25)]
+        snapshots.append({'lag_1h': lags[0], 'lag_24h': lags[23],
+                          'media_24h': sum(lags) / 24 if all(value is not None for value in lags) else None})
+    return snapshots
+
+
+def build_pipeline(rows, *, start, end, cadence_seconds, max_buckets=1000000, granularities=None):
     """Cadencia fija conocida. Ventana de días completos Lima; incluye contador en end.
 
     Medias puntuales no implican integración de caudal. Consumo proviene únicamente
     de deltas de contador consecutivos; no suma sensores ni rellena huecos.
     """
     start, end = stamp(start), stamp(end)
-    if (end <= start or end - start > timedelta(days=31)
+    if (end <= start or end - start > timedelta(days=42)
             or any((t.hour != 5 or t.minute or t.second or t.microsecond) for t in (start, end))):
-        raise ValueError('Ventana de 1–31 días completos de Lima (05:00 UTC).')
+        raise ValueError('Ventana de 1–42 días completos de Lima (05:00 UTC).')
     if type(cadence_seconds) is not int or not 1 <= cadence_seconds <= 3600 or 3600 % cadence_seconds:
         raise ValueError('Cadencia entera de 1–3600 segundos, divisora de una hora.')
+    if granularities is None:
+        selected_steps = STEPS
+    else:
+        granularities = tuple(granularities)
+        if (not granularities or len(set(granularities)) != len(granularities)
+                or any(value not in STEPS for value in granularities) or 'hora' not in granularities):
+            raise ValueError('Seleccione granularidades únicas de minuto/hora/dia e incluya hora.')
+        selected_steps = {name: step for name, step in STEPS.items() if name in granularities}
     groups, rejects = defaultdict(dict), []
     duplicates = 0
     count = 0
@@ -54,6 +138,7 @@ def build_pipeline(rows, *, start, end, cadence_seconds, max_buckets=1000000):
             if any(not v or v == 'None' for v in key) or key[1] not in ('real', 'simulado') or key[4] not in VARIABLES:
                 raise ValueError('identidad_o_variable_invalida')
             t = stamp(source.get('timestamp'))
+            available_at = stamp(source.get('available_at', t))
             if not start <= t <= end or (t == end and key[4] != 'contador_l'):
                 raise ValueError('fuera_de_ventana')
             if (t - start).total_seconds() % cadence_seconds:
@@ -63,15 +148,22 @@ def build_pipeline(rows, *, start, end, cadence_seconds, max_buckets=1000000):
                 raise ValueError('calidad_desconocida')
             good = (quality == 'valida' and type(value) in (int, float)
                     and math.isfinite(value) and value >= 0 and (key[4] != 'ph' or value <= 14))
+            calibration_id = source.get('calibracion_id')
+            if key[1] == 'real' and quality in ('valida', 'sospechosa') and not calibration_id:
+                raise ValueError('calibracion_ausente')
             epoch = source.get('contador_epoch')
             if key[4] == 'contador_l' and (type(epoch) is not int or not 0 <= epoch <= 4294967295):
                 good = False
             record = {'valor': float(value) if good else None, 'calidad': quality,
                       'epoch': epoch if type(epoch) is int else None,
-                      'calibracion_id': str(source.get('calibracion_id', ''))}
+                      'calibracion_id': str(source.get('calibracion_id', '')),
+                      'available_at': available_at}
             if t in groups[key]:
-                if groups[key][t] != record:
+                existing = groups[key][t]
+                comparable = ('valor', 'calidad', 'epoch', 'calibracion_id')
+                if any(existing[field] != record[field] for field in comparable):
                     raise ValueError('duplicado_conflictivo')
+                existing['available_at'] = min(existing['available_at'], available_at)
                 duplicates += 1
                 continue
             groups[key][t] = record
@@ -83,7 +175,7 @@ def build_pipeline(rows, *, start, end, cadence_seconds, max_buckets=1000000):
                 raise ValueError('Dos lecturas incompatibles para la misma serie y timestamp.') from None
             rejects.append({'fila': index, 'codigo': str(exc) if isinstance(exc, ValueError) else 'formato_invalido'})
     seconds = int((end - start).total_seconds())
-    if len(groups) * sum(seconds // step for step in STEPS.values()) > max_buckets:
+    if len(groups) * sum(seconds // step for step in selected_steps.values()) > max_buckets:
         raise ValueError('Demasiados intervalos; reducir ventana o series.')
     aggregates, forecasting, anomalies = [], [], []
     normalized = []
@@ -91,11 +183,23 @@ def build_pipeline(rows, *, start, end, cadence_seconds, max_buckets=1000000):
         identity = dict(zip(FIELDS, key))
         is_counter = key[4] == 'contador_l'
         output_identity = {**identity, 'variable': 'consumo_l' if is_counter else key[4]}
-        normalized.extend({**identity, 'timestamp': iso(t), **r} for t, r in sorted(observations.items()))
+        normalized.extend({**identity, 'timestamp': iso(t), **{**r, 'available_at': iso(r['available_at'])}}
+                          for t, r in sorted(observations.items()))
         hourly = []
-        for granularity, step in STEPS.items():
+        for granularity, step in selected_steps.items():
+            bucket_count = seconds // step
+            latest_availability = [None] * bucket_count
+            for observed_at, record in observations.items():
+                position = int((observed_at - start).total_seconds() // step)
+                if is_counter and observed_at == end and position == bucket_count:
+                    position -= 1
+                if not 0 <= position < bucket_count:
+                    continue
+                prior = latest_availability[position]
+                if prior is None or record['available_at'] > prior:
+                    latest_availability[position] = record['available_at']
             buckets = [{'sum': 0., 'valid': 0, 'received': 0, 'covered': 0., 'estimated': False}
-                       for _ in range(seconds // step)]
+                       for _ in range(bucket_count)]
             if is_counter:
                 ordered = sorted(observations.items())
                 for (a, ra), (b, rb) in zip(ordered, ordered[1:]):
@@ -132,7 +236,10 @@ def build_pipeline(rows, *, start, end, cadence_seconds, max_buckets=1000000):
                 has_value = bucket['covered'] > 0 if is_counter else bucket['valid'] > 0
                 quality = ('sin_resolucion' if coverage is None else 'sin_datos' if not has_value
                            else 'parcial' if coverage < 1 else 'estimado' if bucket['estimated'] else 'completo')
+                latest = latest_availability[i]
+                label_available = max(t + timedelta(seconds=step), latest) if latest else t + timedelta(seconds=step)
                 row = {**output_identity, 'inicio_utc': iso(t), 'fin_utc': iso(t + timedelta(seconds=step)),
+                       'disponible_en': iso(label_available),
                        'granularidad': granularity, 'unidad': UNITS[output_identity['variable']],
                        'valor': (bucket['sum'] if is_counter else bucket['sum'] / bucket['valid']) if has_value else None,
                        'cobertura': coverage, 'calidad': quality,
@@ -144,28 +251,29 @@ def build_pipeline(rows, *, start, end, cadence_seconds, max_buckets=1000000):
                 aggregates.append(row)
                 if granularity == 'hora':
                     hourly.append(row)
-        # Features X(t) usan exclusivamente intervalos < t. y(t) es la hora objetivo.
+        # Features X(t) usan datos recibidos hasta el corte t, no una reconstrucción
+        # retrospectiva que pudiera incluir lecturas tardías.
+        asof_features = _asof_hourly(observations, start, end, cadence_seconds, is_counter)
         for i, row in enumerate(hourly):
-            def past(offset):
-                r = hourly[i - offset] if i >= offset else None
-                return r['valor'] if r and r['cobertura'] == 1 else None
-            previous24 = [past(j) for j in range(1, 25)]
             local = stamp(row['inicio_utc']) - timedelta(hours=5)
             features = {'hora_local': local.hour, 'dia_semana': local.weekday(),
-                        'fin_semana': local.weekday() >= 5, 'lag_1h': past(1), 'lag_24h': past(24),
-                        'media_24h': sum(previous24) / 24 if all(v is not None for v in previous24) else None}
+                        'fin_semana': local.weekday() >= 5, **asof_features[i]}
             partition = 'train' if i < len(hourly) * .7 else 'validation' if i < len(hourly) * .85 else 'test'
             base = {**output_identity, 'objetivo_inicio': row['inicio_utc'], 'objetivo_fin': row['fin_utc'],
-                    'features_disponibles_en': row['inicio_utc'], 'features': features, 'particion': partition}
+                    'features_disponibles_en': row['inicio_utc'], 'objetivo_disponible_en': row['disponible_en'],
+                    'features': features, 'particion': partition}
             forecasting.append({**base, 'objetivo': row['valor'], 'cobertura': row['cobertura'],
                                 'apto': row['cobertura'] == 1 and all(features[k] is not None for k in ('lag_1h', 'lag_24h', 'media_24h'))})
             anomalies.append({**base, 'observado': row['valor'], 'calidad': row['calidad'],
-                              'cobertura': row['cobertura'], 'disponible_en': row['fin_utc']})
+                              'cobertura': row['cobertura'], 'disponible_en': row['disponible_en']})
     source_hash = hashlib.sha256(encode(normalized).encode()).hexdigest()
     return {'manifest': {'version': VERSION, 'source_hash': source_hash,
                          'start': iso(start), 'end': iso(end), 'cadence_seconds': cadence_seconds,
                          'zona_horaria': 'America/Lima', 'series': len(groups), 'input_rows': count,
+                         'granularidades': list(selected_steps),
                          'duplicates': duplicates, 'rejected_rows': len(rejects),
+                         'feature_availability': 'available_at_as_of_origin',
+                         'availability_default_assumption': 'timestamp_when_available_at_is_missing',
                          'aggregate_count': len(aggregates), 'forecast_count': len(forecasting),
                          'anomaly_count': len(anomalies)},
             'agregados': aggregates, 'forecasting': forecasting, 'anomalias': anomalies,

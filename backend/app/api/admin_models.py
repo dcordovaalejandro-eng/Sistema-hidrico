@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
@@ -95,9 +95,37 @@ class SensorInput(Input):
     modelo: str | None=Field(max_length=100)
 
 
+class SensorMonitoringInput(Input):
+    habilitado: bool
+    motivo: str=Field(min_length=8,max_length=500)
+    confirmado: Literal[True]
+
+    @field_validator('motivo')
+    @classmethod
+    def nonblank_reason(cls,value):
+        value=value.strip()
+        if len(value)<8:
+            raise ValueError('Motivo requerido (minimo 8 caracteres).')
+        return value
+
+
 class LinkInput(Input):
     uid: str=Field(pattern=r'^[A-Z0-9][A-Z0-9._:-]{0,79}$')
     codigo_activacion: SecretStr=Field(min_length=32,max_length=512)
+
+
+class CalibrationTraceability(Input):
+    metodo: str=Field(min_length=2,max_length=120)
+    patron_referencia: str=Field(min_length=2,max_length=200)
+    proxima_calibracion: date
+
+    @field_validator('metodo','patron_referencia')
+    @classmethod
+    def nonblank(cls,value):
+        value=value.strip()
+        if len(value)<2:
+            raise ValueError('Metodo y patron de referencia son obligatorios.')
+        return value
 
 
 class CalibrationParameters(Input):
@@ -108,6 +136,7 @@ class CalibrationParameters(Input):
     minimo: float=Field(allow_inf_nan=False)
     maximo: float=Field(allow_inf_nan=False)
     incertidumbre: float=Field(ge=0,allow_inf_nan=False)
+    trazabilidad: CalibrationTraceability
 
     @model_validator(mode='after')
     def ordered(self):
@@ -125,6 +154,8 @@ class CalibrationInput(Input):
     def ordered(self):
         if self.vigente_hasta is not None and self.vigente_hasta<=self.vigente_desde:
             raise ValueError('Vigencia invertida.')
+        if self.parametros.trazabilidad.proxima_calibracion<=self.vigente_desde.date():
+            raise ValueError('La proxima calibracion debe ser posterior a su vigencia inicial.')
         return self
 
 

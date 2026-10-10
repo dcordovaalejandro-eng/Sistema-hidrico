@@ -13,7 +13,7 @@ from app.models.prototype import supports_channel
 RESOURCES={
     'reservorios':('reservorios',('id','instalacion_id','nombre','capacidad_l','altura_util_cm','geometria_json','activo')),
     'puntos':('puntos_medicion',('id','instalacion_id','reservorio_id','nombre','funcion','activo')),
-    'sensores':('sensores',('id','instalacion_id','dispositivo_id','punto_id','canal','tipo','modelo','activo')),
+    'sensores':('sensores',('id','instalacion_id','dispositivo_id','punto_id','canal','tipo','modelo','activo','monitoreo_habilitado')),
     'dispositivos':('dispositivos_iot',('id','instalacion_id','uid','firmware','origen','estado','ultima_comunicacion')),
     'instalaciones':('instalaciones',('id','organizacion_id','nombre','sector_id','zona_horaria','activo')),
     'calibraciones':('calibraciones_sensor',('id','sensor_id','version','vigente_desde','vigente_hasta','parametros_json')),
@@ -86,6 +86,21 @@ class AdminService(AccessService):
             audit(c,user['id'],'membresia_actualizada','usuarios',target,org)
             name=one(c,'SELECT nombre FROM usuarios WHERE id=:id',id=target)['nombre']
             return {'usuario_id':str(target),'nombre':name,'rol':role,'activo':active}
+
+    def set_sensor_monitoring(self,user,org,installation,sensor_id,body):
+        with self.scope(user,org,installation,write=True) as c:
+            sensor=self.resource(c,'sensores',sensor_id,installation)
+            if not sensor['activo']:
+                raise ServiceError(409,'SENSOR_RETIRADO','No se puede cambiar el monitoreo de un sensor retirado.')
+            previous=bool(sensor['monitoreo_habilitado'])
+            if previous==body.habilitado:
+                return {'id':str(sensor_id),'monitoreo_habilitado':previous,'cambio':False}
+            run(c,'UPDATE sensores SET monitoreo_habilitado=:enabled WHERE id=:id',
+                enabled=body.habilitado,id=sensor_id)
+            audit(c,user['id'],'sensor.monitoreo_actualizado','sensores',sensor_id,org,
+                  {'schema_version':1,'motivo':body.motivo,'confirmado':body.confirmado,
+                   'monitoreo_anterior':previous,'monitoreo_nuevo':body.habilitado})
+            return {'id':str(sensor_id),'monitoreo_habilitado':body.habilitado,'cambio':True}
 
     def list_resources(self,user,org,installation,kind,limit,cursor,sensor=None):
         parent=org if kind=='instalaciones' else sensor if kind=='calibraciones' else installation
@@ -242,15 +257,28 @@ class AdminService(AccessService):
             allowed={'caudal':['caudal_lmin','contador_l'],'nivel':['nivel_cm'],'presion':['presion_kpa'],'ph':['ph'],'turbidez':['turbidez_ntu']}
             if body.parametros.magnitud not in allowed[row['tipo']]:
                 raise ServiceError(422,'VALIDACION','Magnitud incompatible.')
-            if one(c,'''SELECT id FROM calibraciones_sensor WHERE sensor_id=:id
-                AND (vigente_hasta IS NULL OR vigente_hasta>:start)
-                AND (:end IS NULL OR vigente_desde<:end) LIMIT 1''',id=sensor,start=body.vigente_desde,end=body.vigente_hasta):
+            if body.vigente_hasta is None:
+                overlap=one(c,'''SELECT id FROM calibraciones_sensor WHERE sensor_id=:id
+                    AND (vigente_hasta IS NULL OR vigente_hasta>:start) LIMIT 1''',
+                    id=sensor,start=body.vigente_desde)
+            else:
+                overlap=one(c,'''SELECT id FROM calibraciones_sensor WHERE sensor_id=:id
+                    AND (vigente_hasta IS NULL OR vigente_hasta>:start)
+                    AND vigente_desde<:end LIMIT 1''',id=sensor,start=body.vigente_desde,
+                    end=body.vigente_hasta)
+            if overlap:
                 raise ServiceError(409,'VIGENCIA_SOLAPADA','Ya existe calibración en ese periodo.')
             version=one(c,'SELECT COALESCE(MAX(version),0)+1 AS version FROM calibraciones_sensor WHERE sensor_id=:id',id=sensor)['version']
+            parametros=body.parametros.model_dump(mode='json')
+            parametros['trazabilidad'].update({'responsable_usuario_id':str(user['id']),
+                'resultado':'registrada_no_verificada','registrada_en_utc':now_utc().isoformat(timespec='milliseconds')+'Z'})
             rid=one(c,'''INSERT INTO calibraciones_sensor(sensor_id,version,vigente_desde,vigente_hasta,parametros_json)
                 VALUES(:sensor,:version,:start,:end,CAST(:params AS JSONB)) RETURNING id''',sensor=sensor,version=version,start=body.vigente_desde,
-                end=body.vigente_hasta,params=body.parametros.model_dump_json())['id']
-            audit(c,user['id'],'calibracion_creada','calibraciones_sensor',rid,org)
+                end=body.vigente_hasta,params=json.dumps(parametros,ensure_ascii=False,allow_nan=False))['id']
+            audit(c,user['id'],'calibracion_creada','calibraciones_sensor',rid,org,
+                  {'schema_version':1,'version':version,'metodo':parametros['trazabilidad']['metodo'],
+                   'patron_referencia':parametros['trazabilidad']['patron_referencia'],
+                   'resultado':'registrada_no_verificada','proxima_calibracion':parametros['trazabilidad']['proxima_calibracion']})
             return public(self.resource(c,'calibraciones',rid,sensor,'sensor_id'))
 
     def configuration(self,user,org,installation,body):

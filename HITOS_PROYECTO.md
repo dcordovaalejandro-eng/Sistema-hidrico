@@ -393,3 +393,14 @@ Sensor o simulador
 ## Próximo paso recomendado
 
 Continuar con el **hito 10: ingesta de mediciones**, primero HTTP y después MQTT. Mantener explícita la separación entre datos simulados y reales, sin confundir la API implementada con interfaces web/Android terminadas.
+
+
+## Checkpoint de ejecucion integral - 2026-10-09
+
+Estado: avance local comprobado; piloto no aceptado.
+
+- Se consolido `docs/MATRIZ_CAPACIDADES.md` con 22 capacidades y pesos fijos (100 puntos), trazabilidad a secciones del plan, fases, archivos, criterios y evidencia. `docs/EJECUCION_LUNA.md` registra comandos/resultados y `docs/BLOQUEOS_Y_DECISIONES.md` documenta dependencias externas.
+- Web ES/EN, tema claro/oscuro, overview integrado y pruebas de accesibilidad seleccionadas quedaron verificadas en Chrome. Prediccion y bandas mantienen el aviso de incertidumbre no calibrada.
+- Cliente Android API/SecureStore pasa 17/17 pruebas Node. Gradle `assembleRelease` genero APK universal autocontenido; firma debug y alineacion pasan, SHA-256 `2DFB10C32D008BB54D4A11AE77628C2980710DD628A22C82A1905F576F6191DB`. Sin dispositivo conectado, no hay aceptacion Android.
+- Pipeline predictivo causal y backtest sintetico versionados; no se usan sus metricas como validacion de campo. Falta telemetria real calibrada.
+- Pendientes P0: resolver fuente autoritativa de planes/derechos, probar roles y migraciones en PostgreSQL nativo aislado, completar integracion fisica HidroSense/actuadores y ejecutar instalacion de solo lectura con protocolo de campo. No se despliega ni se asigna un porcentaje de aceptacion parcial.

@@ -11,6 +11,9 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function main(){
   server = http.createServer(async (req,res) => {
     const pathname = new URL(req.url, 'http://localhost').pathname;
+    if(pathname==='/demo.html'||pathname==='/demo'){
+      res.writeHead(302,{Location:'/dashboard?origen=simulado'});res.end();return;
+    }
     if(pathname==='/api/v1/auth/web/login'){
       let body='';for await(const chunk of req)body+=chunk;
       if(JSON.parse(body).email==='ana@example.test'){
@@ -52,11 +55,12 @@ async function main(){
   const evalJS=async expression=>{const result=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(result.exceptionDetails)throw new Error(JSON.stringify(result.exceptionDetails));return result.result.value;};
   for(const [label,width,height] of [['desktop',1440,900],['mobile',390,844]]){
     await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:label==='mobile'});
+    for(let i=0;i<100&&!await evalJS('!!document.querySelector("#landing-login")&&!!document.querySelector("#site-nav")');i++)await wait(50);
     await evalJS('window.scrollTo(0,0)');
     await wait(200);
     const metrics=await evalJS('({width:innerWidth,scroll:document.documentElement.scrollWidth,login:!!document.querySelector("#landing-login"),nav:!!document.querySelector("#site-nav")})');
     assert.ok(metrics.scroll<=metrics.width,`${label}: horizontal overflow ${JSON.stringify(metrics)}`);
-    assert.ok(metrics.login&&metrics.nav,`${label}: required content`);
+    assert.ok(metrics.login&&metrics.nav,`${label}: required content ${JSON.stringify(metrics)}`);
     const shot=await call('Page.captureScreenshot',{format:'png'});
     fs.writeFileSync(path.join(os.tmpdir(),`yaku-landing-${label}.png`),Buffer.from(shot.data,'base64'));
     if(label==='desktop'){
@@ -81,9 +85,10 @@ async function main(){
   assert.ok(await evalJS("!!document.querySelector('[data-dashboard-action=profile]') && !!document.querySelector('[data-dashboard-action=password]')"));
   assert.equal(await evalJS('localStorage.length+sessionStorage.length'),0);
   await evalJS("location.assign('/demo.html')");
-  for(let i=0;i<40&&!await evalJS("location.pathname.endsWith('/demo.html') && !!document.querySelector('#consumption-chart svg')");i++)await wait(50);
-  assert.ok(await evalJS("document.querySelector('.demo-banner').textContent.includes('DATOS SIMULADOS')"));
+  for(let i=0;i<60&&!await evalJS("location.pathname==='/dashboard'&&new URLSearchParams(location.search).get('origen')==='simulado'&&!!document.querySelector('.dashboard-onboarding')");i++)await wait(50);
+  assert.ok(await evalJS("location.pathname==='/dashboard'&&new URLSearchParams(location.search).get('origen')==='simulado'"));
+  assert.equal(await evalJS("!!document.querySelector('.demo-banner')"),false);
   assert.ok(await evalJS("document.documentElement.scrollWidth<=window.innerWidth"));
-  console.log('OK Chrome: landing desktop/móvil, sesión hacia dashboard, onboarding y demo pública separada.');
+  console.log('OK Chrome: landing desktop/móvil, sesión autenticada y ruta de demostración al dashboard normal con origen simulado.');
 }
 main().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>{socket?.close();browser?.kill();server?.close();});

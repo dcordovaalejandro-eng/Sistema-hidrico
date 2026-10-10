@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, Query, Request, Response
 from app.api.auth import current_user, ip, service, sql_id
 from app.api.auth_models import Id
 from app.api.admin_models import (OrganizationInput, MemberPatch, InstallationInput, ReservoirInput,
-                                  PointInput, SensorInput, LinkInput, CalibrationInput, ConfigurationInput)
+                                  PointInput, SensorInput, SensorMonitoringInput, LinkInput, CalibrationInput, ConfigurationInput)
 from app.core.errors import ErrorResponse
 from app.repositories.auth import run
 from app.services.admin import AdminService, public
@@ -26,7 +26,7 @@ def summary(organizacion_id:Id,instalacion_id:Id,request:Request,
     with svc.scope(user,sql_id(organizacion_id),sql_id(instalacion_id)) as c:
         rows=run(c,'''SELECT s.id AS sensor_id,s.canal,s.tipo,p.nombre AS punto,
             d.uid,d.origen,d.estado,d.ultima_comunicacion,
-            m.magnitud,m.valor,m.calidad,m.capturado_en
+            m.magnitud,m.valor,m.calidad,m.capturado_en,s.monitoreo_habilitado
             FROM sensores s JOIN dispositivos_iot d ON d.id=s.dispositivo_id
             JOIN puntos_medicion p ON p.id=s.punto_id
             LEFT JOIN mediciones m ON m.id=(
@@ -99,6 +99,13 @@ def link(organizacion_id:Id,instalacion_id:Id,body:LinkInput,request:Request,res
     value,created=admin(request).link(user,sql_id(organizacion_id),sql_id(instalacion_id),body,ip(request))
     response.status_code=201 if created else 200
     return value
+
+
+@router.patch(INS+'/sensores/{sensor_id}/monitoreo')
+def sensor_monitoring(organizacion_id:Id,instalacion_id:Id,sensor_id:Id,body:SensorMonitoringInput,
+                     request:Request,user=Depends(current_user)):
+    return admin(request).set_sensor_monitoring(user,sql_id(organizacion_id),sql_id(instalacion_id),
+                                                sql_id(sensor_id),body)
 
 
 @router.get(INS+'/dispositivos')

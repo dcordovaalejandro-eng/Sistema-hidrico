@@ -8,7 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 from starlette.middleware.gzip import GZipMiddleware
@@ -157,6 +157,13 @@ def create_app(settings: Settings | None = None, repository=None) -> FastAPI:
         }
         for purpose, page in email_pages.items():
             app.add_api_route('/web/' + purpose, static_file(page), methods=['GET'], include_in_schema=False)
+        def simulated_dashboard():
+            return RedirectResponse('/dashboard?origen=simulado', status_code=303)
+
+        # The simulated experience uses the authenticated account and dashboard;
+        # never publish a second, unauthenticated dashboard with fixed figures.
+        for path in ('/demo', '/demo.html', '/web/demo.html'):
+            app.add_api_route(path, simulated_dashboard, methods=['GET'], include_in_schema=False)
         app.mount('/web', StaticFiles(directory=web_dir, html=True), name='web')
         # Railway sirve también la web bajo el mismo origen. Las rutas son
         # explícitas para no ocultar endpoints que una aplicación agregue luego.
@@ -165,6 +172,8 @@ def create_app(settings: Settings | None = None, repository=None) -> FastAPI:
         app.add_api_route('/dashboard/configuraciones', static_file(web_dir / 'dashboard.html'), methods=['GET'], include_in_schema=False)
         for path in web_dir.iterdir():
             if path.is_file() and path.suffix in ('.html', '.css', '.js'):
+                if path.name == 'demo.html':
+                    continue
                 app.add_api_route('/' + path.name, static_file(path), methods=['GET'], include_in_schema=False)
                 if path.suffix == '.html' and path.name != 'index.html':
                     app.add_api_route('/' + path.stem, static_file(path), methods=['GET'], include_in_schema=False)

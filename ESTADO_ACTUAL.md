@@ -218,3 +218,52 @@ Estado actual: **diseño v0.1 documentado; no ensamblado ni validado**.
 Actualizar este archivo después de cada bloque aceptado. Mover una función de
 “pendiente” a “actual” sólo cuando exista evidencia reproducible: prueba, captura,
 métrica, registro de despliegue o acta de ensayo de campo.
+
+
+## Verificacion actualizada (2026-10-09)
+
+El contenido anterior conserva la fotografia de partida del 6 de octubre. La ejecucion posterior queda registrada en `docs/EJECUCION_LUNA.md`; esta seccion actualiza solo hechos comprobados.
+
+- Esquema esperado por el backend: 007. Suites reportadas en la bitacora: backend 124 aprobadas y 32 omitidas (integraciones externas); suite enfocada PGlite/procesamiento/evaluacion 27 aprobadas; web 6 scripts pasan; Android Node 17/17. Las omisiones no se cuentan como aprobadas.
+- Android: APK release universal autocontenido de 63.293.536 bytes, bundle JS dentro, paquete `com.yakuinsight.mobile`, minSdk 23, targetSdk 34; firma y alineacion verificadas. SHA-256 `2DFB10C32D008BB54D4A11AE77628C2980710DD628A22C82A1905F576F6191DB`. Firma de desarrollo. `adb devices -l` no encontro dispositivos, por lo que no se ha instalado ni aceptado fisicamente.
+- Prediccion: evaluacion temporal sintetica de seis semanas, 90/90 combinaciones reportadas y seleccion del arbol en 80/90; sin datos calibrados de campo ni promocion probabilistica.
+- PostgreSQL 17.11 portable paso 5/5 pruebas de API y la migracion nativa 006->007 en bases locales desechables; no se creo servicio ni se desplego. Supabase gestionado/TLS/RLS y hardware siguen sin validar.
+- Sigue pendiente la decision del propietario sobre asignacion y vigencia de planes para organizaciones existentes. No se aplican limites sin esa politica.
+
+La matriz `docs/MATRIZ_CAPACIDADES.md` mantiene 22 capacidades con pesos fijos que suman 100. El avance de aceptacion del piloto permanece en 0/100; la implementacion local parcial no sustituye gates P0 ni aceptacion fisica.
+
+### Actualización comprobada del 9 de octubre de 2026 — esquema 008
+
+La migración 008 separa `sensores.activo` de `sensores.monitoreo_habilitado` y guarda en cada medición el estado de monitoreo al recibirse. La ingesta conserva datos diagnósticos con monitoreo apagado; analítica filtra tanto la configuración vigente como el snapshot de cada lectura. El API requiere confirmación y motivo y audita actor, cambio y motivo. Pruebas de esquema, PGlite y PostgreSQL 17.11 nativo pasan; la suite backend completa registró 124 aprobadas y 33 omitidas. El worker y las comprobaciones de readiness ya requieren esquema 008.
+
+La advertencia y confirmación todavía no están conectadas a una interfaz web/móvil. Queda pendiente probar la migración en MySQL 8 y en Supabase/PostgreSQL gestionado, y no hay sensores físicos calibrados ni instalación de campo. El checkpoint anterior conserva el historial de la versión 007.
+### Actualización comprobada del 9 de octubre de 2026 — esquema 009
+
+Además del ciclo de monitoreo incluido en 008, el esquema 009 incorpora `retroalimentacion_alertas` y endpoints append-only para que miembros autorizados clasifiquen incidentes con evidencia. Las etiquetas no alteran el evento original y cada alta queda auditada. PGlite y PostgreSQL nativo verifican la migración 008→009 y siete flujos de integración.
+
+La base de etiquetas aún no cuenta con una interfaz ni con eventos físicos confirmados; no se reportan métricas de clasificación como validadas. Las suites completas deben leerse junto con el último resultado de `docs/EJECUCION_LUNA.md`.
+### Actualizacion 10 de octubre de 2026 — interfaz de monitoreo y feedback
+
+La configuracion web administra monitoreo del sensor con confirmacion explicita, motivo, advertencias sobre alcance analitico/operativo y auditoria de backend. Dashboard Chrome verifica el PATCH y el feedback de incidentes; revisiones WCAG del flujo pasan. El estado anterior que describia ambos flujos como sin interfaz queda superado. Aceptacion del piloto sigue 0/100 y las validaciones de datos predictivos reales, campo, MySQL 8 y servicio gestionado siguen abiertas.
+
+### Actualizacion 2026-10-10 — simulador de dispositivo y cola recuperable
+
+Disponible CLI local de HidroSense para el endpoint HTTP autenticado, marcado siempre como origen simulado. Cola SQLite durable, ACK de aplicacion correlacionado, reintento idempotente y proteccion contra HTTP externo sin TLS. Integracion de recuperacion tras respuesta perdida verificada en PGlite: 1 mensaje y 5 mediciones, sin duplicados. MQTT/TLS broker, firmware, microSD real y campo siguen sin implementar/validar.
+
+### Validacion 10 de octubre de 2026 — resultado posterior
+
+La suite backend con esquema 009 queda en 130 aprobadas y 35 omitidas, con dos avisos de deprecacion de TestClient/BlockingPortal. PostgreSQL-wire/PGlite: 8/8. SQL fresh-schema y upgrades hasta 009 pasan. Los seis scripts web de navegador/smoke/analitica pasan. La cobertura adicional solo verifica el simulador HTTP y la API en PGlite; MQTT/TLS, PostgreSQL gestionado y hardware permanecen abiertos.
+
+### Verificacion 2026-10-10 — evaluador de eventos
+
+Suite backend: 135 aprobadas, 35 omitidas y 2 warnings deprecados. El harness PostgreSQL-wire/PGlite completo da 8/8; pruebas CLI/eventos y simulador verifican aparte sus flujos. `git diff --check` pasa; advertencias solo describen que el checkout usa LF y Git puede normalizar CRLF.
+
+### Actualizacion 2026-10-10 — calibracion trazable
+
+Las calibraciones nuevas exigen metodo, patron de referencia y proxima fecha; quedan asociadas al usuario que las registra y guardadas en parametros versionados. El sistema rotula el resultado `registrada_no_verificada` para distinguir entrada digital de contraste metrologico real. El cambio repara ademas una consulta de solapamiento de fechas PostgreSQL que fallaba con fin de vigencia nulo.
+
+Checkpoint de regresion actualizado: backend 135/36/2 warnings; PGlite 9/9; seis suites web, 8 pruebas de contrato OpenAPI y 1.151 checks estructurales pasan. El test completo se ejecuto desde temporales D: porque C: tiene menos de 50 MB libres; no hay falla de test tras mover los temporales. El estado global de CAP-10 es metadatos registrados localmente, sin calibracion fisica aceptada.
+
+### Actualizacion 2026-10-10 - cola durable firmware ESP32-S3
+
+El firmware ahora integra una cola FIFO JSONL en microSD SPI, hasta 60.480 sobres/256 MiB. El envio reintenta el mismo encabezado y la liberacion requiere ACK de aplicacion correlacionado. El archivo compila con PlatformIO para DevKitC-1 N8 (333.241 B flash, 19.164 B RAM; firmware.bin 333.600 bytes, SHA-256 33F725E9B8650C719100CF3C0277A6063DD7AFD2BE61FF7A3E7F1239CBFC937E). Esto supera la limitacion anterior de sobre solo en RAM a nivel de software; no acredita durabilidad fisica, resistencia a cortes/corrupcion ni MQTT operativo porque falta placa, microSD y broker de ensayo. Ver docs/EJECUCION_LUNA.md y hardware/firmware/README.md.

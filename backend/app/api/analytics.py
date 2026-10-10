@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query, Request
 
 from app.api.auth import current_user, service
-from app.models.analytics import AlertPatch, AnalyticsQuery, IncidentPatch
+from app.models.analytics import AlertPatch, AnalyticsQuery, IncidentFeedback, IncidentPatch
 from app.services.analytics.service import AnalyticsService
 
 router = APIRouter(prefix='/api/v1/analytics', tags=['analítica'])
@@ -93,6 +93,18 @@ def patch_incident(alert_id: IncidentId, q: QueryModel, body: IncidentPatch,
 def incident_history(alert_id: IncidentId, q: QueryModel,
                      user=Depends(current_user), svc=Depends(analytics_service)):
     return svc.incident_history(user, q, alert_id)
+
+
+@router.post('/incidents/{alert_id}/feedback',status_code=201)
+def incident_feedback(alert_id:IncidentId,q:QueryModel,body:IncidentFeedback,
+                      user=Depends(current_user),svc=Depends(analytics_service)):
+    return svc.incident_feedback(user,q,alert_id,body)
+
+
+@router.get('/incidents/{alert_id}/feedback')
+def incident_feedback_history(alert_id:IncidentId,q:QueryModel,
+                              user=Depends(current_user),svc=Depends(analytics_service)):
+    return svc.incident_feedback_history(user,q,alert_id)
 
 
 @router.get('/notifications')

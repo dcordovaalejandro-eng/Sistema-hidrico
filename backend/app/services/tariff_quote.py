@@ -50,6 +50,12 @@ class TariffQuoteService(AccessService):
             if not contract:
                 raise ServiceError(404, 'RECURSO_NO_DISPONIBLE', 'Contrato no disponible.')
             self.member(c, user, contract['organizacion_id'], ['administrador', 'operador'])
+            # Analytics forecasts are currently per point/sensor and bounded by an
+            # execution horizon; they are not a contract-cycle volume. Never price
+            # a client-supplied forecast as though it were an authorized prediction.
+            if payload.volumen_pronosticado_l:
+                raise ServiceError(422, 'PRONOSTICO_NO_ALINEADO',
+                    'El pronóstico debe provenir de una ejecución persistida y cubrir el ciclo tarifario completo.')
             versions = repo.overlapping_tariffs(contract)
             plan = select_plan(contract, versions, repo.tranches(versions[0]['id']) if len(versions) == 1 else [])
             total_l = payload.volumen_medido_l + payload.volumen_pronosticado_l
@@ -62,8 +68,10 @@ class TariffQuoteService(AccessService):
                          fin_ciclo=contract['fin_ciclo'].isoformat(), origen=payload.origen,
                          volumen_medido_declarado_l=float(payload.volumen_medido_l),
                          volumen_pronosticado_declarado_l=float(payload.volumen_pronosticado_l),
-                         fuente_pronostico=payload.fuente_pronostico,
-                         supuestos=['Volúmenes declarados por el solicitante; no verificados contra medidor.',
+                         fuente_pronostico='sin_pronostico',
+                         tipo_estimacion='escenario_no_verificado',
+                         supuestos=['El volumen medido fue declarado por el solicitante; no verificado contra medidor.',
+                                    'No incorpora pronóstico: no hay una ejecución persistida alineada al ciclo del contrato.',
                                     'Una tarifa cubre todo el ciclo; sin prorrateo.',
                                     'No incluye conceptos ausentes de reglas_json.'])
             quote['estimacion_id'] = str(repo.save(contract, payload.origen, quote))

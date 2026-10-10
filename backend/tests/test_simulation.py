@@ -67,6 +67,16 @@ def test_deterministic_export_and_hashes(tmp_path):
     assert build(days=1, step_seconds=3600, seed=1)[1] != build(days=1, step_seconds=3600, seed=2)[1]
 
 
+def test_six_week_backtest_simulation_is_versioned_and_labeled():
+    manifest, messages, labels = build(days=42, step_seconds=3600, seed=20261009)
+
+    assert manifest['origen'] == 'simulado'
+    assert manifest['config']['days'] == 42
+    assert manifest['message_count'] == len(messages) == 15 * (42 * 24 + 1)
+    assert manifest['label_count'] == len(labels) == len(messages)
+    assert all(row['origen'] == 'simulado' for row in messages + labels)
+
+
 def test_scenarios_against_control_and_recovery(dataset):
     _, messages, labels = dataset
     control = {(label['perfil'], message['secuencia']): message['lecturas'][0]['valor']
@@ -100,7 +110,7 @@ def test_repository_sample_reproduces():
 
 
 @pytest.mark.parametrize('config', [dict(start='2026-01-01T00:00:00'), dict(days=0),
-                                   dict(days=32), dict(step_seconds=7), dict(step_seconds=999),
+                                   dict(days=43), dict(step_seconds=7), dict(step_seconds=999),
                                    dict(start='2026-01-01T00:00:00+05:00')])
 def test_invalid_configuration(config):
     with pytest.raises(ValueError):

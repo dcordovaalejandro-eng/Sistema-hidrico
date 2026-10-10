@@ -61,9 +61,10 @@ lectura `turbidez_ntu` válida sin una caracterización metrológica independien
 
 ### Persistencia
 
-Una microSD industrial conserva una cola append-only. El objetivo es 30 días a
-una muestra cada 10 segundos. Los mensajes se borran de la cola únicamente tras
-una confirmación correlacionada del servidor.
+La implementacion inicial conserva una cola FIFO en microSD, con tope de siete
+dias (60.480 muestras) o 256 MiB y liberacion tras ACK correlacionado. El objetivo
+de diseno es 30 dias a una muestra cada 10 segundos; requiere validar capacidad,
+desgaste y recuperacion en el modulo fisico antes de declarar esa autonomia.
 
 ### Transporte
 
@@ -107,3 +108,8 @@ La BOM es deliberadamente provisional hasta completar
 altura del reservorio, presión máxima, distancia al Wi-Fi y disponibilidad de
 energía determinan conectores, rangos y gabinete definitivos.
 
+
+
+## Proyecto de firmware (10 de octubre de 2026)
+
+Existe un proyecto PlatformIO compilable para ESP32-S3 en [firmware](firmware/README.md). Incluye MQTT/TLS, identidad/origen real, payload del contrato y cola durable FIFO en microSD con ACK de aplicacion correlacionado. Los cinco canales siguen como sin_dato hasta integrar drivers y calibracion. No implementa OTA ni actuadores; la cola no esta aceptada en hardware y no conectar a una instalacion real antes de ensayarla.

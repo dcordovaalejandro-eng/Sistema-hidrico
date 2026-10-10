@@ -37,7 +37,7 @@ def test_gap_is_not_zero_and_coverage_is_temporal():
 
 def test_invalid_duplicate_and_scope():
     bad = row(1, float('nan'))
-    other = {**row(0, 99), 'origen': 'real'}
+    other = {**row(0, 99), 'origen': 'real', 'calibracion_id': 'cal-1'}
     third = {**row(0, 55), 'instalacion_id': '2'}
     result = run([row(0, 10), row(0, 10), bad, other, third, None, {**row(2, 2), 'timestamp': None}])
     assert result['manifest']['series'] == 3
@@ -75,6 +75,27 @@ def test_features_no_future_leakage_and_chronological_partitions():
     partitions = [r['particion'] for r in original['forecasting']]
     assert partitions == sorted(partitions, key=['train', 'validation', 'test'].index)
     assert original['anomalias'][24]['disponible_en'] == before['objetivo_fin']
+
+
+def test_six_week_processing_window_for_temporal_backtesting():
+    duration_hours = 42 * 24
+    result = run([row(i, i % 24) for i in range(duration_hours)], days=42)
+
+    assert result['manifest']['end'] == (START + timedelta(days=42)).isoformat(timespec='milliseconds').replace('+00:00', 'Z')
+    assert result['manifest']['series'] == 1
+    assert len(hours(result)) == duration_hours
+
+
+def test_selective_granularities_keep_hourly_forecasting_and_reduce_buckets():
+    result = build_pipeline([row(i, i % 24) for i in range(42 * 24)], start=START,
+                            end=START + timedelta(days=42), cadence_seconds=3600,
+                            granularities=('dia', 'hora'))
+    assert result['manifest']['granularidades'] == ['hora', 'dia']
+    assert {r['granularidad'] for r in result['agregados']} == {'hora', 'dia'}
+    assert len(result['forecasting']) == 42 * 24
+    with pytest.raises(ValueError, match='incluya hora'):
+        build_pipeline([row(0, 1)], start=START, end=START + timedelta(days=1),
+                       cadence_seconds=3600, granularities=('dia',))
 
 
 def test_reproducible_and_bounded():
@@ -139,3 +160,39 @@ def test_future_missing_and_suspect_values_do_not_fill_history():
     assert result['forecasting'][24]['features']['media_24h'] is None
     assert not result['forecasting'][24]['apto']
     assert result['forecasting'][30]['apto']
+
+
+def test_calibration_is_required_for_usable_real_measurements():
+    source = {**row(0, 12), 'origen': 'real'}
+    result = run([source])
+    assert result['manifest']['rejected_rows'] == 1
+    assert result['rechazos'] == [{'fila': 0, 'codigo': 'calibracion_ausente'}]
+    assert all(item['valor'] is None for item in hours(result))
+
+
+def test_late_received_point_reading_is_excluded_until_its_real_availability_time():
+    rows = [row(i, i, available_at=START + timedelta(hours=i)) for i in range(72)]
+    rows[23]['available_at'] = START + timedelta(hours=25)
+    result = run(rows, days=3)
+    before, after = result['forecasting'][24], result['forecasting'][25]
+    assert before['features_disponibles_en'] == '2026-09-22T05:00:00.000Z'
+    assert before['features']['lag_1h'] is None
+    assert before['features']['media_24h'] is None
+    assert not before['apto']
+    assert after['features']['lag_1h'] == 24
+    assert after['features']['media_24h'] == pytest.approx(12.5)
+    assert after['apto']
+    assert hours(result)[23]['disponible_en'] == '2026-09-22T06:00:00.000Z'
+
+
+def test_late_received_counter_edges_are_not_used_before_both_endpoints_arrive():
+    rows = [{**row(i, i * 10, available_at=START + timedelta(hours=i)),
+             'variable': 'contador_l', 'contador_epoch': 0}
+            for i in range(27)]
+    rows[23]['available_at'] = START + timedelta(hours=25)
+    result = run(rows, days=2)
+    before, after = result['forecasting'][24], result['forecasting'][25]
+    assert before['features']['lag_1h'] is None
+    assert after['features']['lag_1h'] == 10
+    assert after['features']['lag_24h'] == 10
+    assert after['features']['media_24h'] == 10

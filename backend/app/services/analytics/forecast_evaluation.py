@@ -3,10 +3,10 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 from json import dumps
-from math import cos, sin, pi, sqrt
+from math import ceil, cos, sin, pi, sqrt
 from statistics import mean
 
-VERSION = 'forecast-evaluation-v1'
+VERSION = 'forecast-evaluation-v3'
 MODELS = ('persistencia', 'promedio_24h', 'regresion_lineal', 'arbol_regresion')
 HORIZONS = (6, 12, 24)
 
@@ -82,18 +82,23 @@ def _tree_fit(rows, depth=2, min_leaf=8):
 
 def _examples(hourly, horizon):
     examples = []
-    for index in range(23, len(hourly) - horizon):
-        window = hourly[index - 23:index + 1]
+    for index in range(24, len(hourly) - horizon):
+        # Prediction origin is the start of bucket `index`. Only the prior
+        # 24 complete buckets can be used; bucket `index` is not available yet.
+        window = hourly[index - 24:index]
         target = hourly[index + horizon]
         if any(row[1] is None for row in window) or target[1] is None:
             continue
+        if any(row[2] > hourly[index][0] for row in window):
+            continue
         if any(b[0] - a[0] != timedelta(hours=1) for a, b in zip(window, window[1:])):
             continue
-        if target[0] - window[-1][0] != timedelta(hours=horizon):
+        if target[0] - hourly[index][0] != timedelta(hours=horizon):
             continue
         values = [row[1] for row in window]
         hour = target[0].hour
         examples.append({'origin': index, 'target': index + horizon, 'y': target[1],
+                         'label_available_at': target[2],
                          'last': values[-1], 'average': mean(values),
                          'x': (values[-1], mean(values), values[-1] - values[0],
                                sin(2 * pi * hour / 24), cos(2 * pi * hour / 24))})
@@ -105,12 +110,36 @@ def _metrics(rows, model):
     return {'mae': mean(errors), 'rmse': sqrt(mean(error ** 2 for error in errors)), 'n': len(rows)}
 
 
+def _interval_metrics(calibration, evaluation, model):
+    """Calibra bandas conformales en validación y mide cobertura en prueba sellada."""
+    residuals = sorted(abs(model(row) - row['y']) for row in calibration)
+    result = {}
+    for level in (.8, .95):
+        # Cuantil conformal de rango ceil((n + 1) * nivel), con saturación finita.
+        rank = min(len(residuals), max(1, ceil((len(residuals) + 1) * level)))
+        radius = residuals[rank - 1]
+        covered = [abs(model(row) - row['y']) <= radius for row in evaluation]
+        result[str(int(level * 100))] = {
+            'radio': radius,
+            'cobertura_observada': mean(covered),
+            'ancho_medio': 2 * radius,
+            'n_calibracion': len(residuals),
+            'n_prueba': len(evaluation),
+        }
+    return result
+
+
 def _evaluate_series(hourly, horizon):
     count = len(hourly)
-    train_end, validation_end = int(count * .7), int(count * .85)
+    # Integer arithmetic keeps boundaries identical across runs; float
+    # multiplication can make 360 * .7 evaluate just below 252.
+    train_end, validation_end = count * 70 // 100, count * 85 // 100
+    train_cutoff = hourly[train_end][0]
+    validation_cutoff = hourly[validation_end][0]
     examples = _examples(hourly, horizon)
-    train = [r for r in examples if r['target'] < train_end]
-    validation = [r for r in examples if r['origin'] >= train_end and r['target'] < validation_end]
+    train = [r for r in examples if r['target'] < train_end and r['label_available_at'] <= train_cutoff]
+    validation = [r for r in examples if r['origin'] >= train_end and r['target'] < validation_end
+                  and r['label_available_at'] <= validation_cutoff]
     test = [r for r in examples if r['origin'] >= validation_end]
     if min(len(train), len(validation), len(test)) < 8:
         return None
@@ -123,12 +152,16 @@ def _evaluate_series(hourly, horizon):
     baseline = min(MODELS[:2], key=lambda name: (validation_metrics[name]['mae'], MODELS.index(name)))
     selected = min(MODELS, key=lambda name: (validation_metrics[name]['mae'], MODELS.index(name)))
     # Reajuste solo con etiquetas anteriores al comienzo del bloque de prueba.
-    retrain = train + [r for r in examples if train_end <= r['target'] < validation_end]
+    retrain = train + validation
     test_models = candidates(retrain)
+    # Bandas calibradas con la validación, sin usar la prueba para elegir radio.
+    validation_models = candidates(train)
     return {'cortes': {'train_fin_exclusivo': hourly[train_end][0].isoformat(),
                        'validation_fin_exclusivo': hourly[validation_end][0].isoformat()},
             'muestras': {'train': len(train), 'validation': len(validation), 'test': len(test)},
             'validacion': validation_metrics, 'prueba': {name: _metrics(test, model) for name, model in test_models.items()},
+            'intervalos_prueba': {name: _interval_metrics(validation, test, validation_models[name])
+                                  for name in MODELS},
             'baseline': baseline, 'seleccionado': selected,
             'mejora_mae_prueba': _metrics(test, test_models[baseline])['mae'] - _metrics(test, test_models[selected])['mae']}
 
@@ -144,10 +177,14 @@ def evaluate(aggregates, manifest, horizons=HORIZONS):
         timestamp = _time(row['inicio_utc'])
         if timestamp in groups[key]:
             raise ValueError('Intervalo duplicado en agregados horarios.')
-        groups[key][timestamp] = float(row['valor']) if row['calidad'] == 'completo' and row['cobertura'] == 1 and row['valor'] is not None else None
+        value = float(row['valor']) if row['calidad'] == 'completo' and row['cobertura'] == 1 and row['valor'] is not None else None
+        available_at = row.get('disponible_en') or row.get('fin_utc') or timestamp + timedelta(hours=1)
+        available = _time(available_at)
+        groups[key][timestamp] = (value, available)
     results = []
     for key, by_time in sorted(groups.items(), key=lambda item: tuple(str(v) for v in item[0])):
-        hourly = sorted(by_time.items())
+        hourly = [(timestamp, observation[0], observation[1])
+                  for timestamp, observation in sorted(by_time.items())]
         for horizon in horizons:
             result = _evaluate_series(hourly, horizon)
             results.append({'instalacion_id': key[0], 'origen': key[1], 'punto_id': key[2],
@@ -169,6 +206,14 @@ def evaluate(aggregates, manifest, horizons=HORIZONS):
               'source_dataset_id': manifest.get('source_dataset_id'), 'origen': manifest.get('origen')}
     return {'version': VERSION, 'dataset': source, 'variables': ['ultimo', 'media_24h', 'delta_24h',
              'hora_seno', 'hora_coseno'], 'modelos': list(MODELS), 'horizontes_h': list(horizons),
+            'alineacion_temporal': {'origen': 'inicio_del_bloque_horario',
+                                    'ventana': '24_bloques_completos_previos_disponibles_al_origen',
+                                    'objetivo': 'bloque_inicio_origen_mas_horizonte',
+                                    'purga_etiquetas': 'disponible_antes_del_corte_de_entrenamiento_o_validacion'},
             'seleccion': 'MAE validación; empate favorece baseline; prueba sellada',
+            'intervalos': {'metodo': 'split_conformal_abs_error_v1', 'calibracion': 'validacion temporal',
+                           'evaluacion': 'prueba sellada', 'ajuste_predictor': 'solo entrenamiento; sin reajuste con validacion',
+                           'niveles': [0.8, 0.95],
+                           'advertencia': 'Cobertura empírica temporal; no garantiza cobertura futura bajo deriva o autocorrelación.'},
             'series': results, 'por_instalacion': summary,
-            'resultado_id': sha256(dumps([source, results], sort_keys=True, default=str).encode()).hexdigest()}
+            'resultado_id': sha256(dumps([VERSION, source, results], sort_keys=True, default=str).encode()).hexdigest()}

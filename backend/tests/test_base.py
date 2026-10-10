@@ -13,7 +13,7 @@ TOKEN = 'diagnostico-solo-pruebas-1234567890'
 
 class Repository:
     def __init__(self, versions=None, fail=False):
-        self.versions = versions if versions is not None else ['001', '002', '003', '004', '005', '006']
+        self.versions = versions if versions is not None else ['001', '002', '003', '004', '005', '006', '007', '008', '009']
         self.fail = fail
         self.calls = 0
 
@@ -49,7 +49,7 @@ def test_ready_protected(token):
     assert repo.calls == 0
 
 
-def test_ready_version_006():
+def test_ready_version_009():
     with TestClient(create_app(settings(), Repository())) as client:
         assert client.get('/health/ready', headers={'X-Diagnostics-Token': TOKEN}).json() == {'estado': 'listo'}
 
@@ -78,6 +78,14 @@ def test_business_routes_are_not_faked():
     # autenticar el dispositivo y nunca produce una respuesta simulada.
     assert response.status_code == 422
     assert set(response.json()) == {'codigo', 'mensaje', 'request_id', 'detalles'}
+
+
+@pytest.mark.parametrize('path', ['/demo', '/demo.html', '/web/demo.html'])
+def test_demo_uses_normal_authenticated_dashboard(path):
+    with TestClient(create_app(settings(), Repository())) as client:
+        response = client.get(path, follow_redirects=False)
+    assert response.status_code == 303
+    assert response.headers['location'] == '/dashboard?origen=simulado'
 
 
 def test_safe_validation_and_internal_errors():

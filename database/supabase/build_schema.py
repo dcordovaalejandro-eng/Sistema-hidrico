@@ -1,6 +1,6 @@
 """Genera el esquema PostgreSQL/Supabase desde el DDL MySQL versionado.
 
-El resultado es una instalación nueva equivalente a las versiones 001-006. No
+El resultado es una instalación nueva equivalente a las versiones 001-009. No
 convierte datos existentes; una migración de datos requiere pgloader o un ETL
 validado por separado.
 """
@@ -63,7 +63,8 @@ def convert_table(statement: str) -> tuple[str, list[str]]:
 def main() -> None:
     sources = [BASE] + [MIGRATIONS / f"{number:03d}_{name}.sql" for number, name in (
         (2, "identidad"), (3, "provisionamiento"), (4, "trazabilidad"),
-        (5, "analytics"), (6, "modelos_equipo"),
+        (5, "analytics"), (6, "modelos_equipo"), (7, "monitoreo_sensores"),
+        (8, "feedback_alertas"),
     )]
     tables: dict[str, str] = {}
     indexes: list[str] = []
@@ -81,6 +82,7 @@ def main() -> None:
         "invitaciones_organizacion", "limites_intentos", "equipos_provisionados",
         "activaciones_equipo", "estado_procesamiento", "analytics_ejecuciones",
         "alertas_predictivas", "modelos_prototipo",
+        "retroalimentacion_alertas",
     ]
     ordered = [tables[name] for name in base_order + extra_order]
 
@@ -96,6 +98,8 @@ def main() -> None:
 ('restaurante', 'Restaurante'), ('lavadero', 'Lavadero'), ('otro', 'Otra instalación');"""
     finalization = """
 ALTER TABLE usuarios ADD COLUMN email_verificado_en TIMESTAMP(3) WITHOUT TIME ZONE NULL;
+ALTER TABLE sensores ADD COLUMN monitoreo_habilitado BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE mediciones ADD COLUMN monitoreo_habilitado_en_captura BOOLEAN NOT NULL DEFAULT TRUE;
 
 ALTER TABLE dispositivos_iot
   ADD CONSTRAINT fk_dispositivo_inventario FOREIGN KEY(uid,origen)
@@ -129,6 +133,8 @@ ALTER TABLE equipos_provisionados ADD COLUMN modelo_codigo VARCHAR(80) NULL;
 ALTER TABLE equipos_provisionados ADD CONSTRAINT fk_equipo_modelo
   FOREIGN KEY (modelo_codigo) REFERENCES modelos_prototipo(codigo);
 
+ALTER TABLE alertas_predictivas ALTER COLUMN probabilidad DROP NOT NULL;
+
 CREATE OR REPLACE FUNCTION set_actualizado_en() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   NEW.actualizado_en = CURRENT_TIMESTAMP(3);
@@ -148,7 +154,10 @@ CREATE TRIGGER tr_predictiva_actualizada BEFORE UPDATE ON alertas_predictivas
 ('003','Provisionamiento y activación de equipos.'),
 ('004','Trazabilidad de origen y procesamiento.'),
 ('005','Analítica baseline y alertas predictivas.'),
-('006','Catálogo de modelos físicos.');"""
+('006','Catálogo de modelos físicos.'),
+('007','Probabilidad de alertas no disponible sin calibración.'),
+('008','Monitoreo separado del estado físico del sensor.'),
+('009','Retroalimentación de eventos sin sobrescribir predicciones.');"""
     rls = "\n".join(
         f"ALTER TABLE {name} ENABLE ROW LEVEL SECURITY;"
         for name in base_order + extra_order

@@ -2548,6 +2548,484 @@
         }
       }
     },
+    "/api/v1/analytics/incidents/{alert_id}/feedback": {
+      "post": {
+        "tags": [
+          "analítica"
+        ],
+        "summary": "Incident Feedback",
+        "operationId": "incident_feedback_api_v1_analytics_incidents__alert_id__feedback_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Alert Id"
+            }
+          },
+          {
+            "name": "instalacion_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9223372036854775807,
+              "exclusiveMinimum": 0,
+              "title": "Instalacion Id"
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          },
+          {
+            "name": "origen",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "real",
+                "simulado"
+              ],
+              "type": "string",
+              "default": "real",
+              "title": "Origen"
+            }
+          },
+          {
+            "name": "variable",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "consumo_l",
+                    "nivel_cm",
+                    "presion_kpa",
+                    "caudal_lmin",
+                    "ph",
+                    "turbidez_ntu"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Variable"
+            }
+          },
+          {
+            "name": "horizonte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                6,
+                12,
+                24
+              ],
+              "type": "integer",
+              "default": 24,
+              "title": "Horizonte"
+            }
+          },
+          {
+            "name": "severidad",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high",
+                    "critical"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severidad"
+            }
+          },
+          {
+            "name": "tipo_alerta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "nivel_bajo",
+                    "consumo_alto",
+                    "presion_baja",
+                    "fuga_posible",
+                    "calidad_agua",
+                    "sensor_anomalo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tipo Alerta"
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "activa",
+                    "resuelta",
+                    "ignorada"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Estado"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limite"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentFeedback"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "analítica"
+        ],
+        "summary": "Incident Feedback History",
+        "operationId": "incident_feedback_history_api_v1_analytics_incidents__alert_id__feedback_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Alert Id"
+            }
+          },
+          {
+            "name": "instalacion_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9223372036854775807,
+              "exclusiveMinimum": 0,
+              "title": "Instalacion Id"
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          },
+          {
+            "name": "origen",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "real",
+                "simulado"
+              ],
+              "type": "string",
+              "default": "real",
+              "title": "Origen"
+            }
+          },
+          {
+            "name": "variable",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "consumo_l",
+                    "nivel_cm",
+                    "presion_kpa",
+                    "caudal_lmin",
+                    "ph",
+                    "turbidez_ntu"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Variable"
+            }
+          },
+          {
+            "name": "horizonte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                6,
+                12,
+                24
+              ],
+              "type": "integer",
+              "default": 24,
+              "title": "Horizonte"
+            }
+          },
+          {
+            "name": "severidad",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high",
+                    "critical"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severidad"
+            }
+          },
+          {
+            "name": "tipo_alerta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "nivel_bajo",
+                    "consumo_alto",
+                    "presion_baja",
+                    "fuga_posible",
+                    "calidad_agua",
+                    "sensor_anomalo"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tipo Alerta"
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "activa",
+                    "resuelta",
+                    "ignorada"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Estado"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limite"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/analytics/notifications": {
       "get": {
         "tags": [
@@ -2867,6 +3345,9 @@
             "type": "number",
             "minimum": 0.0,
             "title": "Incertidumbre"
+          },
+          "trazabilidad": {
+            "$ref": "#/components/schemas/CalibrationTraceability"
           }
         },
         "additionalProperties": false,
@@ -2878,9 +3359,39 @@
           "offset",
           "minimo",
           "maximo",
-          "incertidumbre"
+          "incertidumbre",
+          "trazabilidad"
         ],
         "title": "CalibrationParameters"
+      },
+      "CalibrationTraceability": {
+        "properties": {
+          "metodo": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Metodo"
+          },
+          "patron_referencia": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Patron Referencia"
+          },
+          "proxima_calibracion": {
+            "type": "string",
+            "format": "date",
+            "title": "Proxima Calibracion"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "metodo",
+          "patron_referencia",
+          "proxima_calibracion"
+        ],
+        "title": "CalibrationTraceability"
       },
       "ConfigurationInput": {
         "properties": {
@@ -2985,13 +3496,6 @@
             ],
             "title": "Volumen Pronosticado L",
             "default": "0"
-          },
-          "fuente_pronostico": {
-            "type": "string",
-            "maxLength": 160,
-            "minLength": 3,
-            "title": "Fuente Pronostico",
-            "default": "sin_pronostico"
           }
         },
         "additionalProperties": false,
@@ -3153,6 +3657,51 @@
         ],
         "title": "HealthResponse"
       },
+      "IncidentFeedback": {
+        "properties": {
+          "etiqueta": {
+            "type": "string",
+            "enum": [
+              "fuga_confirmada",
+              "uso_normal",
+              "falla_sensor",
+              "falso_positivo",
+              "indeterminado"
+            ],
+            "title": "Etiqueta"
+          },
+          "evidencia": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "maxProperties": 20,
+            "title": "Evidencia"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "etiqueta"
+        ],
+        "title": "IncidentFeedback"
+      },
       "IncidentPatch": {
         "properties": {
           "estado": {
@@ -3227,70 +3776,217 @@
         "title": "InviteInput"
       },
       "IoTMessage": {
+        "title": "Mensaje IoT v1",
+        "type": "object",
+        "additionalProperties": false,
         "properties": {
           "schema_version": {
-            "type": "integer",
-            "const": 1,
-            "title": "Schema Version"
+            "const": 1
           },
           "uid": {
             "type": "string",
-            "pattern": "^[A-Z0-9][A-Z0-9._:-]{0,79}$",
-            "title": "Uid"
+            "pattern": "^[A-Z0-9][A-Z0-9._:-]{0,79}$"
           },
           "boot_id": {
             "type": "string",
-            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
-            "title": "Boot Id"
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
           },
           "secuencia": {
             "type": "string",
-            "pattern": "^(0|[1-9][0-9]{0,19})$",
-            "title": "Secuencia"
+            "pattern": "^(0|[1-9][0-9]{0,19})$"
           },
           "tipo": {
             "type": "string",
             "enum": [
               "telemetria",
               "estado"
-            ],
-            "title": "Tipo"
+            ]
           },
           "capturado_en": {
             "anyOf": [
               {
                 "type": "string",
-                "format": "date-time"
+                "format": "date-time",
+                "pattern": "Z$",
+                "description": "UTC RFC3339, precisión máxima milisegundos."
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Capturado En"
+            ]
           },
           "reloj_valido": {
-            "type": "boolean",
-            "title": "Reloj Valido"
+            "type": "boolean"
           },
           "origen": {
             "type": "string",
             "enum": [
               "real",
               "simulado"
-            ],
-            "title": "Origen"
+            ]
           },
           "lecturas": {
-            "items": {
-              "$ref": "#/components/schemas/Reading"
-            },
             "type": "array",
             "maxItems": 32,
-            "title": "Lecturas"
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "canal": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "magnitud": {
+                  "type": "string",
+                  "enum": [
+                    "caudal_lmin",
+                    "contador_l",
+                    "nivel_cm",
+                    "presion_kpa",
+                    "ph",
+                    "turbidez_ntu"
+                  ]
+                },
+                "valor": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "calidad": {
+                  "type": "string",
+                  "enum": [
+                    "valida",
+                    "sospechosa",
+                    "invalida",
+                    "sin_dato"
+                  ]
+                },
+                "error_codigo": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 50
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "contador_epoch": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4294967295
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "canal",
+                "magnitud",
+                "valor",
+                "calidad",
+                "error_codigo",
+                "contador_epoch"
+              ],
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "calidad": {
+                        "enum": [
+                          "valida",
+                          "sospechosa"
+                        ]
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "valor": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "calidad": {
+                        "const": "sin_dato"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "valor": {
+                        "type": "null"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "calidad": {
+                        "enum": [
+                          "invalida",
+                          "sin_dato"
+                        ]
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "error_codigo": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 50
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "magnitud": {
+                        "const": "contador_l"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "contador_epoch": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 4294967295
+                      }
+                    }
+                  },
+                  "else": {
+                    "properties": {
+                      "contador_epoch": {
+                        "type": "null"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
           }
         },
-        "additionalProperties": false,
-        "type": "object",
         "required": [
           "schema_version",
           "uid",
@@ -3302,7 +3998,50 @@
           "origen",
           "lecturas"
         ],
-        "title": "IoTMessage"
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "reloj_valido": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "capturado_en": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$",
+                  "description": "UTC RFC3339, precisión máxima milisegundos."
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "tipo": {
+                  "const": "telemetria"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "lecturas": {
+                  "minItems": 1
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "lecturas": {
+                  "maxItems": 0
+                }
+              }
+            }
+          }
+        ]
       },
       "LinkInput": {
         "properties": {
@@ -3807,6 +4546,33 @@
           "modelo"
         ],
         "title": "SensorInput"
+      },
+      "SensorMonitoringInput": {
+        "properties": {
+          "habilitado": {
+            "type": "boolean",
+            "title": "Habilitado"
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 8,
+            "title": "Motivo"
+          },
+          "confirmado": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirmado"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "habilitado",
+          "motivo",
+          "confirmado"
+        ],
+        "title": "SensorMonitoringInput"
       },
       "SesionAndroidOutput": {
         "properties": {

@@ -51,7 +51,7 @@ if(showPasswordButton){
     const visible = input.type === 'text';
     input.type = visible ? 'password' : 'text';
     showPasswordButton.textContent = visible ? 'Ver' : 'Ocultar';
-    showPasswordButton.setAttribute('aria-label', visible ? 'Mostrar contraseña' : 'Ocultar contraseña');
+    showPasswordButton.setAttribute('aria-label', visible ? 'Ver contraseña' : 'Ocultar contraseña');
     showPasswordButton.setAttribute('aria-pressed', String(!visible));
   });
 }
@@ -82,7 +82,8 @@ if(loginForm){
       password.value = '';
       status.textContent = 'Sesión iniciada. Abriendo tu cuenta…';
       const invitation=new URLSearchParams(location.hash.slice(1)).get('invitacion');
-      location.assign(invitation?'/web/invitacion#token='+encodeURIComponent(invitation):'/dashboard');
+      const origin=new URLSearchParams(location.search).get('origen')==='simulado'?'?origen=simulado':'';
+      location.assign(invitation?'/web/invitacion#token='+encodeURIComponent(invitation):'/dashboard'+origin);
     }catch(error){
       status.textContent = error instanceof TypeError ? 'El acceso aún no está conectado en este sitio.' : error.message;
       button.disabled = false;

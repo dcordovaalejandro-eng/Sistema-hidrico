@@ -49,3 +49,12 @@ def test_register_model_persists_manifest_without_activation(monkeypatch):
     assert provisioning.register_model(Repository(), manifest()) == 'YAKU-P1-R1'
     assert '"canales"' in calls[0][1]['capabilities']
     assert all('token' not in str(params) for _, params in calls)
+
+
+def test_activation_payload_is_versioned_and_contains_only_the_mobile_contract_fields():
+    token = 'activation-token-with-more-than-32-characters'
+    payload = provisioning.activation_qr_payload('YAKU-0001', token)
+    import json
+    assert json.loads(payload) == {'schema_version': 1, 'uid': 'YAKU-0001', 'codigo_activacion': token}
+    with pytest.raises(ValueError, match='inválido'):
+        provisioning.activation_qr_payload('yaku-1', token)

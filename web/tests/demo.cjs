@@ -13,10 +13,12 @@ for(const h of ['6','12','24']){
   assert.equal(run.predicciones.length,6);
   assert.ok(run.alertas.length>=1);
   assert.ok(run.predicciones.every(p=>p.metricas.muestras_evaluacion>=6));
+  assert.ok(run.alertas.every(a=>a.probabilidad===null&&a.probabilidad_metodo==='no_disponible_sin_calibracion'));
 }
 const dashboard=fs.readFileSync(path.join(root,'dashboard.js'),'utf8');
 const html=fs.readFileSync(path.join(root,'dashboard.html'),'utf8');
-assert.ok(!dashboard.includes('analytics-demo-toggle'));
-assert.ok(!dashboard.includes('Datos de prueba'));
+assert.ok(dashboard.includes('name="origin"'));
+assert.ok(dashboard.includes("s.origin==='simulado'"));
 assert.ok(html.includes('dashboard-session.js'));
-console.log('OK: demo reproducible separada y dashboard reservado para datos reales.');
+assert.ok(!fs.readFileSync(path.join(root,'index.html'),'utf8').includes('demo.html'));
+console.log('OK: fixture sintético offline; origen real/simulado se selecciona en el dashboard autenticado.');

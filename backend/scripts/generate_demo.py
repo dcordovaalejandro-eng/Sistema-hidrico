@@ -78,6 +78,9 @@ if __name__ == '__main__':
         'origen': 'simulado', 'calidad_descripcion': 'Lecturas sintéticas válidas para pruebas funcionales.',
         'measurements': [{**row, 'timestamp': row['timestamp'].isoformat()} for row in rows],
     }, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
-    print(f'{measurements}: {data["measurement_count"]} mediciones sintéticas; '
+    web_fixture = ROOT / 'web' / 'data' / 'demo.json'
+    web_fixture.parent.mkdir(parents=True, exist_ok=True)
+    web_fixture.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+    print(f'{measurements} y {web_fixture}: {data["measurement_count"]} mediciones sintéticas; '
           + ', '.join(f'{h}h={len(r["predicciones"])} pronósticos/{len(r["alertas"])} alertas'
                       for h, r in data['runs'].items()))

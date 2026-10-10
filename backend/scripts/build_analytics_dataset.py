@@ -46,12 +46,12 @@ def load_simulation(directory):
     return manifest, rows
 
 
-def export(source, output):
+def export(source, output, granularities=None):
     source_manifest, rows = load_simulation(source)
     config = source_manifest['config']
     start = stamp(config['start'])
     result = build_pipeline(rows, start=start, end=start + timedelta(days=config['days']),
-                            cadence_seconds=config['step_seconds'])
+                            cadence_seconds=config['step_seconds'], granularities=granularities)
     result['manifest']['source_dataset_id'] = source_manifest['dataset_id']
     result['manifest']['source_file_sha256'] = source_manifest['files']['mensajes.jsonl']['sha256']
     result['manifest']['origen'] = 'simulado'
@@ -71,9 +71,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True, help='Directorio nuevo')
+    parser.add_argument('--granularidad', choices=('minuto', 'hora', 'dia'), action='append',
+                        help='Repetible; por defecto minuto, hora y dia. Pronostico requiere hora.')
     args = parser.parse_args()
     try:
-        manifest = export(args.source, args.output)
+        manifest = export(args.source, args.output, args.granularidad)
     except (ValueError, OSError, KeyError, TypeError) as exc:
         parser.exit(1, f'No se completó el procesamiento: {exc}\n')
     print(encode(manifest))

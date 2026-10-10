@@ -1,8 +1,10 @@
+import json
 from contextlib import contextmanager
+from datetime import timezone
 
 from app.core.errors import ServiceError
 from app.repositories.analytics import AnalyticsRepository
-from app.repositories.auth import audit, one
+from app.repositories.auth import audit, one, run
 from app.services.access import AccessService
 from app.services.analytics.engine import analyze
 
@@ -61,6 +63,37 @@ class AnalyticsService(AccessService):
             if not repo.incidents(q, alert_id):
                 raise ServiceError(404, 'RECURSO_NO_DISPONIBLE', 'Alerta no disponible.')
             return {'datos': repo.incident_history(q, alert_id)}
+
+    def incident_feedback(self,user,q,alert_id,feedback):
+        with self.scope(user,q) as (repo,installation):
+            alert=one(repo.c,'''SELECT id FROM alertas WHERE id=:alert AND instalacion_id=:installation
+                AND origen=:origin''',alert=alert_id,installation=q.instalacion_id,origin=q.origen)
+            if not alert:
+                raise ServiceError(404,'RECURSO_NO_DISPONIBLE','Alerta no disponible.')
+            saved=one(repo.c,'''INSERT INTO retroalimentacion_alertas
+                (alerta_id,usuario_id,etiqueta,evidencia_json)
+                VALUES(:alert,:user,:label,CAST(:evidence AS JSONB)) RETURNING id,fecha_utc''',
+                alert=alert_id,user=user['id'],label=feedback.etiqueta,
+                evidence=json.dumps(feedback.evidencia,ensure_ascii=False,allow_nan=False))
+            audit(repo.c,user['id'],'alerta.retroalimentacion_creada','alertas',alert_id,
+                  installation['organizacion_id'],{'schema_version':1,'retroalimentacion_id':str(saved['id']),
+                  'etiqueta':feedback.etiqueta})
+            return {'id':str(saved['id']),'alerta_id':str(alert_id),'etiqueta':feedback.etiqueta,
+                    'evidencia':feedback.evidencia,'fecha_utc':saved['fecha_utc'].replace(tzinfo=timezone.utc)}
+
+    def incident_feedback_history(self,user,q,alert_id):
+        with self.scope(user,q) as (repo,_):
+            if not one(repo.c,'''SELECT id FROM alertas WHERE id=:alert AND instalacion_id=:installation
+                AND origen=:origin''',alert=alert_id,installation=q.instalacion_id,origin=q.origen):
+                raise ServiceError(404,'RECURSO_NO_DISPONIBLE','Alerta no disponible.')
+            rows=run(repo.c,'''SELECT id,usuario_id,etiqueta,evidencia_json,fecha_utc
+                FROM retroalimentacion_alertas WHERE alerta_id=:alert
+                ORDER BY fecha_utc,id LIMIT :limit OFFSET :offset''',
+                alert=alert_id,limit=q.limite,offset=q.offset).mappings().all()
+            return {'datos':[{'id':str(row['id']),'usuario_id':str(row['usuario_id']),
+                'etiqueta':row['etiqueta'],'evidencia':row['evidencia_json'] if isinstance(row['evidencia_json'],dict)
+                else json.loads(row['evidencia_json']),'fecha_utc':row['fecha_utc'].replace(tzinfo=timezone.utc)}
+                for row in rows],'limite':q.limite,'offset':q.offset}
 
     def update_incident(self, user, q, alert_id, state):
         with self.scope(user, q, True) as (repo, installation):

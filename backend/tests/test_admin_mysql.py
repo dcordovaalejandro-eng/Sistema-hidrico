@@ -116,7 +116,8 @@ def test_calibrations_configuration_and_history(ctx):
     body={'dispositivo_id':device['id'],'punto_id':point['id'],'canal':'flujo','tipo':'caudal','modelo':None}
     sensor=client.post(base+'/sensores',headers=h,json=body).json()
     cal={'vigente_desde':'2026-01-01T00:00:00.000Z','vigente_hasta':None,
-         'parametros':{'schema_version':1,'magnitud':'caudal_lmin','factor':1,'offset':0,'minimo':0,'maximo':100,'incertidumbre':1}}
+         'parametros':{'schema_version':1,'magnitud':'caudal_lmin','factor':1,'offset':0,'minimo':0,'maximo':100,'incertidumbre':1,
+                       'trazabilidad':{'metodo':'Comparacion con patron','patron_referencia':'FLW-STD-2026-001','proxima_calibracion':'2027-01-01'}}}
     endpoint=base+'/sensores/'+sensor['id']+'/calibraciones'
     r=client.post(endpoint,headers=h,json=cal); assert r.status_code==201,r.text
     assert r.json()['version']==1

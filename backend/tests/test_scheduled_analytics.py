@@ -1,6 +1,14 @@
 from datetime import datetime, timezone
 
+import pytest
+
 from app.services.analytics import scheduled
+
+
+def test_scheduled_worker_requires_actual_schema_version():
+    scheduled.validate_schema_version('009')
+    with pytest.raises(RuntimeError, match='esquema 009'):
+        scheduled.validate_schema_version('008')
 
 
 def test_empty_installation_does_not_persist(monkeypatch):

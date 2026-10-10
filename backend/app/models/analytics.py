@@ -49,6 +49,21 @@ class IncidentPatch(BaseModel):
     estado: Literal['reconocida', 'resuelta', 'descartada']
 
 
+class IncidentFeedback(BaseModel):
+    model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
+    etiqueta: Literal['fuga_confirmada','uso_normal','falla_sensor','falso_positivo','indeterminado']
+    evidencia: dict[str, str | int | float | bool | None] = Field(default_factory=dict, max_length=20)
+
+    @field_validator('evidencia')
+    @classmethod
+    def bounded_evidence(cls,value):
+        if any(not key.strip() or len(key)>80 for key in value):
+            raise ValueError('Claves de evidencia no válidas.')
+        if any(isinstance(item,str) and len(item)>500 for item in value.values()):
+            raise ValueError('La evidencia excede el tamaño permitido.')
+        return value
+
+
 class Thresholds(BaseModel):
     """Umbrales operativos opcionales, específicos de cada instalación."""
     model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
@@ -71,8 +86,8 @@ class Thresholds(BaseModel):
 class PredictiveAlert(BaseModel):
     tipo_alerta: AlertType
     severidad: Severity
-    probabilidad: float = Field(ge=0, le=1)
-    probabilidad_metodo: str = 'heuristica_no_calibrada'
+    probabilidad: float | None = Field(default=None, ge=0, le=1)
+    probabilidad_metodo: str = 'no_disponible_sin_calibracion'
     ventana_horas: Literal[6, 12, 24]
     fecha_estimada: AwareDatetime
     mensaje: str
