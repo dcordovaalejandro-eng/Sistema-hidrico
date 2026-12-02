@@ -1,0 +1,344 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.yakuinsight.mobile"
+4    android:versionCode="1"
+5    android:versionName="1.0.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="23"
+9        android:targetSdkVersion="34" />
+10
+11    <uses-permission android:name="android.permission.CAMERA" />
+11-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:2:3-62
+11-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:2:20-60
+12    <uses-permission android:name="android.permission.INTERNET" />
+12-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:3:3-64
+12-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:3:20-62
+13    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+13-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:4:3-77
+13-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:4:20-75
+14    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+14-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:6:3-75
+14-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:6:20-73
+15    <uses-permission android:name="android.permission.VIBRATE" />
+15-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:7:3-63
+15-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:7:20-61
+16    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+16-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:8:3-78
+16-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:8:20-76
+17
+18    <queries>
+18-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:9:3-15:13
+19        <intent>
+19-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:10:5-14:14
+20            <action android:name="android.intent.action.VIEW" />
+20-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:11:7-58
+20-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:11:15-56
+21
+22            <category android:name="android.intent.category.BROWSABLE" />
+22-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:12:7-67
+22-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:12:17-65
+23
+24            <data android:scheme="https" />
+24-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:13:7-37
+24-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:13:13-35
+25        </intent>
+26        <!-- Query open documents -->
+27        <intent>
+27-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\release\AndroidManifest.xml:15:9-17:18
+28            <action android:name="android.intent.action.OPEN_DOCUMENT_TREE" />
+28-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\release\AndroidManifest.xml:16:13-79
+28-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\release\AndroidManifest.xml:16:21-76
+29        </intent>
+30        <intent>
+30-->[androidx.camera:camera-extensions:1.4.0-beta02] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\cc8145fbb8f8d173c5026937675b3e0b\transformed\jetified-camera-extensions-1.4.0-beta02\AndroidManifest.xml:23:9-25:18
+31            <action android:name="androidx.camera.extensions.action.VENDOR_ACTION" />
+31-->[androidx.camera:camera-extensions:1.4.0-beta02] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\cc8145fbb8f8d173c5026937675b3e0b\transformed\jetified-camera-extensions-1.4.0-beta02\AndroidManifest.xml:24:13-86
+31-->[androidx.camera:camera-extensions:1.4.0-beta02] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\cc8145fbb8f8d173c5026937675b3e0b\transformed\jetified-camera-extensions-1.4.0-beta02\AndroidManifest.xml:24:21-83
+32        </intent>
+33    </queries>
+34
+35    <uses-feature
+35-->[com.google.android:cameraview:1.0.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\c998a0b81d0d3f1ba67d34c5d652943c\transformed\jetified-cameraview-1.0.0\AndroidManifest.xml:25:5-27:36
+36        android:name="android.hardware.camera"
+36-->[com.google.android:cameraview:1.0.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\c998a0b81d0d3f1ba67d34c5d652943c\transformed\jetified-cameraview-1.0.0\AndroidManifest.xml:26:9-47
+37        android:required="false" />
+37-->[com.google.android:cameraview:1.0.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\c998a0b81d0d3f1ba67d34c5d652943c\transformed\jetified-cameraview-1.0.0\AndroidManifest.xml:27:9-33
+38    <uses-feature
+38-->[com.google.android:cameraview:1.0.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\c998a0b81d0d3f1ba67d34c5d652943c\transformed\jetified-cameraview-1.0.0\AndroidManifest.xml:28:5-30:36
+39        android:name="android.hardware.camera.autofocus"
+39-->[com.google.android:cameraview:1.0.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\c998a0b81d0d3f1ba67d34c5d652943c\transformed\jetified-cameraview-1.0.0\AndroidManifest.xml:29:9-57
+40        android:required="false" />
+40-->[com.google.android:cameraview:1.0.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\c998a0b81d0d3f1ba67d34c5d652943c\transformed\jetified-cameraview-1.0.0\AndroidManifest.xml:30:9-33
+41
+42    <uses-permission android:name="android.permission.USE_BIOMETRIC" /> <!-- suppress DeprecatedClassUsageInspection -->
+42-->[androidx.biometric:biometric:1.1.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\44398b5c0bcbbb48b71f185a7f1d4087\transformed\biometric-1.1.0\AndroidManifest.xml:24:5-72
+42-->[androidx.biometric:biometric:1.1.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\44398b5c0bcbbb48b71f185a7f1d4087\transformed\biometric-1.1.0\AndroidManifest.xml:24:22-69
+43    <uses-permission android:name="android.permission.USE_FINGERPRINT" />
+43-->[androidx.biometric:biometric:1.1.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\44398b5c0bcbbb48b71f185a7f1d4087\transformed\biometric-1.1.0\AndroidManifest.xml:27:5-74
+43-->[androidx.biometric:biometric:1.1.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\44398b5c0bcbbb48b71f185a7f1d4087\transformed\biometric-1.1.0\AndroidManifest.xml:27:22-71
+44
+45    <permission
+45-->[androidx.core:core:1.12.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\a48b025998af6606546beb70da9439b2\transformed\core-1.12.0\AndroidManifest.xml:22:5-24:47
+46        android:name="com.yakuinsight.mobile.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+46-->[androidx.core:core:1.12.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\a48b025998af6606546beb70da9439b2\transformed\core-1.12.0\AndroidManifest.xml:23:9-81
+47        android:protectionLevel="signature" />
+47-->[androidx.core:core:1.12.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\a48b025998af6606546beb70da9439b2\transformed\core-1.12.0\AndroidManifest.xml:24:9-44
+48
+49    <uses-permission android:name="com.yakuinsight.mobile.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" /> <!-- Although the *SdkVersion is captured in gradle build files, this is required for non gradle builds -->
+49-->[androidx.core:core:1.12.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\a48b025998af6606546beb70da9439b2\transformed\core-1.12.0\AndroidManifest.xml:26:5-97
+49-->[androidx.core:core:1.12.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\a48b025998af6606546beb70da9439b2\transformed\core-1.12.0\AndroidManifest.xml:26:22-94
+50    <!-- <uses-sdk android:minSdkVersion="14"/> -->
+51    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+51-->[com.google.android.datatransport:transport-backend-cct:2.3.3] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\c42eb44b1ddec20476321ccb06e36f57\transformed\jetified-transport-backend-cct-2.3.3\AndroidManifest.xml:25:5-79
+51-->[com.google.android.datatransport:transport-backend-cct:2.3.3] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\c42eb44b1ddec20476321ccb06e36f57\transformed\jetified-transport-backend-cct-2.3.3\AndroidManifest.xml:25:22-76
+52
+53    <application
+53-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:16:3-33:17
+54        android:name="com.yakuinsight.mobile.MainApplication"
+54-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:16:16-47
+55        android:allowBackup="true"
+55-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:16:162-188
+56        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+56-->[androidx.core:core:1.12.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\a48b025998af6606546beb70da9439b2\transformed\core-1.12.0\AndroidManifest.xml:28:18-86
+57        android:extractNativeLibs="false"
+58        android:icon="@mipmap/ic_launcher"
+58-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:16:81-115
+59        android:label="@string/app_name"
+59-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:16:48-80
+60        android:roundIcon="@mipmap/ic_launcher_round"
+60-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:16:116-161
+61        android:theme="@style/AppTheme" >
+61-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:16:189-220
+62        <meta-data
+62-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:17:5-83
+63            android:name="expo.modules.updates.ENABLED"
+63-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:17:16-59
+64            android:value="false" />
+64-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:17:60-81
+65        <meta-data
+65-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:18:5-105
+66            android:name="expo.modules.updates.EXPO_UPDATES_CHECK_ON_LAUNCH"
+66-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:18:16-80
+67            android:value="ALWAYS" />
+67-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:18:81-103
+68        <meta-data
+68-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:19:5-99
+69            android:name="expo.modules.updates.EXPO_UPDATES_LAUNCH_WAIT_MS"
+69-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:19:16-79
+70            android:value="0" />
+70-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:19:80-97
+71
+72        <activity
+72-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:20:5-31:16
+73            android:name="com.yakuinsight.mobile.MainActivity"
+73-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:20:15-43
+74            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode"
+74-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:20:44-134
+75            android:exported="true"
+75-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:20:256-279
+76            android:launchMode="singleTask"
+76-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:20:135-166
+77            android:screenOrientation="portrait"
+77-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:20:280-316
+78            android:theme="@style/Theme.App.SplashScreen"
+78-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:20:210-255
+79            android:windowSoftInputMode="adjustResize" >
+79-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:20:167-209
+80            <intent-filter>
+80-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:21:7-24:23
+81                <action android:name="android.intent.action.MAIN" />
+81-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:22:9-60
+81-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:22:17-58
+82
+83                <category android:name="android.intent.category.LAUNCHER" />
+83-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:23:9-68
+83-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:23:19-66
+84            </intent-filter>
+85            <intent-filter>
+85-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:25:7-30:23
+86                <action android:name="android.intent.action.VIEW" />
+86-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:11:7-58
+86-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:11:15-56
+87
+88                <category android:name="android.intent.category.DEFAULT" />
+88-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:27:9-67
+88-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:27:19-65
+89                <category android:name="android.intent.category.BROWSABLE" />
+89-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:12:7-67
+89-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:12:17-65
+90
+91                <data android:scheme="com.yakuinsight.mobile" />
+91-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:13:7-37
+91-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:13:13-35
+92            </intent-filter>
+93        </activity>
+94        <activity
+94-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:32:5-106
+95            android:name="com.facebook.react.devsupport.DevSettingsActivity"
+95-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:32:15-79
+96            android:exported="false" />
+96-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:32:80-104
+97
+98        <provider
+98-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\release\AndroidManifest.xml:21:9-30:20
+99            android:name="expo.modules.filesystem.FileSystemFileProvider"
+99-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\release\AndroidManifest.xml:22:13-74
+100            android:authorities="com.yakuinsight.mobile.FileSystemFileProvider"
+100-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\release\AndroidManifest.xml:23:13-74
+101            android:exported="false"
+101-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\release\AndroidManifest.xml:24:13-37
+102            android:grantUriPermissions="true" >
+102-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\release\AndroidManifest.xml:25:13-47
+103            <meta-data
+103-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\release\AndroidManifest.xml:27:13-29:70
+104                android:name="android.support.FILE_PROVIDER_PATHS"
+104-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\release\AndroidManifest.xml:28:17-67
+105                android:resource="@xml/file_system_provider_paths" />
+105-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\release\AndroidManifest.xml:29:17-67
+106        </provider>
+107
+108        <meta-data
+108-->[:expo-modules-core] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-modules-core\android\build\intermediates\merged_manifest\release\AndroidManifest.xml:9:9-11:89
+109            android:name="org.unimodules.core.AppLoader#react-native-headless"
+109-->[:expo-modules-core] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-modules-core\android\build\intermediates\merged_manifest\release\AndroidManifest.xml:10:13-79
+110            android:value="expo.modules.adapters.react.apploader.RNHeadlessAppLoader" />
+110-->[:expo-modules-core] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-modules-core\android\build\intermediates\merged_manifest\release\AndroidManifest.xml:11:13-86
+111        <meta-data
+111-->[:expo-modules-core] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-modules-core\android\build\intermediates\merged_manifest\release\AndroidManifest.xml:12:9-15:45
+112            android:name="com.facebook.soloader.enabled"
+112-->[:expo-modules-core] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-modules-core\android\build\intermediates\merged_manifest\release\AndroidManifest.xml:13:13-57
+113            android:value="true" />
+113-->[:expo-modules-core] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-modules-core\android\build\intermediates\merged_manifest\release\AndroidManifest.xml:14:13-33
+114
+115        <uses-library
+115-->[androidx.camera:camera-extensions:1.4.0-beta02] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\cc8145fbb8f8d173c5026937675b3e0b\transformed\jetified-camera-extensions-1.4.0-beta02\AndroidManifest.xml:29:9-31:40
+116            android:name="androidx.camera.extensions.impl"
+116-->[androidx.camera:camera-extensions:1.4.0-beta02] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\cc8145fbb8f8d173c5026937675b3e0b\transformed\jetified-camera-extensions-1.4.0-beta02\AndroidManifest.xml:30:13-59
+117            android:required="false" />
+117-->[androidx.camera:camera-extensions:1.4.0-beta02] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\cc8145fbb8f8d173c5026937675b3e0b\transformed\jetified-camera-extensions-1.4.0-beta02\AndroidManifest.xml:31:13-37
+118
+119        <service
+119-->[androidx.camera:camera-camera2:1.4.0-beta02] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\1f2b671bf292e031fb149286d560791f\transformed\jetified-camera-camera2-1.4.0-beta02\AndroidManifest.xml:24:9-33:19
+120            android:name="androidx.camera.core.impl.MetadataHolderService"
+120-->[androidx.camera:camera-camera2:1.4.0-beta02] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\1f2b671bf292e031fb149286d560791f\transformed\jetified-camera-camera2-1.4.0-beta02\AndroidManifest.xml:25:13-75
+121            android:enabled="false"
+121-->[androidx.camera:camera-camera2:1.4.0-beta02] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\1f2b671bf292e031fb149286d560791f\transformed\jetified-camera-camera2-1.4.0-beta02\AndroidManifest.xml:26:13-36
+122            android:exported="false" >
+122-->[androidx.camera:camera-camera2:1.4.0-beta02] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\1f2b671bf292e031fb149286d560791f\transformed\jetified-camera-camera2-1.4.0-beta02\AndroidManifest.xml:27:13-37
+123            <meta-data
+123-->[androidx.camera:camera-camera2:1.4.0-beta02] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\1f2b671bf292e031fb149286d560791f\transformed\jetified-camera-camera2-1.4.0-beta02\AndroidManifest.xml:30:13-32:89
+124                android:name="androidx.camera.core.impl.MetadataHolderService.DEFAULT_CONFIG_PROVIDER"
+124-->[androidx.camera:camera-camera2:1.4.0-beta02] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\1f2b671bf292e031fb149286d560791f\transformed\jetified-camera-camera2-1.4.0-beta02\AndroidManifest.xml:31:17-103
+125                android:value="androidx.camera.camera2.Camera2Config$DefaultProvider" />
+125-->[androidx.camera:camera-camera2:1.4.0-beta02] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\1f2b671bf292e031fb149286d560791f\transformed\jetified-camera-camera2-1.4.0-beta02\AndroidManifest.xml:32:17-86
+126        </service>
+127        <service
+127-->[com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\2e145b53590f16b7ff1df76454c1fb2c\transformed\jetified-play-services-mlkit-barcode-scanning-18.3.0\AndroidManifest.xml:9:9-15:19
+128            android:name="com.google.mlkit.common.internal.MlKitComponentDiscoveryService"
+128-->[com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\2e145b53590f16b7ff1df76454c1fb2c\transformed\jetified-play-services-mlkit-barcode-scanning-18.3.0\AndroidManifest.xml:10:13-91
+129            android:directBootAware="true"
+129-->[com.google.mlkit:common:18.9.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\653def4015fda21bf507ad1b63fa32ff\transformed\jetified-common-18.9.0\AndroidManifest.xml:17:13-43
+130            android:exported="false" >
+130-->[com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\2e145b53590f16b7ff1df76454c1fb2c\transformed\jetified-play-services-mlkit-barcode-scanning-18.3.0\AndroidManifest.xml:11:13-37
+131            <meta-data
+131-->[com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\2e145b53590f16b7ff1df76454c1fb2c\transformed\jetified-play-services-mlkit-barcode-scanning-18.3.0\AndroidManifest.xml:12:13-14:85
+132                android:name="com.google.firebase.components:com.google.mlkit.vision.barcode.internal.BarcodeRegistrar"
+132-->[com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\2e145b53590f16b7ff1df76454c1fb2c\transformed\jetified-play-services-mlkit-barcode-scanning-18.3.0\AndroidManifest.xml:13:17-120
+133                android:value="com.google.firebase.components.ComponentRegistrar" />
+133-->[com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\2e145b53590f16b7ff1df76454c1fb2c\transformed\jetified-play-services-mlkit-barcode-scanning-18.3.0\AndroidManifest.xml:14:17-82
+134            <meta-data
+134-->[com.google.mlkit:vision-common:17.3.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\5f4baff6fe0c8ee212cb89add2024b84\transformed\jetified-vision-common-17.3.0\AndroidManifest.xml:12:13-14:85
+135                android:name="com.google.firebase.components:com.google.mlkit.vision.common.internal.VisionCommonRegistrar"
+135-->[com.google.mlkit:vision-common:17.3.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\5f4baff6fe0c8ee212cb89add2024b84\transformed\jetified-vision-common-17.3.0\AndroidManifest.xml:13:17-124
+136                android:value="com.google.firebase.components.ComponentRegistrar" />
+136-->[com.google.mlkit:vision-common:17.3.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\5f4baff6fe0c8ee212cb89add2024b84\transformed\jetified-vision-common-17.3.0\AndroidManifest.xml:14:17-82
+137            <meta-data
+137-->[com.google.mlkit:common:18.9.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\653def4015fda21bf507ad1b63fa32ff\transformed\jetified-common-18.9.0\AndroidManifest.xml:20:13-22:85
+138                android:name="com.google.firebase.components:com.google.mlkit.common.internal.CommonComponentRegistrar"
+138-->[com.google.mlkit:common:18.9.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\653def4015fda21bf507ad1b63fa32ff\transformed\jetified-common-18.9.0\AndroidManifest.xml:21:17-120
+139                android:value="com.google.firebase.components.ComponentRegistrar" />
+139-->[com.google.mlkit:common:18.9.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\653def4015fda21bf507ad1b63fa32ff\transformed\jetified-common-18.9.0\AndroidManifest.xml:22:17-82
+140        </service>
+141
+142        <provider
+142-->[com.google.mlkit:common:18.9.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\653def4015fda21bf507ad1b63fa32ff\transformed\jetified-common-18.9.0\AndroidManifest.xml:9:9-13:38
+143            android:name="com.google.mlkit.common.internal.MlKitInitProvider"
+143-->[com.google.mlkit:common:18.9.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\653def4015fda21bf507ad1b63fa32ff\transformed\jetified-common-18.9.0\AndroidManifest.xml:10:13-78
+144            android:authorities="com.yakuinsight.mobile.mlkitinitprovider"
+144-->[com.google.mlkit:common:18.9.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\653def4015fda21bf507ad1b63fa32ff\transformed\jetified-common-18.9.0\AndroidManifest.xml:11:13-69
+145            android:exported="false"
+145-->[com.google.mlkit:common:18.9.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\653def4015fda21bf507ad1b63fa32ff\transformed\jetified-common-18.9.0\AndroidManifest.xml:12:13-37
+146            android:initOrder="99" />
+146-->[com.google.mlkit:common:18.9.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\653def4015fda21bf507ad1b63fa32ff\transformed\jetified-common-18.9.0\AndroidManifest.xml:13:13-35
+147
+148        <activity
+148-->[com.google.android.gms:play-services-base:18.1.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\aa0044783c7cdea1a004988ce17ad36f\transformed\jetified-play-services-base-18.1.0\AndroidManifest.xml:20:9-22:45
+149            android:name="com.google.android.gms.common.api.GoogleApiActivity"
+149-->[com.google.android.gms:play-services-base:18.1.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\aa0044783c7cdea1a004988ce17ad36f\transformed\jetified-play-services-base-18.1.0\AndroidManifest.xml:20:19-85
+150            android:exported="false"
+150-->[com.google.android.gms:play-services-base:18.1.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\aa0044783c7cdea1a004988ce17ad36f\transformed\jetified-play-services-base-18.1.0\AndroidManifest.xml:22:19-43
+151            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+151-->[com.google.android.gms:play-services-base:18.1.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\aa0044783c7cdea1a004988ce17ad36f\transformed\jetified-play-services-base-18.1.0\AndroidManifest.xml:21:19-78
+152
+153        <meta-data
+153-->[com.google.android.gms:play-services-basement:18.1.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\5bf3e2f681263ef48e0c231d7ad13b4f\transformed\jetified-play-services-basement-18.1.0\AndroidManifest.xml:21:9-23:69
+154            android:name="com.google.android.gms.version"
+154-->[com.google.android.gms:play-services-basement:18.1.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\5bf3e2f681263ef48e0c231d7ad13b4f\transformed\jetified-play-services-basement-18.1.0\AndroidManifest.xml:22:13-58
+155            android:value="@integer/google_play_services_version" />
+155-->[com.google.android.gms:play-services-basement:18.1.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\5bf3e2f681263ef48e0c231d7ad13b4f\transformed\jetified-play-services-basement-18.1.0\AndroidManifest.xml:23:13-66
+156
+157        <provider
+157-->[androidx.emoji2:emoji2:1.2.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d18f42b4ba3c3565a539149b18a46937\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:24:9-32:20
+158            android:name="androidx.startup.InitializationProvider"
+158-->[androidx.emoji2:emoji2:1.2.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d18f42b4ba3c3565a539149b18a46937\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:25:13-67
+159            android:authorities="com.yakuinsight.mobile.androidx-startup"
+159-->[androidx.emoji2:emoji2:1.2.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d18f42b4ba3c3565a539149b18a46937\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:26:13-68
+160            android:exported="false" >
+160-->[androidx.emoji2:emoji2:1.2.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d18f42b4ba3c3565a539149b18a46937\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:27:13-37
+161            <meta-data
+161-->[androidx.emoji2:emoji2:1.2.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d18f42b4ba3c3565a539149b18a46937\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:29:13-31:52
+162                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+162-->[androidx.emoji2:emoji2:1.2.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d18f42b4ba3c3565a539149b18a46937\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:30:17-75
+163                android:value="androidx.startup" />
+163-->[androidx.emoji2:emoji2:1.2.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d18f42b4ba3c3565a539149b18a46937\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:31:17-49
+164            <meta-data
+164-->[androidx.lifecycle:lifecycle-process:2.4.1] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\0fea0d4e90d66b98394d954d8f11ae1e\transformed\jetified-lifecycle-process-2.4.1\AndroidManifest.xml:31:13-33:52
+165                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+165-->[androidx.lifecycle:lifecycle-process:2.4.1] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\0fea0d4e90d66b98394d954d8f11ae1e\transformed\jetified-lifecycle-process-2.4.1\AndroidManifest.xml:32:17-78
+166                android:value="androidx.startup" />
+166-->[androidx.lifecycle:lifecycle-process:2.4.1] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\0fea0d4e90d66b98394d954d8f11ae1e\transformed\jetified-lifecycle-process-2.4.1\AndroidManifest.xml:33:17-49
+167        </provider>
+168
+169        <service
+169-->[com.google.android.datatransport:transport-backend-cct:2.3.3] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\c42eb44b1ddec20476321ccb06e36f57\transformed\jetified-transport-backend-cct-2.3.3\AndroidManifest.xml:29:9-35:19
+170            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+170-->[com.google.android.datatransport:transport-backend-cct:2.3.3] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\c42eb44b1ddec20476321ccb06e36f57\transformed\jetified-transport-backend-cct-2.3.3\AndroidManifest.xml:30:13-103
+171            android:exported="false" >
+171-->[com.google.android.datatransport:transport-backend-cct:2.3.3] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\c42eb44b1ddec20476321ccb06e36f57\transformed\jetified-transport-backend-cct-2.3.3\AndroidManifest.xml:31:13-37
+172            <meta-data
+172-->[com.google.android.datatransport:transport-backend-cct:2.3.3] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\c42eb44b1ddec20476321ccb06e36f57\transformed\jetified-transport-backend-cct-2.3.3\AndroidManifest.xml:32:13-34:39
+173                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+173-->[com.google.android.datatransport:transport-backend-cct:2.3.3] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\c42eb44b1ddec20476321ccb06e36f57\transformed\jetified-transport-backend-cct-2.3.3\AndroidManifest.xml:33:17-94
+174                android:value="cct" />
+174-->[com.google.android.datatransport:transport-backend-cct:2.3.3] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\c42eb44b1ddec20476321ccb06e36f57\transformed\jetified-transport-backend-cct-2.3.3\AndroidManifest.xml:34:17-36
+175        </service>
+176        <service
+176-->[com.google.android.datatransport:transport-runtime:2.2.6] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d6c61776afbd925cf87aef46a8852ce0\transformed\jetified-transport-runtime-2.2.6\AndroidManifest.xml:26:9-30:19
+177            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService"
+177-->[com.google.android.datatransport:transport-runtime:2.2.6] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d6c61776afbd925cf87aef46a8852ce0\transformed\jetified-transport-runtime-2.2.6\AndroidManifest.xml:27:13-117
+178            android:exported="false"
+178-->[com.google.android.datatransport:transport-runtime:2.2.6] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d6c61776afbd925cf87aef46a8852ce0\transformed\jetified-transport-runtime-2.2.6\AndroidManifest.xml:28:13-37
+179            android:permission="android.permission.BIND_JOB_SERVICE" >
+179-->[com.google.android.datatransport:transport-runtime:2.2.6] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d6c61776afbd925cf87aef46a8852ce0\transformed\jetified-transport-runtime-2.2.6\AndroidManifest.xml:29:13-69
+180        </service>
+181
+182        <receiver
+182-->[com.google.android.datatransport:transport-runtime:2.2.6] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d6c61776afbd925cf87aef46a8852ce0\transformed\jetified-transport-runtime-2.2.6\AndroidManifest.xml:32:9-34:40
+183            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"
+183-->[com.google.android.datatransport:transport-runtime:2.2.6] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d6c61776afbd925cf87aef46a8852ce0\transformed\jetified-transport-runtime-2.2.6\AndroidManifest.xml:33:13-132
+184            android:exported="false" />
+184-->[com.google.android.datatransport:transport-runtime:2.2.6] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d6c61776afbd925cf87aef46a8852ce0\transformed\jetified-transport-runtime-2.2.6\AndroidManifest.xml:34:13-37
+185    </application>
+186
+187</manifest>

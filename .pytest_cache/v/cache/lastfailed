@@ -1,0 +1,19 @@
+{
+  "backend/tests/test_admin_mysql.py": true,
+  "backend/tests/test_analytics.py": true,
+  "backend/tests/test_analytics_mysql.py": true,
+  "backend/tests/test_auth_mysql.py": true,
+  "backend/tests/test_base.py": true,
+  "backend/tests/test_forecast_evaluation.py": true,
+  "backend/tests/test_incidents.py": true,
+  "backend/tests/test_mysql.py": true,
+  "backend/tests/test_postgresql.py": true,
+  "backend/tests/test_processing.py": true,
+  "backend/tests/test_prototype.py": true,
+  "backend/tests/test_scheduled_analytics.py": true,
+  "backend/tests/test_simulation.py": true,
+  "backend/tests/test_tariffs.py": true,
+  "backend/tests/test_web.py": true,
+  "backend/tests/test_iot_models.py": true,
+  "backend/tests/test_password_policy.py": true
+}

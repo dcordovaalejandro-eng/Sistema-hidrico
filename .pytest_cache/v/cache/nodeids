@@ -1,0 +1,10 @@
+[
+  "backend/tests/test_contracts.py::test_full_openapi_validation",
+  "backend/tests/test_contracts.py::test_invalid_example_rejected",
+  "backend/tests/test_contracts.py::test_iot_schema_accepts_quality_and_turbidity_channels",
+  "backend/tests/test_contracts.py::test_valid_iot_examples[estado_simulado]",
+  "backend/tests/test_contracts.py::test_valid_iot_examples[recepcion]",
+  "backend/tests/test_contracts.py::test_valid_iot_examples[rechazo]",
+  "backend/tests/test_contracts.py::test_valid_iot_examples[reloj_desconocido]",
+  "backend/tests/test_contracts.py::test_valid_iot_examples[telemetria_simulada]"
+]

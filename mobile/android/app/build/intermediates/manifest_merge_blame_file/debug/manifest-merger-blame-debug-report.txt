@@ -1,0 +1,214 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.yakuinsight.mobile"
+4    android:versionCode="1"
+5    android:versionName="1.0.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="23"
+9        android:targetSdkVersion="34" />
+10
+11    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+11-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:4:3-75
+11-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:4:20-73
+12    <uses-permission android:name="android.permission.INTERNET" />
+12-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:2:3-64
+12-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:2:20-62
+13    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+13-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:3:3-77
+13-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:3:20-75
+14    <uses-permission android:name="android.permission.VIBRATE" />
+14-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:5:3-63
+14-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:5:20-61
+15    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+15-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:6:3-78
+15-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:6:20-76
+16
+17    <queries>
+17-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:7:3-13:13
+18        <intent>
+18-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:8:5-12:14
+19            <action android:name="android.intent.action.VIEW" />
+19-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:9:7-58
+19-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:9:15-56
+20
+21            <category android:name="android.intent.category.BROWSABLE" />
+21-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:10:7-67
+21-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:10:17-65
+22
+23            <data android:scheme="https" />
+23-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:11:7-37
+23-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:11:13-35
+24        </intent>
+25        <!-- Query open documents -->
+26        <intent>
+26-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\debug\AndroidManifest.xml:15:9-17:18
+27            <action android:name="android.intent.action.OPEN_DOCUMENT_TREE" />
+27-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\debug\AndroidManifest.xml:16:13-79
+27-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\debug\AndroidManifest.xml:16:21-76
+28        </intent>
+29    </queries>
+30
+31    <uses-permission android:name="android.permission.USE_BIOMETRIC" /> <!-- suppress DeprecatedClassUsageInspection -->
+31-->[androidx.biometric:biometric:1.1.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\44398b5c0bcbbb48b71f185a7f1d4087\transformed\biometric-1.1.0\AndroidManifest.xml:24:5-72
+31-->[androidx.biometric:biometric:1.1.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\44398b5c0bcbbb48b71f185a7f1d4087\transformed\biometric-1.1.0\AndroidManifest.xml:24:22-69
+32    <uses-permission android:name="android.permission.USE_FINGERPRINT" />
+32-->[androidx.biometric:biometric:1.1.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\44398b5c0bcbbb48b71f185a7f1d4087\transformed\biometric-1.1.0\AndroidManifest.xml:27:5-74
+32-->[androidx.biometric:biometric:1.1.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\44398b5c0bcbbb48b71f185a7f1d4087\transformed\biometric-1.1.0\AndroidManifest.xml:27:22-71
+33
+34    <permission
+34-->[androidx.core:core:1.12.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\a48b025998af6606546beb70da9439b2\transformed\core-1.12.0\AndroidManifest.xml:22:5-24:47
+35        android:name="com.yakuinsight.mobile.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+35-->[androidx.core:core:1.12.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\a48b025998af6606546beb70da9439b2\transformed\core-1.12.0\AndroidManifest.xml:23:9-81
+36        android:protectionLevel="signature" />
+36-->[androidx.core:core:1.12.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\a48b025998af6606546beb70da9439b2\transformed\core-1.12.0\AndroidManifest.xml:24:9-44
+37
+38    <uses-permission android:name="com.yakuinsight.mobile.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+38-->[androidx.core:core:1.12.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\a48b025998af6606546beb70da9439b2\transformed\core-1.12.0\AndroidManifest.xml:26:5-97
+38-->[androidx.core:core:1.12.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\a48b025998af6606546beb70da9439b2\transformed\core-1.12.0\AndroidManifest.xml:26:22-94
+39
+40    <application
+40-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:14:3-31:17
+41        android:name="com.yakuinsight.mobile.MainApplication"
+41-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:14:16-47
+42        android:allowBackup="true"
+42-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:14:162-188
+43        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+43-->[androidx.core:core:1.12.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\a48b025998af6606546beb70da9439b2\transformed\core-1.12.0\AndroidManifest.xml:28:18-86
+44        android:debuggable="true"
+45        android:extractNativeLibs="false"
+46        android:icon="@mipmap/ic_launcher"
+46-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:14:81-115
+47        android:label="@string/app_name"
+47-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:14:48-80
+48        android:roundIcon="@mipmap/ic_launcher_round"
+48-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:14:116-161
+49        android:theme="@style/AppTheme"
+49-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:14:189-220
+50        android:usesCleartextTraffic="true" >
+50-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\debug\AndroidManifest.xml:6:18-53
+51        <meta-data
+51-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:15:5-83
+52            android:name="expo.modules.updates.ENABLED"
+52-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:15:16-59
+53            android:value="false" />
+53-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:15:60-81
+54        <meta-data
+54-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:16:5-105
+55            android:name="expo.modules.updates.EXPO_UPDATES_CHECK_ON_LAUNCH"
+55-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:16:16-80
+56            android:value="ALWAYS" />
+56-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:16:81-103
+57        <meta-data
+57-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:17:5-99
+58            android:name="expo.modules.updates.EXPO_UPDATES_LAUNCH_WAIT_MS"
+58-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:17:16-79
+59            android:value="0" />
+59-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:17:80-97
+60
+61        <activity
+61-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:18:5-29:16
+62            android:name="com.yakuinsight.mobile.MainActivity"
+62-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:18:15-43
+63            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode"
+63-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:18:44-134
+64            android:exported="true"
+64-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:18:256-279
+65            android:launchMode="singleTask"
+65-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:18:135-166
+66            android:screenOrientation="portrait"
+66-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:18:280-316
+67            android:theme="@style/Theme.App.SplashScreen"
+67-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:18:210-255
+68            android:windowSoftInputMode="adjustResize" >
+68-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:18:167-209
+69            <intent-filter>
+69-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:19:7-22:23
+70                <action android:name="android.intent.action.MAIN" />
+70-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:20:9-60
+70-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:20:17-58
+71
+72                <category android:name="android.intent.category.LAUNCHER" />
+72-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:21:9-68
+72-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:21:19-66
+73            </intent-filter>
+74            <intent-filter>
+74-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:23:7-28:23
+75                <action android:name="android.intent.action.VIEW" />
+75-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:9:7-58
+75-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:9:15-56
+76
+77                <category android:name="android.intent.category.DEFAULT" />
+77-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:25:9-67
+77-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:25:19-65
+78                <category android:name="android.intent.category.BROWSABLE" />
+78-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:10:7-67
+78-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:10:17-65
+79
+80                <data android:scheme="com.yakuinsight.mobile" />
+80-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:11:7-37
+80-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:11:13-35
+81            </intent-filter>
+82        </activity>
+83        <activity
+83-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:30:5-106
+84            android:name="com.facebook.react.devsupport.DevSettingsActivity"
+84-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:30:15-79
+85            android:exported="false" />
+85-->D:\proyectos\SISTEMA HIDRICO\mobile\android\app\src\main\AndroidManifest.xml:30:80-104
+86
+87        <provider
+87-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\debug\AndroidManifest.xml:21:9-30:20
+88            android:name="expo.modules.filesystem.FileSystemFileProvider"
+88-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\debug\AndroidManifest.xml:22:13-74
+89            android:authorities="com.yakuinsight.mobile.FileSystemFileProvider"
+89-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\debug\AndroidManifest.xml:23:13-74
+90            android:exported="false"
+90-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\debug\AndroidManifest.xml:24:13-37
+91            android:grantUriPermissions="true" >
+91-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\debug\AndroidManifest.xml:25:13-47
+92            <meta-data
+92-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\debug\AndroidManifest.xml:27:13-29:70
+93                android:name="android.support.FILE_PROVIDER_PATHS"
+93-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\debug\AndroidManifest.xml:28:17-67
+94                android:resource="@xml/file_system_provider_paths" />
+94-->[:expo-file-system] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-file-system\android\build\intermediates\merged_manifest\debug\AndroidManifest.xml:29:17-67
+95        </provider>
+96
+97        <meta-data
+97-->[:expo-modules-core] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-modules-core\android\build\intermediates\merged_manifest\debug\AndroidManifest.xml:9:9-11:89
+98            android:name="org.unimodules.core.AppLoader#react-native-headless"
+98-->[:expo-modules-core] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-modules-core\android\build\intermediates\merged_manifest\debug\AndroidManifest.xml:10:13-79
+99            android:value="expo.modules.adapters.react.apploader.RNHeadlessAppLoader" />
+99-->[:expo-modules-core] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-modules-core\android\build\intermediates\merged_manifest\debug\AndroidManifest.xml:11:13-86
+100        <meta-data
+100-->[:expo-modules-core] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-modules-core\android\build\intermediates\merged_manifest\debug\AndroidManifest.xml:12:9-15:45
+101            android:name="com.facebook.soloader.enabled"
+101-->[:expo-modules-core] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-modules-core\android\build\intermediates\merged_manifest\debug\AndroidManifest.xml:13:13-57
+102            android:value="true" />
+102-->[:expo-modules-core] D:\proyectos\SISTEMA HIDRICO\mobile\node_modules\expo-modules-core\android\build\intermediates\merged_manifest\debug\AndroidManifest.xml:14:13-33
+103
+104        <provider
+104-->[androidx.emoji2:emoji2:1.2.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d18f42b4ba3c3565a539149b18a46937\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:24:9-32:20
+105            android:name="androidx.startup.InitializationProvider"
+105-->[androidx.emoji2:emoji2:1.2.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d18f42b4ba3c3565a539149b18a46937\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:25:13-67
+106            android:authorities="com.yakuinsight.mobile.androidx-startup"
+106-->[androidx.emoji2:emoji2:1.2.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d18f42b4ba3c3565a539149b18a46937\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:26:13-68
+107            android:exported="false" >
+107-->[androidx.emoji2:emoji2:1.2.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d18f42b4ba3c3565a539149b18a46937\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:27:13-37
+108            <meta-data
+108-->[androidx.emoji2:emoji2:1.2.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d18f42b4ba3c3565a539149b18a46937\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:29:13-31:52
+109                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+109-->[androidx.emoji2:emoji2:1.2.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d18f42b4ba3c3565a539149b18a46937\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:30:17-75
+110                android:value="androidx.startup" />
+110-->[androidx.emoji2:emoji2:1.2.0] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\d18f42b4ba3c3565a539149b18a46937\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:31:17-49
+111            <meta-data
+111-->[androidx.lifecycle:lifecycle-process:2.4.1] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\0fea0d4e90d66b98394d954d8f11ae1e\transformed\jetified-lifecycle-process-2.4.1\AndroidManifest.xml:31:13-33:52
+112                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+112-->[androidx.lifecycle:lifecycle-process:2.4.1] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\0fea0d4e90d66b98394d954d8f11ae1e\transformed\jetified-lifecycle-process-2.4.1\AndroidManifest.xml:32:17-78
+113                android:value="androidx.startup" />
+113-->[androidx.lifecycle:lifecycle-process:2.4.1] D:\tools\yaku-android-build\gradle\caches\8.8\transforms\0fea0d4e90d66b98394d954d8f11ae1e\transformed\jetified-lifecycle-process-2.4.1\AndroidManifest.xml:33:17-49
+114        </provider>
+115    </application>
+116
+117</manifest>
