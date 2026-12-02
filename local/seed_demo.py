@@ -40,7 +40,11 @@ CALIBRATION = {
     'caudal': ('caudal_lmin', 0, 100), 'nivel': ('nivel_cm', 0, 100),
     'presion': ('presion_kpa', 0, 1000), 'ph': ('ph', 0, 14),
     'turbidez': ('turbidez_ntu', 0, 1000),
+    # Totalizador del caudalímetro (litros acumulados): el servidor deriva de él
+    # el consumo horario de las horas que transmite el prototipo virtual.
+    'totalizador': ('contador_l', 0, 1_000_000_000),
 }
+TOTALIZER = 'totalizador'
 
 
 def main():
@@ -87,8 +91,9 @@ def main():
                           VALUES(:i,:uid,:cred,'virtual-1.0','simulado') RETURNING id""",
                        i=inst, uid=uid, cred=credential).scalar_one()
             for channel, (magnitude, lo, hi) in CALIBRATION.items():
+                kind = 'caudal' if channel == TOTALIZER else channel
                 sensor = q("""INSERT INTO sensores(instalacion_id,dispositivo_id,punto_id,canal,tipo)
-                              VALUES(:i,:d,:p,:ch,:ch) RETURNING id""", i=inst, d=device, p=point, ch=channel).scalar_one()
+                              VALUES(:i,:d,:p,:ch,:t) RETURNING id""", i=inst, d=device, p=point, ch=channel, t=kind).scalar_one()
                 q("""INSERT INTO calibraciones_sensor(sensor_id,version,vigente_desde,parametros_json)
                      VALUES(:s,1,'2026-01-01T00:00:00Z',CAST(:p AS jsonb))""", s=sensor,
                   p=json.dumps({'schema_version': 1, 'magnitud': magnitude, 'minimo': lo, 'maximo': hi}))
@@ -125,15 +130,22 @@ def main():
                                 'b': (stamp + timedelta(hours=1)).replace(tzinfo=None), 'v': round(litres, 3)})
             if i % 40 == 0:
                 print(f'  lecturas {i}/{HOURS}')
+        # Hora en curso: queda disponible al cerrarse (actualizado_en = fin) y
+        # cubre el tramo previo al arranque del prototipo, que solo completa las horas siguientes.
+        daily = math.sin(2 * math.pi * (((end - timedelta(hours=5)).hour) - 7) / 24)
+        consumption.append({'p': point, 'a': end.replace(tzinfo=None),
+                            'b': (end + timedelta(hours=1)).replace(tzinfo=None),
+                            'v': round(max(1, 42 + 13 * daily + rng.gauss(0, 1.3)), 3)})
         with engine.begin() as c:
+            # Cada hora de consumo queda disponible justo al cerrarse (actualizado_en = fin).
+            # Se fija en el INSERT: un trigger reescribe actualizado_en=now() en cada UPDATE,
+            # y con cualquier retraso el pronóstico (que nunca usa datos futuros) descarta todo.
             c.execute(text("""INSERT INTO consumo_historico(punto_id,inicio_utc,fin_utc,granularidad,volumen_l,
-                cobertura,calidad,metodo,version_calculo,origen)
-                VALUES(:p,:a,:b,'hora',:v,1,'completo','agregacion','demo-1','simulado')"""), consumption)
+                cobertura,calidad,metodo,version_calculo,origen,actualizado_en)
+                VALUES(:p,:a,:b,'hora',:v,1,'completo','agregacion','demo-1','simulado',:b)"""), consumption)
             # Simular llegada en vivo: la analítica solo usa lo disponible en cada momento.
             c.execute(text("""UPDATE mensajes_iot SET recibido_en=capturado_en + INTERVAL '5 seconds'
                 WHERE dispositivo_id=:d"""), {'d': device})
-            c.execute(text("""UPDATE consumo_historico SET actualizado_en=fin_utc + INTERVAL '1 minute'
-                WHERE punto_id=:p"""), {'p': point})
 
         login = client.post('/api/v1/auth/android/login', json={'email': EMAIL, 'password': PASSWORD})
         assert login.status_code == 200, login.text

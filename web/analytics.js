@@ -96,6 +96,7 @@ document.addEventListener('submit',async event=>{
     const end=values.to?new Date(values.to):new Date(),start=values.from?new Date(values.from):new Date(end.getTime()-values.days*86400000);
     if(start>=end||end-start>90*86400000||end>new Date()){analyticsError='Elige un rango pasado de hasta 90 días.';analyticsFeedback();return;}
     analyticsSession={...analyticsSession,...values};alertPage=0;
+    history.replaceState(null,'',location.pathname+(values.origin==='simulado'?'?origen=simulado':'')+location.hash);
   }else{alertFilters=values;alertPage=0;}
   await loadAnalytics(false,id==='analytics-alert-filters');
 });

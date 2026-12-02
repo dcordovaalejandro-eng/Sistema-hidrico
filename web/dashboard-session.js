@@ -24,7 +24,7 @@ function dashboardNeedsConfiguration(){return location.pathname==='/dashboard/co
 function syncAnalyticsSession(){
   const requestedOrigin=new URLSearchParams(location.search).get('origen');
   analyticsSession=dashboardState.installation?{api:'',installation:dashboardState.installation,origin:requestedOrigin==='simulado'?'simulado':'real',days:'14',horizon:'24',variable:'',token:dashboardState.token}:null;
-  analyticsResult=null;analyticsAlerts=[];analyticsError='';analyticsUpdated=null;alertPage=0;
+  analyticsResult=null;analyticsAlerts=[];if(typeof liveHtml!=='undefined')liveHtml='';analyticsError='';analyticsUpdated=null;alertPage=0;
 }
 async function loadDashboardContext(preferredOrg='',preferredInstallation=''){
   dashboardState.orgs=await dashboardList('/organizaciones');

@@ -62,7 +62,7 @@ if (-not $SinPrototipo) {
 
 # 5. Abrir las páginas cuando cada servidor responda (proceso oculto aparte)
 if (-not $SinNavegador) {
-    $urls = @('http://127.0.0.1:8000')
+    $urls = @('http://127.0.0.1:8000/?origen=simulado')
     if (-not $SinPrototipo) { $urls += 'http://127.0.0.1:8100' }
     $opener = ($urls | ForEach-Object {
         $port = ([uri]$_).Port
@@ -73,7 +73,7 @@ if (-not $SinNavegador) {
 
 # 6. Servidor web + API
 Write-Host ''
-Write-Host 'Dashboard:          http://127.0.0.1:8000'
+Write-Host 'Dashboard:          http://127.0.0.1:8000/?origen=simulado'
 if (-not $SinPrototipo) { Write-Host 'Prototipo virtual:  http://127.0.0.1:8100' }
 Write-Host '(Ctrl+C para detener todo)'
 try {

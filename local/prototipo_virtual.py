@@ -7,7 +7,7 @@ envía telemetría al API local con el mismo contrato que el hardware
 pueden modificar los datos: valores manuales, fallas de sensor, fugas, bomba,
 corte de red, intervalo de envío, etc.
 
-Uso:  python local/prototipo_virtual.py [--puerto 8100] [--intervalo 10]
+Uso:  python local/prototipo_virtual.py [--puerto 8100] [--intervalo 2]
 """
 import argparse
 import json
@@ -36,10 +36,22 @@ DEVICE_UID = 'YAKU-VIRTUAL-001'
 DEVICE_CREDENTIAL = 'local-prototipo-virtual-solo-en-esta-laptop'
 ENDPOINT = 'http://127.0.0.1:8000/api/v1/iot/mensajes'
 PAGE = Path(__file__).resolve().parent / 'prototipo_web' / 'index.html'
+# El totalizador sobrevive a reinicios del prototipo: el servidor calcula el consumo
+# por diferencias, así un reinicio a mitad de hora no deja la hora incompleta.
+COUNTER_FILE = Path(__file__).resolve().parent / 'logs' / 'totalizador.json'
+COUNTER_EPOCH = 1
 
 TANK_L, TANK_CM = 5000, 100           # 50 L por cm
-PUMP_ON_CM, PUMP_OFF_CM, PUMP_LMIN = 55, 90, 45
+# La bomba arranca en 66 cm: en operación normal el nivel no cruza el mínimo
+# de alerta del dashboard (62 cm); solo un corte, una fuga o un pico lo bajan.
+PUMP_ON_CM, PUMP_OFF_CM, PUMP_LMIN = 66, 92, 45
+START_CM = 78
 MAX_QUEUE = 5000
+QUALITY_TAU_MIN = 3.0                 # la calidad del agua cambia gradualmente (minutos físicos)
+BASE_PH, BASE_NTU = 7.1, 1.1
+# Umbrales de alerta: los mismos que la configuración de la instalación demo (seed_demo.py).
+THRESHOLDS = {'nivel_min_cm': 62, 'presion_min_kpa': 240, 'ph_min': 6.5, 'ph_max': 8.5,
+              'turbidez_max_ntu': 5}
 # canal: (magnitud, mínimo y máximo calibrados en el servidor)
 SENSORS = {
     'caudal': ('caudal_lmin', 0, 100),
@@ -65,12 +77,18 @@ class Device:
         self.endpoint = endpoint
         self.lock = threading.Lock()
         self.rng = random.Random()
-        self.level = 59.0
+        self.level = float(START_CM)
         self.pump = False
+        self.dry_protect = False
+        self.counter_l = self.load_counter()
+        self.counter_saved = time.monotonic()
+        self.quality = {'ph': BASE_PH, 'turbidez': BASE_NTU}
         self.truth = {}
         self.inflow = self.outflow = 0.0
         self.controls = default_controls()
         self.paused = False
+        self.offline = False          # WiFi caído: el ESP32 guarda los mensajes en memoria
+        self.overflow = 0.0           # L/min que rebosan por la tapa del tanque
         self.interval = interval
         self.accel = accel
         self.boot_id = str(uuid.uuid4())
@@ -85,6 +103,23 @@ class Device:
         self.stop = threading.Event()
         self.physics(0)
 
+    # ---------- totalizador ----------
+    @staticmethod
+    def load_counter():
+        try:
+            return float(json.loads(COUNTER_FILE.read_text(encoding='utf-8'))['litros'])
+        except (OSError, ValueError, KeyError, TypeError):
+            return 0.0
+
+    def save_counter(self, force=False):
+        if force or time.monotonic() - self.counter_saved > 10:
+            try:
+                COUNTER_FILE.parent.mkdir(parents=True, exist_ok=True)
+                COUNTER_FILE.write_text(json.dumps({'litros': round(self.counter_l, 3)}), encoding='utf-8')
+            except OSError:
+                pass
+            self.counter_saved = time.monotonic()
+
     # ---------- física ----------
     def physics(self, seconds):
         c = self.controls
@@ -92,7 +127,12 @@ class Device:
         hour = (now - timedelta(hours=5)).hour + now.minute / 60          # hora de Lima
         demand = max(0.0, (17 + 2 * math.sin(2 * math.pi * (hour - 7) / 24)) * c['demanda'])
         wanted_out = demand + c['fuga_lmin']
-        if c['bomba'] == 'auto':
+        # Protección contra marcha en seco: en automático la bomba no arranca
+        # (o se detiene) si la red pública no tiene agua.
+        self.dry_protect = c['bomba'] == 'auto' and not c['suministro']
+        if self.dry_protect:
+            self.pump = False
+        elif c['bomba'] == 'auto':
             if self.level <= PUMP_ON_CM:
                 self.pump = True
             elif self.level >= PUMP_OFF_CM:
@@ -108,16 +148,33 @@ class Device:
             out_l = min(wanted_out * minutes, available)
             self.outflow = out_l / minutes
             litres = self.level * TANK_L / TANK_CM + self.inflow * minutes - out_l
+            excess = max(0.0, litres - TANK_L)
+            self.overflow = excess / minutes
             self.level = min(TANK_CM, max(0.0, litres * TANK_CM / TANK_L))
         else:
             self.outflow = wanted_out if self.level > 0 else 0.0
+        targets = {'ph': min(14.0, max(0.0, BASE_PH + c['ph_offset'])),
+                   'turbidez': max(0.0, BASE_NTU + c['turbidez_extra'])}
+        k = 1 - math.exp(-minutes / QUALITY_TAU_MIN) if minutes > 0 else 0.0
+        for key, target in targets.items():
+            self.quality[key] += (target - self.quality[key]) * k
         self.truth = {
             'caudal': self.outflow,
             'nivel': self.level,
-            'presion': max(0.0, 175 + 0.95 * self.level - 1.6 * c['fuga_lmin'] * (self.level > 0)),
-            'ph': min(14.0, max(0.0, 7.1 + c['ph_offset'])),
-            'turbidez': max(0.0, 1.1 + c['turbidez_extra']),
+            'presion': self.pressure(),
+            'ph': self.quality['ph'],
+            'turbidez': self.quality['turbidez'],
         }
+        self.targets = targets
+
+    def pressure(self):
+        # Columna de agua de la torre + nivel del tanque, menos pérdidas por
+        # fricción (crecen con el caudal) y por la fuga. Con el tanque casi
+        # vacío entra aire y la presión cae a cero.
+        head = 200 + 0.95 * self.level
+        losses = 0.02 * self.outflow ** 2 + 1.6 * self.controls['fuga_lmin']
+        drained = min(1.0, self.level / 5.0)
+        return max(0.0, (head - losses) * drained)
 
     def compose(self):
         noise = {'caudal': .3, 'nivel': .15, 'presion': 1.0, 'ph': .04, 'turbidez': .07}
@@ -135,6 +192,8 @@ class Device:
             readings.append({'canal': canal, 'magnitud': magnitude,
                              'valor': round(min(hi, max(lo, value)), 3), 'calidad': 'valida',
                              'error_codigo': None, 'contador_epoch': None})
+        readings.append({'canal': 'totalizador', 'magnitud': 'contador_l', 'valor': round(self.counter_l, 3),
+                         'calidad': 'valida', 'error_codigo': None, 'contador_epoch': COUNTER_EPOCH})
         return readings
 
     # ---------- envío ----------
@@ -170,6 +229,18 @@ class Device:
             return None, {}
 
     def flush(self):
+        if self.offline:
+            if self.queue:
+                message = self.queue[-1]
+                with self.lock:
+                    self.last = {'hora': datetime.now().strftime('%H:%M:%S'), 'secuencia': message['secuencia'],
+                                 'lecturas': {r['canal']: r['valor'] for r in message['lecturas']},
+                                 'estado': 'en_cola', 'detalle': f'Sin WiFi: {len(self.queue)} en memoria'}
+                    if not self.log or self.log[0].get('estado') != 'en_cola':
+                        self.log.appendleft(self.last)
+                    else:
+                        self.log[0] = self.last
+            return
         while self.queue:
             message = self.queue[0]
             status, body = self.post(message)
@@ -203,6 +274,10 @@ class Device:
             now = time.monotonic()
             with self.lock:
                 self.physics((now - previous) * self.accel)
+                # El totalizador avanza en tiempo REAL (sin la aceleración de la física):
+                # así el consumo horario que deriva el servidor es realista.
+                self.counter_l += self.outflow * (now - previous) / 60
+                self.save_counter()
                 due = (not self.paused and now >= self.next_send) or self.send_now.is_set()
                 if due:
                     self.send_now.clear()
@@ -219,8 +294,14 @@ class Device:
             return {
                 'dispositivo': DEVICE_UID, 'endpoint': self.endpoint,
                 'fisica': {'nivel_cm': self.level, 'caudal_lmin': self.outflow, 'entrada_lmin': self.inflow,
-                           'bomba': self.pump, **{k: v for k, v in self.truth.items() if k in ('presion', 'ph', 'turbidez')}},
-                'controles': {**self.controls, 'pausado': self.paused, 'intervalo': self.interval,
+                           'bomba': self.pump, 'proteccion_seco': self.dry_protect,
+                           'totalizador_l': self.counter_l, 'rebose_lmin': self.overflow,
+                           'objetivo': self.targets,
+                           **{k: v for k, v in self.truth.items() if k in ('presion', 'ph', 'turbidez')}},
+                'umbrales': THRESHOLDS,
+                'bomba_rango_cm': [PUMP_ON_CM, PUMP_OFF_CM],
+                'controles': {**self.controls, 'pausado': self.paused, 'sin_wifi': self.offline,
+                              'intervalo': self.interval,
                               'acelerar': self.accel},
                 'lecturas': self.last_readings,
                 'envio': {'enviados': self.sent, 'rechazados': self.rejected, 'en_cola': len(self.queue),
@@ -248,6 +329,7 @@ class Control(BaseModel):
     intervalo: float | None = Field(default=None, ge=1, le=120)
     acelerar: float | None = Field(default=None, ge=1, le=300)
     nivel_fisico: float | None = Field(default=None, ge=0, le=100)
+    sin_wifi: bool | None = None
     sensores: dict[Literal['caudal', 'nivel', 'presion', 'ph', 'turbidez'], SensorControl] | None = None
 
 
@@ -279,9 +361,15 @@ def create_app(device: Device) -> FastAPI:
                 device.accel = data['acelerar']
             if 'nivel_fisico' in data:
                 device.level = data['nivel_fisico']
+            if 'sin_wifi' in data:
+                device.offline = data['sin_wifi']
             for canal, ctl in data.get('sensores', {}).items():
                 device.controls['sensores'][canal] = ctl
             device.physics(0)
+        # Un cambio en lo que miden los sensores se transmite de inmediato,
+        # así el dashboard lo refleja sin esperar al siguiente intervalo.
+        if data.keys() - {'pausado', 'intervalo', 'acelerar', 'sin_wifi'} and not device.paused:
+            device.send_now.set()
         return device.snapshot()
 
     @app.post('/api/enviar')
@@ -294,8 +382,11 @@ def create_app(device: Device) -> FastAPI:
         with device.lock:
             device.controls = default_controls()
             device.paused = False
-            device.level = 59.0
+            device.offline = False
+            device.level = float(START_CM)
+            device.quality = {'ph': BASE_PH, 'turbidez': BASE_NTU}
             device.physics(0)
+        device.send_now.set()
         return device.snapshot()
 
     return app
@@ -304,7 +395,7 @@ def create_app(device: Device) -> FastAPI:
 def main():
     parser = argparse.ArgumentParser(description='Prototipo virtual HidroSense')
     parser.add_argument('--puerto', type=int, default=8100)
-    parser.add_argument('--intervalo', type=float, default=10, help='segundos entre envíos')
+    parser.add_argument('--intervalo', type=float, default=2, help='segundos entre envíos')
     parser.add_argument('--acelerar', type=float, default=20,
                         help='aceleración de la física del tanque (las horas de captura son reales)')
     parser.add_argument('--endpoint', default=ENDPOINT)
@@ -317,6 +408,7 @@ def main():
         uvicorn.run(create_app(device), host='127.0.0.1', port=args.puerto, log_level='warning')
     finally:
         device.stop.set()
+        device.save_counter(force=True)
 
 
 if __name__ == '__main__':

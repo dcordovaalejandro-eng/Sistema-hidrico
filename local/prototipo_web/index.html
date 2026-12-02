@@ -18,7 +18,8 @@ canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
 canvas.drag{cursor:grabbing}
 .topbar{position:absolute;left:16px;top:14px;right:16px;display:flex;gap:10px;align-items:center;pointer-events:none}
 .brand{display:flex;flex-direction:column;background:rgba(255,255,255,.86);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:12px;padding:8px 14px;pointer-events:auto}
-.brand b{font-size:15px;color:var(--navy)} .brand span{font-size:12px;color:var(--muted)}
+.brand{min-width:0;max-width:46%} .brand b{font-size:15px;color:var(--navy);white-space:nowrap} .brand span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tool{white-space:nowrap}
 .spacer{flex:1}
 .tool{pointer-events:auto;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font:inherit;color:var(--ink);cursor:pointer}
 .tool[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -66,7 +67,10 @@ input[type=range]:disabled{opacity:.35}
 .sensor-head b{font-size:14px} .sensor-head small{color:var(--muted)}
 .sent{font-variant-numeric:tabular-nums;font-weight:700;color:var(--navy)}
 .scen{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.scen button{text-align:left}
+.scen button{text-align:left;position:relative}
+.scen button[aria-pressed=true]{padding-right:62px;background:#fff1d6;border-color:var(--warn);color:#6b4500;font-weight:600}
+.scen button[aria-pressed=true]::after{content:'ACTIVO';position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:9px;letter-spacing:.05em;background:var(--warn);color:#fff;border-radius:5px;padding:1px 5px}
+.scen-note{font-size:12px;color:var(--muted);margin:0 0 8px}
 .switch{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--muted)}
 .log{list-style:none;margin:0;padding:0;font-size:12px}
 .log li{display:grid;grid-template-columns:58px 40px 78px 1fr;gap:6px;padding:5px 0;border-bottom:1px dashed var(--line);align-items:center}
@@ -75,6 +79,60 @@ input[type=range]:disabled{opacity:.35}
 .log .vals{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .err{display:none;background:#fde2e2;color:#a12b2b;border-radius:10px;padding:8px 10px;margin-bottom:10px}
 a{color:var(--navy)}
+/* estado del sistema sobre la escena */
+.sys{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100% - 32px);
+  background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:12px;padding:8px 14px;box-shadow:0 6px 20px rgba(20,33,61,.10);font-size:13px}
+.sys b{white-space:nowrap} .sys span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sys.warn{border-color:#f0c36a;background:rgba(255,248,232,.95)} .sys.bad{border-color:#f2b8c2;background:rgba(255,244,246,.95)}
+.sys.warn b{color:#8a5a00} .sys.bad b{color:#a12b2b}
+/* etiquetas 3D con estado */
+.label.warn .box{border-color:#f0c36a;background:rgba(255,248,232,.97)} .label.warn .v{color:#8a5a00}
+.label.bad .box{border-color:#f2b8c2;background:rgba(255,244,246,.97)} .label.bad .v{color:#a12b2b}
+.label .trend{color:var(--muted);font-size:10px}
+/* tarjetas de sensor: estado y minigráfica */
+.sensor-val{display:flex;align-items:center;gap:6px}
+.st{font-size:10px;font-weight:700;border-radius:6px;padding:1px 6px;letter-spacing:.03em;text-transform:uppercase}
+.st:empty{display:none}
+.st.ok{background:#dff5ea;color:#11704a} .st.warn{background:#fff1d6;color:#8a5a00} .st.bad{background:#fde2e2;color:#a12b2b}
+.sensor.warn .sent{color:#8a5a00} .sensor.bad .sent{color:#a12b2b}
+.spark{display:block;width:100%;height:34px;margin-top:6px}
+.spark .ln{fill:none;stroke:var(--navy);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.spark .ar{fill:#0b3d9114;stroke:none}
+.spark .th{stroke:var(--warn);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.spark .pt{fill:var(--navy)}
+.sensor.warn .spark .ln{stroke:var(--warn)} .sensor.warn .spark .pt{fill:var(--warn)} .sensor.warn .spark .ar{fill:#d48a0014}
+.sensor.bad .spark .ln{stroke:var(--bad)} .sensor.bad .spark .pt{fill:var(--bad)} .sensor.bad .spark .ar{fill:#d6454514}
+.spark-cap{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+/* escenarios por categoría */
+.scen-cat{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 6px}
+.scen-cat:first-of-type{margin-top:4px}
+.scen button.act{border-style:dashed}
+/* barra de componentes y ficha de enfoque */
+.focusbar{position:absolute;left:16px;right:16px;top:74px;display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;pointer-events:auto}
+.focusbar button{flex:none;font:inherit;font-size:12px;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;color:var(--ink)}
+.focusbar button:hover{border-color:#b7c4d8}
+.focusbar button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.focus-card{position:absolute;left:16px;top:116px;width:310px;max-width:calc(100% - 32px);background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(20,33,61,.14);padding:12px 14px;font-size:13px}
+.focus-card[hidden]{display:none}
+.fc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.fc-head small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.fc-head b{font-size:16px;color:var(--navy)}
+.fc-close{border:0;background:var(--chip);border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:16px;color:var(--ink)}
+.focus-card p{margin:6px 0 8px;color:var(--muted);line-height:1.45}
+.focus-card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
+.focus-card dt{color:var(--muted)} .focus-card dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.fc-wire{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
+.swatch{display:inline-block;width:18px;height:6px;border-radius:3px;flex:none}
+.label .box{pointer-events:auto;cursor:pointer}
+.label .box:hover{border-color:#9fb0c8}
+/* conexiones del ESP32 */
+.wires{list-style:none;margin:0;padding:0}
+.wires li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:6px 4px;border-radius:8px;cursor:pointer}
+.wires li:hover{background:var(--chip)}
+.wires li small{display:block;color:var(--muted);font-size:11px}
+.wires .chip{font-size:10px}
+@media (max-width:900px){ .focus-card{top:auto;bottom:90px} }
 @media (max-width:900px){
   .app{grid-template-columns:1fr;grid-template-rows:56vh auto;height:auto}
   .stage{height:56vh} aside{border-left:0;border-top:1px solid var(--line)}
@@ -88,11 +146,18 @@ a{color:var(--navy)}
     <div class="topbar">
       <div class="brand"><b>HidroSense · prototipo virtual</b><span id="device">YAKU-VIRTUAL-001</span></div>
       <div class="spacer"></div>
+      <button class="tool" id="wiresBtn" aria-pressed="true" title="Mostrar u ocultar el cableado">Cables</button>
       <button class="tool" id="spin" aria-pressed="true">Girar</button>
-      <button class="tool" id="resetView">Centrar vista</button>
+      <button class="tool" id="resetView">Vista general</button>
+    </div>
+    <div class="focusbar" id="focusbar" aria-label="Enfocar un componente"></div>
+    <div class="focus-card" id="focusCard" hidden role="dialog" aria-live="polite">
+      <div class="fc-head"><div><small id="fcKind"></small><b id="fcTitle"></b></div><button class="fc-close" id="fcClose" aria-label="Volver a la vista general">×</button></div>
+      <p id="fcDesc"></p><dl id="fcData"></dl><div id="fcWire"></div>
     </div>
     <div id="labels"></div>
-    <div class="hint">Arrastra para girar · rueda para acercar · doble clic para centrar</div>
+    <div class="sys" id="sys" role="status" aria-live="polite"><span class="dot"></span><b>Conectando…</b></div>
+    <div class="hint">Arrastra para girar · rueda para acercar · clic en un componente para enfocarlo · doble clic: vista general</div>
   </section>
 
   <aside>
@@ -108,11 +173,14 @@ a{color:var(--navy)}
       <div class="row">
         <button class="btn primary" id="sendNow">Enviar ahora</button>
         <button class="btn" id="pause">Pausar</button>
-        <a href="http://127.0.0.1:8000/dashboard" target="_blank" rel="noopener" style="margin-left:auto;font-size:13px">Abrir dashboard ↗</a>
+        <a href="http://127.0.0.1:8000/dashboard?origen=simulado" target="_blank" rel="noopener" style="margin-left:auto;font-size:13px">Abrir dashboard ↗</a>
       </div>
       <div class="field"><label for="intervalo">Intervalo</label><input type="range" id="intervalo" min="1" max="60" step="1"><output id="o-intervalo"></output></div>
       <div class="field"><label for="acelerar">Velocidad física</label><input type="range" id="acelerar" min="1" max="200" step="1"><output id="o-acelerar"></output></div>
     </div>
+
+    <h2>Conexiones del ESP32</h2>
+    <div class="card"><ul class="wires" id="wires"></ul></div>
 
     <h2>Sensores · datos que se envían</h2>
     <div class="card" id="sensors"></div>
@@ -131,14 +199,34 @@ a{color:var(--navy)}
     </div>
 
     <h2>Escenarios rápidos</h2>
+    <p class="scen-note" id="scenNote">Clic para activar o desactivar. Se pueden combinar.</p>
+    <div class="scen-cat">Calidad y pérdidas de agua</div>
     <div class="scen">
-      <button class="btn" data-scen="fuga">💧 Fuga en tubería</button>
-      <button class="btn" data-scen="turbia">🟤 Agua turbia</button>
-      <button class="btn" data-scen="acido">🧪 pH ácido</button>
-      <button class="btn" data-scen="corte">🚱 Corte de red</button>
-      <button class="btn" data-scen="falla">⚠️ Falla sensor de nivel</button>
-      <button class="btn" data-scen="pico">📈 Pico de demanda</button>
-      <button class="btn primary" data-scen="normal" style="grid-column:1/-1;text-align:center">Volver a operación normal</button>
+      <button class="btn" data-scen="fuga" title="12 L/min perdidos después del caudalímetro: sube el caudal y baja la presión">💧 Fuga en tubería</button>
+      <button class="btn" data-scen="turbia" title="La turbidez sube gradualmente hasta ~36 NTU (máximo 5)">🟤 Agua turbia</button>
+      <button class="btn" data-scen="acido" title="El pH baja gradualmente a ~5,5 (mínimo 6,5)">🧪 pH ácido</button>
+      <button class="btn" data-scen="alcalino" title="El pH sube gradualmente a ~8,9 (máximo 8,5)">🧴 pH alcalino</button>
+    </div>
+    <div class="scen-cat">Red, demanda y bomba</div>
+    <div class="scen">
+      <button class="btn" data-scen="corte" title="Sin agua de la red: la bomba se protege y el tanque se vacía">🚱 Corte de red</button>
+      <button class="btn" data-scen="pico" title="Demanda ×2,4: el tanque baja más rápido y la presión cae por fricción">📈 Pico de demanda</button>
+      <button class="btn" data-scen="cero" title="Edificio sin consumo: el caudal cae a cero">🌙 Edificio sin consumo</button>
+      <button class="btn" data-scen="bomba_falla" title="La bomba no arranca: el nivel baja hasta vaciar el tanque">🛑 Bomba averiada</button>
+      <button class="btn" data-scen="bomba_trabada" title="El relé queda pegado: la bomba no se apaga y el tanque rebosa">♨️ Bomba trabada (rebose)</button>
+    </div>
+    <div class="scen-cat">Sensores y comunicación</div>
+    <div class="scen">
+      <button class="btn" data-scen="falla" title="El sensor ultrasónico deja de responder: se envía sin_dato">⚠️ Falla sensor de nivel</button>
+      <button class="btn" data-scen="falla_caudal" title="El caudalímetro deja de responder (el totalizador sigue)">⚠️ Falla caudalímetro</button>
+      <button class="btn" data-scen="falla_calidad" title="La sonda de pH y turbidez deja de responder">⚠️ Falla sonda de calidad</button>
+      <button class="btn" data-scen="wifi" title="El ESP32 pierde WiFi: guarda los mensajes en memoria y los reenvía en orden al volver">📶 Sin WiFi</button>
+    </div>
+    <div class="scen-cat">Acciones inmediatas</div>
+    <div class="scen">
+      <button class="btn act" data-act="vaciar" title="Deja el tanque en 8 cm">⬇️ Vaciar tanque</button>
+      <button class="btn act" data-act="llenar" title="Deja el tanque en 99 cm">⬆️ Llenar tanque</button>
+      <button class="btn primary" data-scen="normal" style="grid-column:1/-1;text-align:center;margin-top:6px">Volver a operación normal</button>
     </div>
 
     <h2>Registro de envíos</h2>
@@ -157,6 +245,50 @@ const SENSORS = [
   {id:'turbidez', name:'Turbidez',  unit:'NTU',   min:0, max:100, step:0.1, dec:2, where:'Sonda de calidad'},
 ];
 let S = null;                 // último estado del servidor
+// Estado de cada lectura según los umbrales de alerta de la instalación.
+function sensorStatus(canal, r){
+  if(!r) return {lvl:'', msg:'', short:''};
+  if(r.calidad === 'sin_dato') return {lvl:'bad', msg:'Sensor de ' + canal + ' sin respuesta', short:'falla'};
+  const u = (S && S.umbrales) || {}, v = r.valor;
+  switch(canal){
+    case 'nivel':
+      if(v < u.nivel_min_cm/2) return {lvl:'bad', msg:'Nivel crítico', short:'crítico'};
+      if(v < u.nivel_min_cm) return {lvl:'warn', msg:'Nivel bajo', short:'bajo'};
+      break;
+    case 'presion':
+      if(v < u.presion_min_kpa - 60) return {lvl:'bad', msg:'Presión muy baja', short:'muy baja'};
+      if(v < u.presion_min_kpa) return {lvl:'warn', msg:'Presión baja', short:'baja'};
+      break;
+    case 'ph':
+      if(v < u.ph_min - 1 || v > u.ph_max + 1) return {lvl:'bad', msg: v < u.ph_min ? 'pH muy ácido' : 'pH muy alcalino', short:'fuera'};
+      if(v < u.ph_min) return {lvl:'warn', msg:'pH ácido', short:'ácido'};
+      if(v > u.ph_max) return {lvl:'warn', msg:'pH alcalino', short:'alcalino'};
+      break;
+    case 'turbidez':
+      if(v > u.turbidez_max_ntu * 4) return {lvl:'bad', msg:'Agua muy turbia', short:'muy alta'};
+      if(v > u.turbidez_max_ntu) return {lvl:'warn', msg:'Agua turbia', short:'alta'};
+      break;
+  }
+  return {lvl:'ok', msg:'', short:'normal'};
+}
+const THRESHOLD_LINE = {nivel:u=>u.nivel_min_cm, presion:u=>u.presion_min_kpa, ph:u=>u.ph_min, turbidez:u=>u.turbidez_max_ntu};
+function sparkline(id, values, dec, unit){
+  const svg = $('sp-'+id), pts = values.filter(v => v != null);
+  if(pts.length < 2){ svg.innerHTML = ''; $('spr-'+id).textContent = ''; return; }
+  const th = THRESHOLD_LINE[id] && S.umbrales ? THRESHOLD_LINE[id](S.umbrales) : null;
+  let lo = Math.min(...pts), hi = Math.max(...pts);
+  if(th != null && th > lo - (hi-lo) && th < hi + (hi-lo)){ lo = Math.min(lo, th); hi = Math.max(hi, th); }
+  if(hi - lo < 1e-6){ hi += 1; lo -= 1; } const pad = (hi-lo)*0.12; lo -= pad; hi += pad;
+  const n = values.length, X = i => i/(n-1)*100, Y = v => 32 - (v-lo)/(hi-lo)*30;
+  let d = '', open = false;
+  values.forEach((v,i) => { if(v == null){ open = false; return; } d += (open ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1) + ' '; open = true; });
+  const end = n-1 - [...values].reverse().findIndex(v => v != null);
+  const area = values.every(v => v != null) ? `<path class="ar" d="${d} L100 34 L0 34 Z"/>` : '';
+  const thLine = th != null && th >= lo && th <= hi ? `<line class="th" x1="0" x2="100" y1="${Y(th).toFixed(1)}" y2="${Y(th).toFixed(1)}"/>` : '';
+  svg.innerHTML = area + thLine + `<path class="ln" d="${d}"/><circle class="pt" cx="${X(end).toFixed(1)}" cy="${Y(values[end]).toFixed(1)}" r="1.6"/>`;
+  $('spr-'+id).textContent = `mín ${Math.min(...pts).toFixed(dec)} · máx ${Math.max(...pts).toFixed(dec)}${unit ? ' ' + unit : ''}`;
+  $('spl-'+id).textContent = `últimos ${n} envíos` + (thLine ? ' · - - umbral' : '');
+}
 let lastSeq = -1, pulse = 0;  // animación de envío
 const touched = {};           // controles modificados recientemente por el usuario
 
@@ -178,8 +310,10 @@ const fmt = (v, d) => v === null || v === undefined ? '—' : Number(v).toFixed(
 const sensorsEl = $('sensors');
 SENSORS.forEach(s => {
   const div = document.createElement('div');
-  div.className = 'sensor';
-  div.innerHTML = `<div class="sensor-head"><div><b>${s.name}</b> <small>${s.where}</small></div><span class="sent" id="sent-${s.id}">—</span></div>
+  div.className = 'sensor'; div.id = 'card-' + s.id;
+  div.innerHTML = `<div class="sensor-head"><div><b>${s.name}</b> <small>${s.where}</small></div><span class="sensor-val"><span class="st" id="st-${s.id}"></span><span class="sent" id="sent-${s.id}">—</span></span></div>
+    <svg class="spark" id="sp-${s.id}" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="spark-cap"><span id="spl-${s.id}">últimos envíos</span><span id="spr-${s.id}"></span></div>
     <div class="row" style="margin-top:6px;justify-content:space-between">
       <div class="seg" id="seg-${s.id}"><button data-v="auto">Auto</button><button class="manual" data-v="manual">Manual</button><button class="falla" data-v="falla">Falla</button></div>
     </div>
@@ -208,22 +342,43 @@ $('suministro').addEventListener('change', e => control({suministro:e.target.che
 $('sendNow').addEventListener('click', () => api('/api/enviar', {}).catch(()=>showErr(true)));
 $('pause').addEventListener('click', () => control({pausado: !S.controles.pausado}));
 
+// Cada escenario es un interruptor: activo según el estado real del prototipo.
 const SCEN = {
-  fuga:   {fuga_lmin:12},
-  turbia: {turbidez_extra:35},
-  acido:  {ph_offset:-1.6},
-  corte:  {suministro:false},
-  falla:  {sensores:{nivel:{modo:'falla', valor:null}}},
-  pico:   {demanda:2.4},
+  fuga:   {on:{fuga_lmin:12},      off:{fuga_lmin:0},      active:c => c.fuga_lmin > 0},
+  turbia: {on:{turbidez_extra:35}, off:{turbidez_extra:0}, active:c => c.turbidez_extra > 0},
+  acido:  {on:{ph_offset:-1.6},    off:{ph_offset:0},      active:c => c.ph_offset < 0},
+  corte:  {on:{suministro:false},  off:{suministro:true},  active:c => !c.suministro},
+  falla:  {on:{sensores:{nivel:{modo:'falla', valor:null}}}, off:{sensores:{nivel:{modo:'auto', valor:null}}},
+           active:c => c.sensores.nivel.modo === 'falla'},
+  pico:   {on:{demanda:2.4},       off:{demanda:1},        active:c => c.demanda > 1},
+  alcalino:{on:{ph_offset:1.8},    off:{ph_offset:0},      active:c => c.ph_offset > 0},
+  cero:   {on:{demanda:0},         off:{demanda:1},        active:c => c.demanda === 0},
+  bomba_falla:  {on:{bomba:'off'}, off:{bomba:'auto'},     active:c => c.bomba === 'off'},
+  bomba_trabada:{on:{bomba:'on'},  off:{bomba:'auto'},     active:c => c.bomba === 'on'},
+  falla_caudal: {on:{sensores:{caudal:{modo:'falla', valor:null}}}, off:{sensores:{caudal:{modo:'auto', valor:null}}},
+                 active:c => c.sensores.caudal.modo === 'falla'},
+  falla_calidad:{on:{sensores:{ph:{modo:'falla', valor:null}, turbidez:{modo:'falla', valor:null}}},
+                 off:{sensores:{ph:{modo:'auto', valor:null}, turbidez:{modo:'auto', valor:null}}},
+                 active:c => c.sensores.ph.modo === 'falla' || c.sensores.turbidez.modo === 'falla'},
+  wifi:   {on:{sin_wifi:true},     off:{sin_wifi:false},   active:c => !!c.sin_wifi},
 };
+const ACTIONS = {vaciar:{nivel_fisico:8}, llenar:{nivel_fisico:99}};
+document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => control(ACTIONS[b.dataset.act])));
 document.querySelectorAll('[data-scen]').forEach(b => b.addEventListener('click', async () => {
-  if(b.dataset.scen === 'normal'){ try{ S = await api('/api/reiniciar', {}); render(); }catch(e){ showErr(true); } }
-  else control(SCEN[b.dataset.scen]);
+  if(!S) return;
+  if(b.dataset.scen === 'normal'){ try{ S = await api('/api/reiniciar', {}); render(); }catch(e){ showErr(true); } return; }
+  const sc = SCEN[b.dataset.scen];
+  control(sc.active(S.controles) ? sc.off : sc.on);
 }));
 
+document.querySelectorAll('input[type=range]').forEach(el => {
+  el.addEventListener('pointerdown', () => { el.dataset.drag = '1'; });
+  el.addEventListener('pointerup', () => { delete el.dataset.drag; touched[el.id] = Date.now(); });
+  el.addEventListener('change', () => { touched[el.id] = Date.now(); });
+});
 function setRange(id, value, text){
   const el = $(id);
-  if(document.activeElement !== el && !(Date.now() - (touched[id]||0) < 1500)){ el.value = value; }
+  if(el.dataset.drag !== '1' && !(Date.now() - (touched[id]||0) < 1500)){ el.value = value; }
   const o = $('o-'+id); if(o) o.textContent = text(el.value);
 }
 function render(){
@@ -232,7 +387,8 @@ function render(){
   // transmisión
   const dot = $('txDot');
   let title, sub, cls;
-  if(e.en_cola > 0){ cls='warn'; title='API sin respuesta'; sub=`${e.en_cola} mensajes esperando para reenviarse`; }
+  if(c.sin_wifi){ cls='warn'; title='Sin WiFi'; sub=`${e.en_cola} mensajes guardados en memoria; se reenviarán en orden al volver`; }
+  else if(e.en_cola > 0){ cls='warn'; title='API sin respuesta'; sub=`${e.en_cola} mensajes esperando para reenviarse`; }
   else if(c.pausado){ cls=''; title='Transmisión en pausa'; sub='Los sensores siguen midiendo; no se envía nada'; }
   else if(last && last.estado==='rechazado'){ cls='bad'; title='Último mensaje rechazado'; sub=last.detalle; }
   else { cls='ok'; title='Transmitiendo'; sub = e.proximo_en==null ? '' : `Próximo envío en ${Math.ceil(e.proximo_en)} s · secuencia ${e.secuencia}`; }
@@ -246,10 +402,24 @@ function render(){
   ['demanda','fuga_lmin','turbidez_extra','ph_offset'].forEach(k => setRange(k, c[k], ranges[k][0]));
   $('pumpSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === c.bomba));
   $('suministro').checked = c.suministro;
+  let activeScen = 0;
+  document.querySelectorAll('[data-scen]').forEach(b => { const sc = SCEN[b.dataset.scen]; if(!sc) return;
+    const on = sc.active(c); activeScen += on; b.setAttribute('aria-pressed', on); });
+  const manual = Object.values(c.sensores).filter(x => x.modo !== 'auto').length;
+  $('scenNote').textContent = activeScen || manual
+    ? `${activeScen} escenario(s) activo(s)${manual ? ` · ${manual} sensor(es) en manual o falla` : ''}. “Volver a operación normal” los apaga todos.`
+    : 'Operación normal. Clic para activar o desactivar; se pueden combinar.';
   // sensores
   const sent = Object.fromEntries((S.lecturas||[]).map(r => [r.canal, r]));
+  const history = (S.registro||[]).filter(x => x.lecturas).slice(0, 30).reverse();
+  const alerts = [];
   SENSORS.forEach(s => {
     const ctl = c.sensores[s.id], r = sent[s.id];
+    const st = sensorStatus(s.id, r);
+    if(st.lvl === 'warn' || st.lvl === 'bad') alerts.push(st);
+    $('card-'+s.id).className = 'sensor ' + (st.lvl === 'ok' ? '' : st.lvl);
+    const chip = $('st-'+s.id); chip.className = 'st ' + st.lvl; chip.textContent = st.short || '';
+    sparkline(s.id, history.map(x => x.lecturas[s.id] ?? null), Math.min(s.dec, 1), s.unit);
     $('sent-'+s.id).textContent = r ? (r.calidad === 'sin_dato' ? 'sin dato' : fmt(r.valor, s.dec) + ' ' + s.unit) : '—';
     $('seg-'+s.id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === ctl.modo));
     const range = $('val-'+s.id);
@@ -257,6 +427,19 @@ function render(){
     const real = s.id === 'caudal' ? S.fisica.caudal_lmin : s.id === 'nivel' ? S.fisica.nivel_cm : S.fisica[s.id];
     setRange('val-'+s.id, ctl.modo === 'manual' && ctl.valor != null ? ctl.valor : real, v => fmt(v, s.dec));
   });
+  // estado general del sistema (banner sobre la escena)
+  const notes = [];
+  if(S.fisica.proteccion_seco) notes.push('bomba protegida: sin agua de la red');
+  if(c.sin_wifi) notes.push(`sin WiFi: ${e.en_cola} mensajes en memoria`);
+  else if(e.en_cola > 0) notes.push(e.en_cola + ' mensajes en cola');
+  if(S.fisica.rebose_lmin > 0.1) notes.push(`tanque rebosando ${S.fisica.rebose_lmin.toFixed(0)} L/min`);
+  if(c.bomba === 'off') notes.push('bomba fuera de servicio');
+  if(c.pausado) notes.push('transmisión en pausa');
+  const worst = alerts.some(a => a.lvl === 'bad') ? 'bad' : (alerts.length || notes.length) ? 'warn' : 'ok';
+  const sys = $('sys'); sys.className = 'sys ' + (worst === 'ok' ? '' : worst);
+  const head = alerts.length ? alerts.length + (alerts.length === 1 ? ' alerta' : ' alertas') : worst === 'ok' ? 'Sistema normal' : 'Atención';
+  sys.innerHTML = `<span class="dot ${worst}"></span><b>${head}</b><span>${escapeHtml([...alerts.map(a => a.msg), ...notes].join(' · ') || 'Todas las lecturas dentro de los umbrales')}</span>`;
+  renderWires(); renderFocusCard();
   // registro
   $('log').innerHTML = (S.registro||[]).slice(0, 14).map(x => `<li><span>${x.hora}</span><span>#${x.secuencia}</span>
     <span class="chip ${x.estado}">${x.estado === 'en_cola' ? 'en cola' : x.estado}</span>
@@ -292,7 +475,8 @@ function rot(v){ // rotación de cámara (yaw y luego pitch), sin traslación
   return [x, v[1]*cp + z1*sp, z1*cp - v[1]*sp];
 }
 function toView(p){ const v = rot(sub(p, cam.target)); v[2] += cam.dist; return v; }
-function proj(v){ const f = Math.min(W, H*1.25) * 1.05; return [W/2 + f*v[0]/v[2], H/2 - f*v[1]/v[2]]; }
+let viewShift = 0;   // desplaza el centro de la vista a la derecha cuando la ficha de enfoque está abierta
+function proj(v){ const f = Math.min(W, H*1.25) * 1.05; return [W/2 + viewShift + f*v[0]/v[2], H/2 - f*v[1]/v[2]]; }
 function screen(p){ const v = toView(p); return v[2] > 0.2 ? [...proj(v), v[2]] : null; }
 
 let items = [];
@@ -369,7 +553,61 @@ const OUT = [[0.82,3.2,0],[1.35,3.2,0],[1.35,0.35,0],[3.25,0.35,0]];
 const IN  = [[-4.4,0.45,0.75],[-1.86,0.45,0.75],[-1.86,0.45,0.16]];
 const UP  = [[-1.6,0.45,0],[-1.15,0.45,0],[-1.15,5.05,0],[-0.35,5.05,0],[-0.35,TANK.y0+TANK.h,0]];
 const SENS = {nivel:[0.36,TANK.y0+TANK.h+0.07,0], caudal:[2.05,0.35,0], presion:[2.75,0.88,0], calidad:[1.72,0.6,0], esp:[0.78,1.75,-0.82]};
-const anim = {level:59, t:0, offOut:0, offIn:0, rotor:0, drops:[], puddle:0, led:0};
+const anim = {level:59, t:0, offOut:0, offIn:0, rotor:0, drops:[], spill:[], puddle:0, led:0};
+const TABLERO = [-1.35, 0.78, -0.62], FUENTE = [0.78, 1.3, -0.84], ENCHUFE = [3.28, 1.0, -0.5];
+
+/* ---------- cableado: rutas reales por la torre y una bandeja portacables ---------- */
+const E = SENS.esp, EB = [E[0], E[1]-0.23, E[2]], TY = 0.07;
+const tray = z => z;  // carriles dentro de la bandeja (z distintos para cada cable)
+function down(x, z){ return [[x, EB[1], z], [x, TY, z]]; }
+const CABLES = [
+  {id:'nivel', name:'Sensor de nivel', part:'Ultrasónico JSN-SR04T', pin:'GPIO 5 / 18 · TRIG / ECHO', color:[236,190,40], focus:'nivel', sensors:['nivel'],
+   path:[[E[0]-0.08, E[1]+0.22, E[2]], [E[0]-0.08, 2.2, E[2]], [0.71, 2.2, -0.71], [0.71, 2.94, -0.71], [0.6, 3.06, -0.6], [0.6, 4.86, -0.6], [0.36, 4.86, -0.25], [0.36, 4.86, -0.12]]},
+  {id:'caudal', name:'Caudalímetro', part:'Caudalímetro por pulsos DN25', pin:'GPIO 4 · pulsos (caudal y totalizador)', color:[40,110,230], focus:'caudal', sensors:['caudal'],
+   path:[[E[0]-0.06, EB[1], E[2]], [E[0]-0.06, TY, E[2]], [E[0]-0.06, TY, tray(-0.70)], [2.05, TY, -0.70], [2.05, TY, -0.16], [2.05, 0.22, -0.13]]},
+  {id:'presion', name:'Manómetro', part:'Transductor de presión 0–1,2 MPa', pin:'GPIO 34 · entrada analógica', color:[240,140,40], focus:'presion', sensors:['presion'],
+   path:[[E[0]-0.02, EB[1], E[2]], [E[0]-0.02, TY, E[2]], [E[0]-0.02, TY, tray(-0.73)], [2.82, TY, -0.73], [2.82, TY, -0.12], [2.82, 0.74, -0.1], [2.78, 0.8, -0.08]]},
+  {id:'ph', name:'Sonda de pH', part:'Electrodo de pH con amplificador', pin:'GPIO 35 · entrada analógica', color:[150,90,210], focus:'calidad', sensors:['ph'],
+   path:[[E[0]+0.02, EB[1], E[2]], [E[0]+0.02, TY, E[2]], [E[0]+0.02, TY, tray(-0.76)], [1.68, TY, -0.76], [1.68, TY, -0.13], [1.68, 0.46, -0.1]]},
+  {id:'turbidez', name:'Sensor de turbidez', part:'Turbidímetro óptico', pin:'GPIO 32 · entrada analógica', color:[150,100,60], focus:'calidad', sensors:['turbidez'],
+   path:[[E[0]+0.06, EB[1], E[2]], [E[0]+0.06, TY, E[2]], [E[0]+0.06, TY, tray(-0.79)], [1.76, TY, -0.79], [1.76, TY, -0.13], [1.76, 0.46, -0.1]]},
+  {id:'rele', name:'Relé de la bomba', part:'Tablero con relé y guardamotor', pin:'GPIO 26 · salida digital', color:[40,170,90], focus:'tablero', sensors:[],
+   path:[[E[0]+0.1, EB[1], E[2]], [E[0]+0.1, TY, E[2]], [E[0]+0.1, TY, tray(-0.67)], [TABLERO[0], TY, -0.67], [TABLERO[0], TY, TABLERO[2]], [TABLERO[0], TABLERO[1]-0.24, TABLERO[2]]]},
+  {id:'energia', name:'Alimentación', part:'Fuente 220 V → 5 V', pin:'5 V / GND', color:[210,60,60], focus:'esp', sensors:[],
+   path:[[ENCHUFE[0], ENCHUFE[1], ENCHUFE[2]], [ENCHUFE[0], TY, ENCHUFE[2]], [ENCHUFE[0], TY, -0.64], [FUENTE[0]+0.14, TY, -0.64], [FUENTE[0]+0.14, FUENTE[1], FUENTE[2]], [FUENTE[0]+0.1, FUENTE[1], FUENTE[2]]]},
+];
+// Cable de potencia del tablero al motor (no es del ESP32).
+const POWER_PUMP = [[TABLERO[0]-0.12, TABLERO[1]-0.1, TABLERO[2]], [-1.6, TABLERO[1]-0.1, TABLERO[2]], [-1.86, 0.62, -0.3], [-1.86, 0.55, -0.16]];
+let showWires = true;
+function cableState(cb){
+  if(!S) return {lvl:'', text:'—'};
+  if(cb.id === 'energia') return {lvl:'ok', text:'5,0 V'};
+  if(cb.id === 'rele') return S.controles.bomba === 'off' ? {lvl:'bad', text:'bloqueado'} : {lvl:'ok', text: S.fisica.bomba ? 'ON' : 'OFF'};
+  const failed = cb.sensors.some(id => S.controles.sensores[id] && S.controles.sensores[id].modo === 'falla');
+  if(failed) return {lvl:'bad', text:'sin señal'};
+  const manual = cb.sensors.some(id => S.controles.sensores[id] && S.controles.sensores[id].modo === 'manual');
+  return manual ? {lvl:'warn', text:'manual'} : {lvl:'ok', text:'OK'};
+}
+function drawCables(){
+  if(!showWires) return;
+  // bandeja portacables a ras de suelo
+  box([0.7, 0.035, -0.73], [4.4, 0.03, 0.2], [150,160,172], 1, {bias:20});
+  for(const cb of CABLES){
+    const st = cableState(cb), bad = st.lvl === 'bad';
+    const blink = 0.5 + 0.5*Math.sin(anim.t*8);
+    const col = bad ? mix(cb.color, [214,69,69], 0.35 + 0.35*blink) : cb.color;
+    for(let i=0; i<cb.path.length-1; i++) tube(cb.path[i], cb.path[i+1], 0.014, col, 1, 6, false);
+    const end = cb.path[cb.path.length-1];
+    box(end, [0.05, 0.05, 0.05], bad ? [214,69,69] : shade(cb.color, 0.75));          // conector
+    if(bad) dotAt(add(end, [0, 0.07, 0]), 0.025 + 0.012*blink, [214,69,69], 0.9);
+    // en cada envío la lectura viaja del sensor al ESP32 por su cable
+    if(pulse > 0 && cb.sensors.length && !bad){
+      const rev = [...cb.path].reverse(), L = pathLen(rev);
+      dotAt(along(rev, (1-pulse)*L), 0.035, mix(cb.color, [255,255,255], 0.35), 1);
+    }
+  }
+  for(let i=0; i<POWER_PUMP.length-1; i++) tube(POWER_PUMP[i], POWER_PUMP[i+1], 0.018, [55,58,66], 1, 6, false);
+}
 
 function pathLen(p){ let L=0; for(let i=0;i<p.length-1;i++) L += Math.hypot(...sub(p[i+1],p[i])); return L; }
 function along(p, d){ for(let i=0;i<p.length-1;i++){ const seg = sub(p[i+1],p[i]), l = Math.hypot(...seg); if(d <= l) return add(p[i], mul(seg, d/l)); d -= l; } return p[p.length-1]; }
@@ -396,6 +634,15 @@ function buildScene(dt){
   tube([0,TANK.y0,0],[0,TANK.y0+TANK.h,0], TANK.r, [200,222,238], 0.22, 30, false, {both:true, edge:[90,120,150]});
   tube([0,TANK.y0+TANK.h,0],[0,TANK.y0+TANK.h+0.04,0], TANK.r+0.02, [150,168,188], 1, 30, true);
   tube([0,TANK.y0-0.02,0],[0,TANK.y0+0.02,0], TANK.r+0.02, [150,168,188], 1, 30, true);
+  // marcas en el tanque: banda de trabajo de la bomba (gris) y mínimo de alerta (ámbar)
+  const ringAt = (cm, color, dash, w) => { const y = TANK.y0 + 0.02 + TANK.h*0.98*cm/100, r = TANK.r + 0.012, n = 28;
+    for(let i=0;i<n;i++){ const a0 = i/n*Math.PI*2, a1 = (i+1)/n*Math.PI*2;
+      line([Math.cos(a0)*r, y, Math.sin(a0)*r], [Math.cos(a1)*r, y, Math.sin(a1)*r], color, w, dash, 0); } };
+  if(S && S.umbrales){
+    const [on, off] = S.bomba_rango_cm || [66, 92];
+    ringAt(on, [110,130,155], [3,3], 1); ringAt(off, [110,130,155], [3,3], 1);
+    ringAt(S.umbrales.nivel_min_cm, anim.level < S.umbrales.nivel_min_cm ? [214,69,69] : [212,138,0], null, 1.6);
+  }
   // sensor ultrasónico + haz
   box(SENS.nivel,[0.24,0.1,0.24],WHITE);
   const beamTop = [SENS.nivel[0], SENS.nivel[1]-0.05, 0], beamBot = [SENS.nivel[0], TANK.y0+0.02+wh, 0];
@@ -422,7 +669,7 @@ function buildScene(dt){
   tube([-2.65,0.45,0],[-2.0,0.45,0],0.2,[28,112,196],1,18,true);
   for(let i=0;i<6;i++){ const x=-2.6+i*0.1; tube([x,0.45,0],[x+0.03,0.45,0],0.215,[22,90,160],1,18,true); }
   tube([-1.86,0.45,0.13],[-1.86,0.45,-0.13],0.26,[34,58,108],1,20,true);
-  anim.rotor += dt * (f.bomba ? 14 : 0);
+  anim.rotor += dt * (f.bomba ? (f.entrada_lmin > 0 ? 14 : 2.5) : 0);   // en seco gira lento
   for(let k=0;k<3;k++){ const a = anim.rotor + k*Math.PI*2/3; line([-1.86,0.45,-0.14],[-1.86+Math.cos(a)*0.2,0.45+Math.sin(a)*0.2,-0.14],[220,230,245],2.4); }
   // válvula de la red pública
   tube([-3.4,0.45,0.75],[-3.4,0.75,0.75],0.025,STEEL,1,8,false);
@@ -432,18 +679,35 @@ function buildScene(dt){
   box([SENS.esp[0],SENS.esp[1]-0.06,SENS.esp[2]-0.065],[0.22,0.16,0.01],[30,40,56],1);
   tube([SENS.esp[0]-0.12,SENS.esp[1]+0.22,SENS.esp[2]],[SENS.esp[0]-0.12,SENS.esp[1]+0.6,SENS.esp[2]],0.012,DARK,1,6,true);
   const e = S ? S.envio : {en_cola:0, ultimo:null};
-  const ledCol = e.en_cola > 0 ? [212,138,0] : (e.ultimo && e.ultimo.estado === 'rechazado') ? [214,69,69] : (S && S.controles.pausado) ? [140,150,165] : [31,190,110];
+  const ledCol = (S && S.controles.sin_wifi) ? (Math.sin(anim.t*6) > 0 ? [212,138,0] : [120,90,40]) : e.en_cola > 0 ? [212,138,0] : (e.ultimo && e.ultimo.estado === 'rechazado') ? [214,69,69] : (S && S.controles.pausado) ? [140,150,165] : [31,190,110];
   pulse = Math.max(0, pulse - dt*0.9);
   dotAt([SENS.esp[0]+0.1, SENS.esp[1]+0.14, SENS.esp[2]-0.07], 0.03 + pulse*0.03, ledCol, 1);
-  const cables = [SENS.nivel, SENS.caudal, SENS.presion, SENS.calidad];
-  for(const s of cables){ line(SENS.esp, s, [120,132,150], 1, [3,4], 0); if(pulse > 0){ dotAt(add(s, mul(sub(SENS.esp, s), pulse)), 0.04, [26,166,217], 0.9); } }
-  if(pulse > 0){ const top = [SENS.esp[0]-0.12, SENS.esp[1]+0.6, SENS.esp[2]]; for(let k=1;k<=3;k++){ const r = (1-pulse)*0.35*k; dotAt(add(top,[0,r*0.4,0]), 0.02, [26,166,217], Math.max(0, pulse*0.8 - k*0.15)); } }
+  // fuente de alimentación y tablero de la bomba
+  box(FUENTE, [0.2, 0.13, 0.1], [92,100,114]);
+  box(ENCHUFE, [0.04, 0.14, 0.1], WHITE);
+  tube([TABLERO[0], 0, TABLERO[2]+0.06], [TABLERO[0], TABLERO[1]-0.23, TABLERO[2]+0.06], 0.03, STEEL, 1, 8, false);
+  box(TABLERO, [0.36, 0.46, 0.14], [210,214,220]);
+  box([TABLERO[0], TABLERO[1]+0.02, TABLERO[2]-0.071], [0.28, 0.36, 0.01], [188,194,202], 1);
+  const releCol = c.bomba === 'off' ? [214,69,69] : f.bomba ? [31,190,110] : [150,158,170];
+  dotAt([TABLERO[0]-0.07, TABLERO[1]+0.12, TABLERO[2]-0.08], 0.03, releCol, 1);
+  dotAt([TABLERO[0]+0.07, TABLERO[1]+0.12, TABLERO[2]-0.08], 0.03, c.suministro ? [31,190,110] : [212,138,0], 1);
+  const wifiOff = S && S.controles.sin_wifi;
+  if(wifiOff){ const a = [SENS.esp[0]-0.12, SENS.esp[1]+0.66, SENS.esp[2]];
+    line(add(a,[-0.06,-0.06,0]), add(a,[0.06,0.06,0]), [214,69,69], 2.4); line(add(a,[-0.06,0.06,0]), add(a,[0.06,-0.06,0]), [214,69,69], 2.4); }
+  drawCables();
+  if(pulse > 0 && !wifiOff){ const top = [SENS.esp[0]-0.12, SENS.esp[1]+0.6, SENS.esp[2]]; for(let k=1;k<=3;k++){ const r = (1-pulse)*0.35*k; dotAt(add(top,[0,r*0.4,0]), 0.02, [26,166,217], Math.max(0, pulse*0.8 - k*0.15)); } }
   // flujo animado
   const outSpeed = f.caudal_lmin > 0.05 ? 0.25 + f.caudal_lmin/18 : 0;
   const inSpeed = f.entrada_lmin > 0 ? 0.3 + f.entrada_lmin/18 : 0;
   anim.offOut += dt*outSpeed; anim.offIn += dt*inSpeed;
   if(outSpeed) particles(OUT, anim.offOut, mix(water,[255,255,255],0.35));
   if(inSpeed){ particles(UP, anim.offIn, [120,200,255]); particles(IN, anim.offIn, [120,200,255]); }
+  // rebose por la tapa del tanque
+  const spill = f.rebose_lmin || 0;
+  if(spill > 0.1 && Math.random() < dt*(10 + spill)){ const a = Math.random()*Math.PI*2;
+    anim.spill.push({x:Math.cos(a)*(TANK.r+0.03), y:TANK.y0+TANK.h+0.02, z:Math.sin(a)*(TANK.r+0.03), v:0, a}); }
+  anim.spill = anim.spill.filter(d => { d.v += 9.8*dt; d.y -= d.v*dt; d.x += Math.cos(d.a)*dt*0.25; d.z += Math.sin(d.a)*dt*0.25;
+    if(d.y > 3.06 || Math.hypot(d.x, d.z) > 0.9){ if(d.y > 0.02){ dotAt([d.x,d.y,d.z], 0.028, water, 0.85); return true; } } return false; });
   // fuga: gotas y charco
   const leak = c.fuga_lmin || 0;
   if(leak > 0 && Math.random() < dt*(3 + leak*0.8)) anim.drops.push({x:2.42+(Math.random()-0.5)*0.05, y:0.29, z:(Math.random()-0.5)*0.05, v:0});
@@ -459,7 +723,6 @@ const LABELS = [
   {id:'presion', at:()=>[2.75, 1.25, 0]},
   {id:'calidad', at:()=>[1.72, 1.15, 0]},
   {id:'bomba',   at:()=>[-2.2, 1.05, 0]},
-  {id:'esp',     at:()=>[SENS.esp[0], SENS.esp[1]+0.95, SENS.esp[2]]},
   {id:'red',     at:()=>[-4.1, 0.95, 0.75]},
 ];
 const labelsEl = $('labels');
@@ -469,24 +732,47 @@ function labelHtml(id){
   if(!S) return '';
   const sent = Object.fromEntries((S.lecturas||[]).map(r => [r.canal, r])), m = S.controles.sensores, f = S.fisica;
   const val = (canal, d, u) => { const r = sent[canal]; return !r ? '—' : r.calidad === 'sin_dato' ? 'sin dato' : Number(r.valor).toFixed(d) + ' ' + u; };
+  const obj = f.objetivo || {}, moving = k => obj[k] != null && Math.abs(obj[k] - f[k]) > (k === 'ph' ? 0.05 : 0.3);
+  const trend = [moving('ph') ? `pH → ${obj.ph.toFixed(1)}` : '', moving('turbidez') ? `turbidez → ${obj.turbidez.toFixed(0)} NTU` : ''].filter(Boolean).join(' · ');
   switch(id){
-    case 'tanque': return `<div class="t">Tanque 5000 L · nivel</div><div class="v">${val('nivel',1,'cm')}${badge(m.nivel.modo)}</div><div class="t">real ${f.nivel_cm.toFixed(1)} cm · ${(f.nivel_cm*50).toFixed(0)} L</div>`;
-    case 'caudal': return `<div class="t">Caudal</div><div class="v">${val('caudal',2,'L/min')}${badge(m.caudal.modo)}</div>`;
+    case 'tanque': return `<div class="t">Tanque 5000 L · nivel</div><div class="v">${val('nivel',1,'cm')}${badge(m.nivel.modo)}</div><div class="t">real ${f.nivel_cm.toFixed(1)} cm · ${(f.nivel_cm*50).toFixed(0)} L · alerta &lt; ${S.umbrales ? S.umbrales.nivel_min_cm : '—'} cm</div>`;
+    case 'caudal': return `<div class="t">Caudal</div><div class="v">${val('caudal',2,'L/min')}${badge(m.caudal.modo)}</div><div class="t">totalizador ${Math.round(f.totalizador_l||0).toLocaleString('es-PE')} L</div>`;
     case 'presion': return `<div class="t">Presión</div><div class="v">${val('presion',1,'kPa')}${badge(m.presion.modo)}</div>`;
-    case 'calidad': return `<div class="t">Calidad del agua</div><div class="v">pH ${val('ph',2,'')}${badge(m.ph.modo)}</div><div class="v">${val('turbidez',2,'NTU')}${badge(m.turbidez.modo)}</div>`;
-    case 'bomba': return `<div class="t">Bomba ${S.controles.bomba === 'auto' ? '(auto)' : '(manual)'}</div><div class="v">${f.bomba ? (S.controles.suministro ? f.entrada_lmin.toFixed(0)+' L/min' : 'sin agua') : 'detenida'}<span class="badge ${f.bomba?'on':'off'}">${f.bomba?'ON':'OFF'}</span></div>`;
+    case 'calidad': return `<div class="t">Calidad del agua</div><div class="v">pH ${val('ph',2,'')}${badge(m.ph.modo)}</div><div class="v">${val('turbidez',2,'NTU')}${badge(m.turbidez.modo)}</div>${trend ? `<div class="trend">cambiando: ${trend}</div>` : ''}`;
+    case 'bomba': { const [on, off] = S.bomba_rango_cm || [66, 92];
+      const state = f.proteccion_seco ? 'protegida (sin red)' : f.bomba ? (S.controles.suministro ? f.entrada_lmin.toFixed(0)+' L/min' : 'en seco') : 'detenida';
+      return `<div class="t">Bomba ${S.controles.bomba === 'auto' ? `(auto ${on}–${off} cm)` : '(manual)'}</div><div class="v">${state}<span class="badge ${f.bomba?'on':'off'}">${f.bomba?'ON':'OFF'}</span></div>`; }
     case 'esp': return `<div class="t">ESP32 · ${S.dispositivo}</div><div class="v">${S.controles.pausado ? 'en pausa' : S.envio.en_cola ? S.envio.en_cola + ' en cola' : 'msg #' + Math.max(0, S.envio.secuencia-1)}</div>`;
     case 'red': return `<div class="t">Red pública</div><div class="v">${S.controles.suministro ? 'con suministro' : 'corte'}</div>`;
   }
+}
+function labelLevel(id){
+  if(!S) return '';
+  const sent = Object.fromEntries((S.lecturas||[]).map(r => [r.canal, r]));
+  const lv = c => sensorStatus(c, sent[c]).lvl;
+  const pick = (...ls) => ls.includes('bad') ? 'bad' : ls.includes('warn') ? 'warn' : '';
+  switch(id){
+    case 'tanque': return pick(lv('nivel'));
+    case 'caudal': return pick(lv('caudal'));
+    case 'presion': return pick(lv('presion'));
+    case 'calidad': return pick(lv('ph'), lv('turbidez'));
+    case 'bomba': return S.fisica.proteccion_seco || (S.fisica.bomba && !S.controles.suministro) ? 'warn' : '';
+    case 'red': return S.controles.suministro ? '' : 'bad';
+    case 'esp': return S.envio.en_cola ? 'warn' : (S.envio.ultimo && S.envio.ultimo.estado === 'rechazado') ? 'bad' : '';
+  }
+  return '';
 }
 function placeLabels(){
   // Las etiquetas más bajas conservan su sitio; las superiores suben si se tapan.
   const entries = [];
   for(const l of LABELS){
     const s = screen(l.at());
-    if(!s || s[0] < -50 || s[0] > W+50){ l.el.style.display='none'; continue; }
+    // Con un componente enfocado, la ficha muestra sus datos: las etiquetas la taparían.
+    const hiddenByFocus = typeof focusId !== 'undefined' && focusId !== 'general';
+    if(!s || s[0] < -50 || s[0] > W+50 || hiddenByFocus){ l.el.style.display='none'; continue; }
     l.el.style.display='';
     const html = labelHtml(l.id); if(l.html !== html){ l.el.firstChild.innerHTML = html; l.html = html; }
+    const lvl = labelLevel(l.id); if(l.lvl !== lvl){ l.el.className = 'label ' + lvl; l.lvl = lvl; }
     entries.push({l, x:s[0], y:s[1], w:l.el.firstChild.offsetWidth, h:l.el.firstChild.offsetHeight});
   }
   entries.sort((a,b) => b.y - a.y);
@@ -505,14 +791,131 @@ function placeLabels(){
   }
 }
 
+/* ============ enfoque por componente ============ */
+const FOCUS = {
+  general: {name:'Vista general'},
+  tanque:  {name:'Tanque',            kind:'Almacenamiento',   target:[0, 3.9, 0],        dist:5.6, pitch:0.22},
+  nivel:   {name:'Sensor de nivel',   kind:'Sensor',           target:[0.36, 4.8, 0],     dist:2.4, pitch:0.75},
+  esp:     {name:'ESP32',             kind:'Controlador IoT',  target:[0.78, 1.45, -0.82],dist:2.3, yaw:-0.25, pitch:0.12},
+  tablero: {name:'Tablero de bomba',  kind:'Actuador',         target:[-1.5, 0.65, -0.5], dist:2.6, yaw:-0.3, pitch:0.2},
+  bomba:   {name:'Bomba',             kind:'Actuador',         target:[-2.2, 0.4, 0],     dist:3.0, yaw:-0.35, pitch:0.28},
+  caudal:  {name:'Caudalímetro',      kind:'Sensor',           target:[2.05, 0.3, 0],     dist:2.2, pitch:0.3},
+  presion: {name:'Manómetro',         kind:'Sensor',           target:[2.75, 0.7, 0],     dist:2.2, pitch:0.22},
+  calidad: {name:'Sonda de calidad',  kind:'Sensor',           target:[1.72, 0.5, 0],     dist:2.0, pitch:0.3},
+  red:     {name:'Red pública',       kind:'Abastecimiento',   target:[-3.5, 0.6, 0.75],  dist:3.0, yaw:-0.4, pitch:0.3},
+  edificio:{name:'Edificio',          kind:'Consumo',          target:[3.95, 0.9, 0],     dist:4.6, yaw:-0.95, pitch:0.25},
+};
+let focusId = 'general', camGoal = null;
+const focusbar = $('focusbar');
+Object.entries(FOCUS).forEach(([id, fc]) => { const b = document.createElement('button'); b.textContent = fc.name; b.dataset.focus = id;
+  b.addEventListener('click', () => focusOn(id)); focusbar.appendChild(b); });
+function focusOn(id){
+  focusId = id;
+  const fc = FOCUS[id];
+  camGoal = id === 'general' ? {...HOME, target:[...HOME.target]}
+    : {target:[...fc.target], dist:fc.dist, yaw: fc.yaw ?? -0.62, pitch: fc.pitch ?? 0.3};
+  setSpin(false);
+  focusbar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.focus === id));
+  const btn = focusbar.querySelector(`[data-focus="${id}"]`); if(btn) btn.scrollIntoView({block:'nearest', inline:'nearest', behavior:'smooth'});
+  renderFocusCard();
+}
+function animateCamera(dt){
+  const wantShift = focusId !== 'general' && W > 720 ? 165 : 0;
+  viewShift += (wantShift - viewShift) * (1 - Math.exp(-dt*4.5));
+  if(!camGoal) return;
+  const k = 1 - Math.exp(-dt*4.5);
+  for(let i=0;i<3;i++) cam.target[i] += (camGoal.target[i] - cam.target[i]) * k;
+  cam.dist += (camGoal.dist - cam.dist) * k;
+  cam.pitch += (camGoal.pitch - cam.pitch) * k;
+  let dy = camGoal.yaw - cam.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); cam.yaw += dy * k;
+  if(Math.abs(dy) < 0.002 && Math.abs(camGoal.dist - cam.dist) < 0.01) camGoal = null;
+}
+function wireFor(id){ return CABLES.filter(cb => cb.focus === id); }
+function focusInfo(id){
+  const f = S.fisica, c = S.controles, sent = Object.fromEntries((S.lecturas||[]).map(r => [r.canal, r]));
+  const v = (canal, d, u) => { const r = sent[canal]; return !r ? '—' : r.calidad === 'sin_dato' ? 'sin dato' : Number(r.valor).toFixed(d) + (u ? ' ' + u : ''); };
+  const modo = canal => ({auto:'Automático', manual:'Manual', falla:'Falla'})[c.sensores[canal].modo];
+  const [on, off] = S.bomba_rango_cm || [66, 92];
+  switch(id){
+    case 'tanque': return {desc:'Tanque elevado de 5000 L (1 m útil = 50 L por cm). Abastece al edificio por gravedad.',
+      rows:[['Nivel real', f.nivel_cm.toFixed(1)+' cm'], ['Volumen', (f.nivel_cm*50).toFixed(0)+' L'], ['Entra', f.entrada_lmin.toFixed(1)+' L/min'], ['Sale', f.caudal_lmin.toFixed(1)+' L/min'],
+            ['Rebose', f.rebose_lmin > 0.1 ? f.rebose_lmin.toFixed(1)+' L/min' : 'no'], ['Alerta', '< '+S.umbrales.nivel_min_cm+' cm']]};
+    case 'nivel': return {desc:'Mide la distancia hasta la superficie del agua con ultrasonido desde la tapa del tanque.',
+      rows:[['Lectura enviada', v('nivel',1,'cm')], ['Modo', modo('nivel')], ['Mínimo de alerta', S.umbrales.nivel_min_cm+' cm']]};
+    case 'esp': return {desc:'Lee los sensores, arma el mensaje con el contrato IoT y lo envía por WiFi al API. Si no hay conexión, guarda los mensajes y los reenvía en orden.',
+      rows:[['Serial', S.dispositivo], ['WiFi', c.sin_wifi ? 'desconectado' : 'conectado'], ['Envío cada', c.intervalo+' s'], ['Enviados', S.envio.enviados],
+            ['En memoria', S.envio.en_cola], ['Secuencia', S.envio.secuencia]]};
+    case 'tablero': return {desc:'El ESP32 acciona el relé del tablero para encender la bomba. Incluye guardamotor y protección contra marcha en seco.',
+      rows:[['Relé', c.bomba === 'off' ? 'bloqueado (avería)' : f.bomba ? 'cerrado (ON)' : 'abierto (OFF)'], ['Modo', ({auto:'Automático', on:'Forzado ON', off:'Fuera de servicio'})[c.bomba]],
+            ['Protección en seco', f.proteccion_seco ? 'activa' : 'en espera'], ['Banda automática', on+'–'+off+' cm']]};
+    case 'bomba': return {desc:'Bomba centrífuga que sube agua de la red al tanque elevado.',
+      rows:[['Estado', f.bomba ? 'encendida' : 'apagada'], ['Caudal de bombeo', f.entrada_lmin.toFixed(0)+' L/min'], ['Suministro de red', c.suministro ? 'sí' : 'no (corte)'],
+            ['Arranca / para', on+' / '+off+' cm']]};
+    case 'caudal': return {desc:'Cuenta pulsos proporcionales al agua que sale hacia el edificio. Entrega el caudal instantáneo y el totalizador de litros, del que el servidor calcula el consumo por hora.',
+      rows:[['Caudal enviado', v('caudal',2,'L/min')], ['Totalizador', Math.round(f.totalizador_l||0).toLocaleString('es-PE')+' L'], ['Modo', modo('caudal')], ['Fuga simulada', c.fuga_lmin > 0 ? c.fuga_lmin+' L/min' : 'no']]};
+    case 'presion': return {desc:'Mide la presión de la red interna del edificio. Baja con el nivel del tanque, la fricción y las fugas.',
+      rows:[['Presión enviada', v('presion',1,'kPa')], ['Modo', modo('presion')], ['Mínimo de alerta', S.umbrales.presion_min_kpa+' kPa']]};
+    case 'calidad': return {desc:'Sonda en línea con electrodo de pH y turbidímetro óptico. Los cambios de calidad se reflejan gradualmente.',
+      rows:[['pH enviado', v('ph',2,'')], ['Turbidez enviada', v('turbidez',2,'NTU')], ['Rango de pH', S.umbrales.ph_min+'–'+S.umbrales.ph_max], ['Turbidez máx.', S.umbrales.turbidez_max_ntu+' NTU'],
+            ['Modo pH / turbidez', modo('ph')+' / '+modo('turbidez')]]};
+    case 'red': return {desc:'Acometida de la red pública con válvula. Si se corta, la bomba no puede llenar el tanque.',
+      rows:[['Suministro', c.suministro ? 'disponible' : 'cortado'], ['Válvula', c.suministro ? 'abierta' : 'sin presión']]};
+    case 'edificio': return {desc:'Punto de consumo. La demanda sigue un ciclo diario (más alta de día) y alimenta eléctricamente al ESP32.',
+      rows:[['Consumo actual', f.caudal_lmin.toFixed(1)+' L/min'], ['Factor de demanda', '×'+Number(c.demanda).toFixed(2)], ['Litros por hora', (f.caudal_lmin*60).toFixed(0)+' L/h']]};
+  }
+  return {desc:'', rows:[]};
+}
+function renderFocusCard(){
+  const card = $('focusCard');
+  if(focusId === 'general' || !S){ card.hidden = true; return; }
+  const fc = FOCUS[focusId], info = focusInfo(focusId);
+  card.hidden = false;
+  $('fcKind').textContent = fc.kind; $('fcTitle').textContent = fc.name; $('fcDesc').textContent = info.desc;
+  $('fcData').innerHTML = info.rows.map(([k, val]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(val)}</dd>`).join('');
+  const wires = wireFor(focusId);
+  $('fcWire').innerHTML = wires.map(cb => { const st = cableState(cb);
+    return `<div class="fc-wire"><span class="swatch" style="background:${rgba(cb.color,1)}"></span><span>${escapeHtml(cb.part)} · ${escapeHtml(cb.pin)}</span><span class="chip ${st.lvl === 'ok' ? 'ok' : st.lvl === 'bad' ? 'rechazado' : 'en_cola'}" style="margin-left:auto">${escapeHtml(st.text)}</span></div>`; }).join('');
+}
+function renderWires(){
+  $('wires').innerHTML = CABLES.map(cb => { const st = cableState(cb);
+    return `<li data-wire="${cb.focus}" title="Enfocar ${escapeHtml(cb.name)}"><span class="swatch" style="background:${rgba(cb.color,1)}"></span>
+      <span>${escapeHtml(cb.name)}<small>${escapeHtml(cb.pin)}</small></span>
+      <span class="chip ${st.lvl === 'ok' ? 'ok' : st.lvl === 'bad' ? 'rechazado' : 'en_cola'}">${escapeHtml(st.text)}</span></li>`; }).join('');
+}
+$('wires').addEventListener('click', e => { const li = e.target.closest('[data-wire]'); if(li) focusOn(li.dataset.wire); });
+$('fcClose').addEventListener('click', () => focusOn('general'));
+$('wiresBtn').addEventListener('click', () => { showWires = !showWires; $('wiresBtn').setAttribute('aria-pressed', showWires); });
+// clic en una etiqueta 3D: enfocar ese componente
+const LABEL_FOCUS = {tanque:'tanque', caudal:'caudal', presion:'presion', calidad:'calidad', bomba:'bomba', red:'red'};
+LABELS.forEach(l => l.el.firstChild.addEventListener('click', () => focusOn(LABEL_FOCUS[l.id] || 'general')));
+// resaltar el componente enfocado con un anillo pulsante
+function drawFocusRing(){
+  if(focusId === 'general') return;
+  const sp = screen(FOCUS[focusId].target); if(!sp) return;
+  const r = 30 + 4*Math.sin(anim.t*4);
+  ctx.save(); ctx.strokeStyle = 'rgba(11,61,145,.55)'; ctx.lineWidth = 2; ctx.setLineDash([6,5]); ctx.lineDashOffset = -anim.t*20;
+  ctx.beginPath(); ctx.arc(sp[0], sp[1], r, 0, Math.PI*2); ctx.stroke(); ctx.restore();
+}
+// clic sin arrastrar sobre la escena: enfocar el componente más cercano
+function pickAt(x, y){
+  let best = null, bestD = 55;
+  for(const [id, fc] of Object.entries(FOCUS)){ if(!fc.target) continue; const sp = screen(fc.target); if(!sp) continue;
+    const d = Math.hypot(sp[0]-x, sp[1]-y); if(d < bestD){ bestD = d; best = id; } }
+  return best;
+}
+
 /* ============ interacción y bucle ============ */
 let dragging = null;
-cv.addEventListener('pointerdown', e => { dragging = {x:e.clientX, y:e.clientY}; cv.setPointerCapture(e.pointerId); cv.classList.add('drag'); setSpin(false); });
+let pressAt = null;
+cv.addEventListener('pointerdown', e => { dragging = {x:e.clientX, y:e.clientY}; pressAt = {x:e.clientX, y:e.clientY, t:performance.now()}; cv.setPointerCapture(e.pointerId); cv.classList.add('drag'); setSpin(false); camGoal = null; });
 cv.addEventListener('pointermove', e => { if(!dragging) return; cam.yaw -= (e.clientX-dragging.x)*0.008; cam.pitch = Math.max(0.05, Math.min(1.25, cam.pitch + (e.clientY-dragging.y)*0.006)); dragging = {x:e.clientX, y:e.clientY}; });
-cv.addEventListener('pointerup', () => { dragging = null; cv.classList.remove('drag'); });
-cv.addEventListener('wheel', e => { e.preventDefault(); cam.dist = Math.max(6, Math.min(26, cam.dist * (1 + Math.sign(e.deltaY)*0.08))); }, {passive:false});
+cv.addEventListener('pointerup', e => { dragging = null; cv.classList.remove('drag');
+  if(pressAt && Math.hypot(e.clientX-pressAt.x, e.clientY-pressAt.y) < 5 && performance.now()-pressAt.t < 400){
+    const r = cv.getBoundingClientRect(), id = pickAt(e.clientX - r.left, e.clientY - r.top); if(id) focusOn(id); }
+  pressAt = null; });
+cv.addEventListener('wheel', e => { e.preventDefault(); camGoal = null; cam.dist = Math.max(1.6, Math.min(26, cam.dist * (1 + Math.sign(e.deltaY)*0.08))); }, {passive:false});
 cv.addEventListener('dblclick', resetView);
-function resetView(){ Object.assign(cam, {...HOME, target:[...HOME.target]}); }
+function resetView(){ focusOn('general'); }
 function setSpin(on){ spin = on; $('spin').setAttribute('aria-pressed', on); }
 $('spin').addEventListener('click', () => setSpin(!spin));
 $('resetView').addEventListener('click', resetView);
@@ -521,11 +924,12 @@ let prev = performance.now();
 function frame(now){
   const dt = Math.min(0.1, (now - prev)/1000); prev = now;
   if(spin) cam.yaw += dt*0.12;
+  animateCamera(dt);
   ctx.clearRect(0,0,W,H);
-  buildScene(dt); draw(); placeLabels();
+  buildScene(dt); draw(); drawFocusRing(); placeLabels();
   requestAnimationFrame(frame);
 }
-resize(); poll(); requestAnimationFrame(frame);
+resize(); poll(); focusOn('general'); setSpin(true); requestAnimationFrame(frame);
 </script>
 </body>
 </html>
