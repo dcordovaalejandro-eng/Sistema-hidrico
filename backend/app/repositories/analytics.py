@@ -84,11 +84,11 @@ class AnalyticsRepository:
     def alerts(self, q, alert_id=None):
         rows = run(self.c, '''SELECT id,estado,detalle_json FROM alertas_predictivas
             WHERE instalacion_id=:installation AND origen=:origin
-            AND (:key IS NULL OR id=:key)
-            AND (:key IS NOT NULL OR (fecha_estimada>=:start AND fecha_estimada<:end))
-            AND (:severity IS NULL OR severidad=:severity)
-            AND (:kind IS NULL OR tipo_alerta=:kind)
-            AND (:state IS NULL OR estado=:state)
+            AND (CAST(:key AS TEXT) IS NULL OR id=CAST(:key AS TEXT))
+            AND (CAST(:key AS TEXT) IS NOT NULL OR (fecha_estimada>=:start AND fecha_estimada<:end))
+            AND (CAST(:severity AS TEXT) IS NULL OR severidad=CAST(:severity AS TEXT))
+            AND (CAST(:kind AS TEXT) IS NULL OR tipo_alerta=CAST(:kind AS TEXT))
+            AND (CAST(:state AS TEXT) IS NULL OR estado=CAST(:state AS TEXT))
             ORDER BY fecha_estimada DESC,id LIMIT :lim OFFSET :offset''',
             installation=q.instalacion_id, origin=q.origen, key=alert_id,
             start=q.desde.replace(tzinfo=None), end=(q.hasta.replace(tzinfo=None) + timedelta(hours=q.horizonte)),
@@ -150,8 +150,8 @@ class AnalyticsRepository:
         rows = run(self.c, '''SELECT id,tipo,nivel,mensaje,estado,dispositivo_id,punto_id,
             evidencia_json,creada_en,cerrada_en FROM alertas
             WHERE instalacion_id=:installation AND origen=:origin
-            AND (:key IS NULL OR id=:key)
-            AND (:key IS NOT NULL OR (creada_en>=:start AND creada_en<:end))
+            AND (CAST(:key AS BIGINT) IS NULL OR id=CAST(:key AS BIGINT))
+            AND (CAST(:key AS BIGINT) IS NOT NULL OR (creada_en>=:start AND creada_en<:end))
             ORDER BY creada_en DESC,id DESC LIMIT :lim OFFSET :offset''',
             installation=q.instalacion_id, origin=q.origen, key=alert_id,
             start=q.desde.replace(tzinfo=None), end=q.hasta.replace(tzinfo=None) + timedelta(seconds=1),

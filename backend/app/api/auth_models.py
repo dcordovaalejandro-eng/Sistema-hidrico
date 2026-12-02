@@ -1,3 +1,4 @@
+import os
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, field_validator
@@ -10,6 +11,16 @@ class Input(BaseModel):
 class LoginInput(Input):
     email: EmailStr
     password: SecretStr = Field(min_length=1, max_length=128)
+
+    @field_validator('email', mode='before')
+    @classmethod
+    def local_alias(cls, value):
+        # Solo para presentaciones locales: LOGIN_ALIAS_DOMAIN=example.com permite
+        # escribir "admin" en vez de "admin@example.com". Vacío en producción.
+        domain = os.environ.get('LOGIN_ALIAS_DOMAIN', '').strip()
+        if domain and isinstance(value, str) and value.strip() and '@' not in value:
+            return f'{value.strip()}@{domain}'
+        return value
 
     @field_validator('email')
     @classmethod

@@ -163,8 +163,13 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def _safe_urlopen():
     context = ssl.create_default_context()
-    return urllib.request.build_opener(
-        urllib.request.HTTPSHandler(context=context), _NoRedirect()).open
+    opener = urllib.request.build_opener(
+        urllib.request.HTTPSHandler(context=context), _NoRedirect())
+
+    # OpenerDirector.open no acepta `context`: el TLS ya va en HTTPSHandler.
+    def send(request, *, timeout, context=None):
+        return opener.open(request, timeout=timeout)
+    return send
 
 
 def run(spool: TelemetrySpool, endpoint: str, credential: str, *, count: int,

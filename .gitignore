@@ -14,3 +14,6 @@ dist/
 build/
 backups/
 outputs/
+
+# Logs del lanzador local
+local/logs/

@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     db_user: str = 'postgres'
     db_password: SecretStr = SecretStr('')
     db_connect_timeout: int = Field(default=3, ge=1, le=30)
+    # PGlite local (presentación) solo admite una conexión fiable: usar 1.
+    db_pool_size: int = Field(default=5, ge=1, le=50)
+    db_pool_timeout: int = Field(default=3, ge=1, le=60)
+    # Desactiva sentencias preparadas automáticas de psycopg (PGlite/PgBouncer).
+    db_disable_prepared: bool = False
     expected_schema_version: Literal['009'] = '009'
     diagnostics_token: SecretStr = SecretStr('')
     cors_origins: list[str] = []

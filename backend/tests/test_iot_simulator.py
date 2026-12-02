@@ -96,3 +96,16 @@ def test_external_plain_http_and_queue_overflow_are_rejected(tmp_path):
         spool.enqueue()
     assert len(spool.pending()) == 1
     spool.close()
+
+
+def test_default_sender_accepts_tls_context_keyword(monkeypatch):
+    # flush() llama al sender con context=...; OpenerDirector.open no lo acepta.
+    import ssl
+    import urllib.request
+    from app.services import iot_simulator
+    calls = []
+    monkeypatch.setattr(urllib.request.OpenerDirector, "open",
+                        lambda self, request, timeout: calls.append(timeout) or "ok")
+    send = iot_simulator._safe_urlopen()
+    assert send(object(), timeout=5, context=ssl.create_default_context()) == "ok"
+    assert calls == [5]

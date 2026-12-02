@@ -5,11 +5,15 @@ from app.core.config import Settings
 
 
 def create_database_engine(settings: Settings) -> Engine:
+    connect_args = {'connect_timeout': settings.db_connect_timeout}
+    if settings.db_disable_prepared:
+        connect_args['prepare_threshold'] = None
     engine = create_engine(
         settings.database_url(), pool_pre_ping=True, pool_recycle=1800,
-        pool_size=5, max_overflow=0, pool_timeout=3, echo=False,
+        pool_size=settings.db_pool_size, max_overflow=0,
+        pool_timeout=settings.db_pool_timeout, echo=False,
         hide_parameters=True,
-        connect_args={'connect_timeout': settings.db_connect_timeout},
+        connect_args=connect_args,
     )
 
     @event.listens_for(engine, 'connect')
